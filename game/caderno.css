@@ -1,0 +1,333 @@
+/* Caderno: kit visual da variante A do mockup v2 (docs/ui/mockup-caderno-v2).
+   Madeira com bisel de pixels (como a .quickbar), abas e botões de madeira, papiro
+   para o conteúdo e fundo do próprio jogo com desfoque. Sem imagem de fundo. */
+
+:root {
+  --caderno-madeira-topo: #b1824b;
+  --caderno-madeira-esq: #96683c;
+  --caderno-madeira-dir: #3d2818;
+  --caderno-madeira-base: #392516;
+  --caderno-madeira-fundo: #704d2d;
+  --caderno-madeira-brilho: #8b6338;
+  --caderno-madeira-sombra: #17120d;
+  --caderno-botao: #8a5c31;
+  --caderno-escuro: #2d1c10;
+  --caderno-tinta: #3b2412;
+  --caderno-tinta-2: #6b4426;
+  --caderno-claro: var(--clareira-parchment);
+  /* Papiro rasgado: canto irregular do miolo (px nas bordas, % no comprimento). */
+  --caderno-rasgo: polygon(0 3px, 6% 3px, 13% 5px, 21% 0px, 30% 0px, 38% 4px, 47% 0px, 55% 2px, 64% 4px, 72% 0px, 81% 4px, 89% 1px, 96% 0px, 100% 4px, calc(100% - 3px) 8%, calc(100% - 0px) 16%, calc(100% - 1px) 25%, calc(100% - 0px) 33%, calc(100% - 4px) 42%, calc(100% - 3px) 50%, calc(100% - 0px) 58%, calc(100% - 4px) 67%, calc(100% - 0px) 75%, calc(100% - 1px) 83%, calc(100% - 5px) 92%, calc(100% - 3px) calc(100% - 1px), calc(100% - 1px) calc(100% - 3px), 88% calc(100% - 4px), 76% calc(100% - 4px), 64% calc(100% - 3px), 52% calc(100% - 0px), 40% calc(100% - 1px), 29% calc(100% - 0px), 17% calc(100% - 4px), 8% calc(100% - 1px), 0% calc(100% - 4px), 3px 92%, 1px 83%, 4px 74%, 0px 66%, 4px 57%, 2px 49%, 4px 40%, 1px 31%, 0px 22%, 4px 13%, 4px 5%);
+}
+
+/* Diálogo: caixa centralizada ~960x640 no desktop, sem a moldura padrão de dialog. */
+dialog.caderno {
+  box-sizing: border-box;
+  width: min(960px, calc(100vw - 48px));
+  height: min(640px, calc(100vh - 48px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--caderno-claro);
+  overflow: visible;
+}
+dialog.caderno[open] { opacity: 1; transform: none; }
+
+/* Fundo: o próprio jogo, por trás, escurecido e desfocado. O canvas continua
+   renderizando; o Caderno não pausa nada. Nenhuma imagem de fundo. */
+dialog.caderno::backdrop {
+  background: rgba(8, 14, 12, .35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.caderno-painel {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  border: 3px solid;
+  border-color: var(--caderno-madeira-topo) var(--caderno-madeira-dir) var(--caderno-madeira-base) var(--caderno-madeira-esq);
+  background: var(--caderno-madeira-fundo);
+  box-shadow: inset 0 0 0 2px var(--caderno-madeira-brilho), 0 4px 0 var(--caderno-madeira-sombra), 0 10px 22px #050907c0;
+}
+
+/* Cabeçalho: folha de canto, título, linha do jogador, moedas e X. Fixo. */
+.caderno-cab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  min-height: 52px;
+  padding: 0 2px;
+}
+.caderno-folha { width: 34px; height: 30px; flex: none; shape-rendering: crispEdges; }
+.caderno-cab-txt { min-width: 0; flex: 1 1 auto; }
+.caderno-titulo {
+  margin: 0;
+  font: 700 21px/1 Georgia, 'Times New Roman', serif;
+  color: var(--caderno-claro);
+  text-shadow: 0 2px 0 var(--caderno-madeira-sombra);
+}
+.caderno-jogador { margin: 4px 0 0; font-size: 12px; color: #e8d3a6; }
+
+.caderno-moedas { display: flex; flex: none; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.caderno-moedas li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  background: #24170b;
+  border: 2px solid;
+  border-color: #120b05 var(--caderno-madeira-dir) var(--caderno-madeira-dir) #120b05;
+  font: 700 13px/1 system-ui, sans-serif;
+  color: var(--caderno-claro);
+}
+.caderno-moeda { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid #5b3a18; }
+.caderno-moeda-ouro { background: radial-gradient(circle at 35% 35%, #fff3b8, #d9a22e 60%, #a0701a); }
+.caderno-moeda-prata { background: radial-gradient(circle at 35% 35%, #ffffff, #b4bcc2 60%, #7d868c); }
+.caderno-moeda-bronze { background: radial-gradient(circle at 35% 35%, #f0b98a, #b06a34 60%, #7a4219); }
+
+/* Botão X de madeira: 44 px de alvo. */
+.caderno-fechar, .caderno-btn {
+  position: relative;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 2px solid;
+  border-color: #c28e55 var(--caderno-escuro) var(--caderno-escuro) #9c6b3b;
+  background: var(--caderno-botao);
+  color: #f7e7c4;
+  font: 700 14px/1.1 system-ui, sans-serif;
+  text-shadow: 0 1px 0 var(--caderno-escuro);
+  box-shadow: inset 0 0 0 1px #a8743f, 0 3px 0 var(--caderno-madeira-sombra);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .08s, filter .08s;
+}
+.caderno-fechar { width: 44px; padding: 0; flex: none; }
+.caderno-fechar svg, .caderno-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.caderno-btn:hover:not(:disabled), .caderno-fechar:hover { filter: brightness(1.12); }
+.caderno-btn:active:not(:disabled), .caderno-fechar:active { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--caderno-escuro); }
+.caderno-btn:disabled { background: #5a4a38; color: #b5a384; border-color: #6e5c46 #3a2f22 #3a2f22 #6e5c46; box-shadow: none; text-shadow: none; cursor: not-allowed; }
+.caderno-fechar:focus-visible, .caderno-btn:focus-visible, .caderno-aba:focus-visible {
+  outline: 2px solid var(--caderno-claro);
+  outline-offset: 2px;
+}
+
+/* Abas: marcadores de madeira; a ativa fica na cor do papiro e sobe sobre a página. */
+.caderno-abas {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.caderno-aba {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 2px solid;
+  border-bottom: 0;
+  border-color: #a7743f var(--caderno-escuro) var(--caderno-escuro) var(--caderno-botao);
+  background: #5b3b1f;
+  color: #f0dcb0;
+  font: 700 14px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: inset 0 2px 0 #7a5030;
+  cursor: pointer;
+}
+.caderno-aba svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.caderno-aba:hover:not([aria-selected="true"]) { filter: brightness(1.18); }
+.caderno-aba[aria-selected="true"] {
+  height: 48px;
+  margin-top: -4px;
+  background: #d7a25e;
+  color: #2a1608;
+  border-color: #f0c27e #5b3a1f #5b3a1f #b98346;
+  box-shadow: inset 0 2px 0 #fff0c0a0;
+}
+
+/* Papiro: a página do conteúdo. Tom levemente variado (gradiente multiply sobre a textura). */
+.caderno-papel-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0;
+  filter: drop-shadow(0 4px 0 var(--caderno-madeira-sombra)) drop-shadow(0 8px 12px #050907aa);
+}
+.caderno-papel-rim {
+  position: absolute;
+  inset: 0;
+  background: var(--caderno-tinta-2);
+  clip-path: var(--caderno-rasgo);
+}
+.caderno-papel {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--caderno-tinta);
+  background:
+    linear-gradient(165deg, #fbf1d8 0%, #ecd09a 55%, #dcb579 100%),
+    url("/dev/art/caderno/papel-miolo.webp") center / cover no-repeat,
+    #e9cb93;
+  background-blend-mode: multiply, normal, normal;
+  clip-path: var(--caderno-rasgo);
+}
+.caderno-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 26px 22px;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-overflow-scrolling: touch;
+}
+.caderno-secao[hidden] { display: none; }
+.caderno-secao > h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--caderno-tinta-2);
+}
+.caderno-placeholder { margin: 0; font-size: 14px; color: var(--caderno-tinta-2); }
+
+/* Selo de pontos de progressão (botão Caderno e aba Personagem, nos próximos lotes). */
+.caderno-selo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 2px solid var(--caderno-madeira-sombra);
+  border-radius: 11px;
+  background: var(--clareira-ember);
+  color: var(--clareira-ink);
+  font: 800 12px/1 system-ui, sans-serif;
+}
+
+/* Celular: tela cheia, cabeçalho e abas fixos, só o corpo rola. Sem blur. */
+@media (max-width: 740px) {
+  dialog.caderno {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    inset: 0;
+  }
+  dialog.caderno::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .caderno-painel { border-width: 0; box-shadow: none; padding: 8px 8px 10px; }
+  .caderno-cab { min-height: 48px; gap: 8px; }
+  .caderno-titulo { font-size: 19px; }
+  .caderno-jogador { display: none; }
+  .caderno-moedas li { padding: 0 6px; }
+  /* Fita rolável: cada aba mostra ícone e rótulo; a rolagem para em uma aba inteira. */
+  .caderno-abas {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    padding: 6px 2px 0;
+    gap: 6px;
+  }
+  .caderno-abas::-webkit-scrollbar { display: none; }
+  .caderno-aba {
+    flex: 0 0 auto;
+    min-width: 88px;
+    height: 52px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 6px;
+    font-size: 12px;
+    line-height: 1.1;
+    scroll-snap-align: start;
+  }
+  .caderno-aba svg { width: 18px; height: 18px; }
+  .caderno-aba > span { display: inline-block; }
+  .caderno-aba[aria-selected="true"] { height: 56px; margin-top: -4px; }
+  .caderno-corpo { padding: 14px 16px 18px; }
+}
+
+/* Telas de 360 px ou menos (ex.: 320x640): título numa linha, moedas numa segunda linha. */
+@media (max-width: 360px) {
+  .caderno-cab {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "folha txt fechar" "moedas moedas moedas";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+  .caderno-folha { grid-area: folha; width: 26px; height: 24px; }
+  .caderno-cab-txt { grid-area: txt; }
+  .caderno-titulo { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .caderno-fechar { grid-area: fechar; }
+  .caderno-moedas { grid-area: moedas; justify-content: space-between; }
+  .caderno-moedas li { flex: 1 1 auto; justify-content: center; min-width: 0; height: 28px; padding: 0 4px; font-size: 12px; }
+}
+
+/* Botão Caderno no HUD: alvo de toque de 44 px também no desktop. */
+#caderno-toggle { min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.caderno, dialog.caderno::backdrop, .caderno-fechar, .caderno-btn, .caderno-aba {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Mochila e Mapa dentro das abas: só estrutura (altura, rolagem, visibilidade). O aspecto
+   dos painéis de inventário e de mapa segue o de style.css até o kit novo chegar. */
+.caderno-corpo { display: flex; flex-direction: column; }
+#caderno-panel-mapa:not([hidden]) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+#caderno-panel-mapa .world-map-frame { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; height: auto; padding: 8px 10px 10px; }
+#caderno-panel-mapa .world-map-frame[hidden] { display: none; }
+/* Desktop: o mapa ocupa o espaço da aba com altura mínima útil; a lateral rola sozinha. */
+#caderno-panel-mapa .world-map-layout { flex: 1 0 auto; min-height: 260px; }
+#caderno-panel-mapa .world-map-canvas-wrap { min-height: 220px; }
+#caderno-panel-mapa .world-map-sidebar { display: flex; flex-direction: column; }
+#caderno-panel-mapa button:disabled { opacity: .45; cursor: default; }
+#caderno-panel-mapa :is(button, input, canvas):focus-visible { outline: 3px solid #a6d19a; outline-offset: 2px; }
+#caderno-panel-mapa .map-travel { display: grid; gap: 6px; margin-top: 8px; }
+#caderno-panel-mapa #dimension-destinations { display: grid; gap: 4px; }
+#caderno-panel-mapa #dimension-destinations button { min-height: 44px; padding: 6px 8px; border: 1px solid #82907144; border-radius: 5px; background: #1c3132; color: #e8dfc8; text-align: left; font-size: 12px; cursor: pointer; }
+#caderno-panel-mapa #dimension-destinations button:disabled { opacity: .48; cursor: default; }
+
+/* Celular: o mapa tem altura própria (220 px no mínimo); busca, lista e cartão descem
+   e o corpo do Caderno rola. Nada colapsa numa linha em 320x640 nem em 390x844. */
+@media (max-width: 740px) {
+  #caderno-panel-mapa .world-map-frame { flex: none; padding: 8px 8px 12px; }
+  #caderno-panel-mapa .world-map-toolbar { flex-direction: column; align-items: stretch; }
+  #caderno-panel-mapa .world-map-toolbar form { min-width: 0; width: 100%; }
+  #caderno-panel-mapa .world-map-layout { flex: none; display: flex; flex-direction: column; min-height: 0; }
+  #caderno-panel-mapa .world-map-canvas-wrap { flex: none; height: 300px; height: clamp(220px, 46dvh, 440px); min-height: 220px; }
+  #caderno-panel-mapa .world-map-sidebar { overflow: visible; }
+}

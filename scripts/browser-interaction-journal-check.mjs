@@ -75,13 +75,13 @@ async function runViewport(name, viewport, mobile, account) {
   assert.equal(await page.locator('.topbar > .inventory').count(), 0, `${name}: material strip is absent`);
 
   await page.locator('#inventory-toggle').click();
-  await page.waitForSelector('#inventory-dialog[open]');
-  assert.equal(await page.locator('.inventory-purse').isVisible(), true, `${name}: backpack contains the coin purse`);
+  await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
+  assert.equal(await page.locator('#caderno-dialog .caderno-moedas').isVisible(), true, `${name}: the Caderno header shows the coins`);
   for (const kind of ['gold', 'silver', 'bronze']) {
-    assert.equal(await page.locator(`#bag-${kind}-count`).innerText(), await page.locator(`#${kind}-count`).innerText(), `${name}: ${kind} purse total matches the side wallet`);
+    assert.equal(await page.locator(`#caderno-${kind}-count`).innerText(), await page.locator(`#${kind}-count`).innerText(), `${name}: ${kind} Caderno total matches the side wallet`);
   }
   await page.screenshot({ path: `${output}/${name}-inventory.png` });
-  await page.locator('#inventory-close').click();
+  await page.locator('#caderno-close').click();
 
   const contextButton = page.locator('[data-action="context"]');
   if (mobile) {

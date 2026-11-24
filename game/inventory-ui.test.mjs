@@ -13,16 +13,18 @@ test('resource totals live in the Inventory while the sidebar keeps only the coi
   assert.ok(topbar, 'player menu exists');
   assert.match(topbar, /class="coin-wallet"/u);
   assert.doesNotMatch(topbar, /wood-count|timber-count|sturdy-branch-count|stone-count|berries-count|leaves-count|vines-count/u);
-  assert.match(html, /class="inventory-purse"[^>]*aria-label="Moedas guardadas"/u);
+  assert.doesNotMatch(html, /class="inventory-purse"/u, 'a bolsa de moedas duplicada saiu da Mochila');
   for (const denomination of ['gold', 'silver', 'bronze']) {
-    assert.match(html, new RegExp(`id="bag-${denomination}-count"`));
+    assert.doesNotMatch(html, new RegExp(`id="bag-${denomination}-count"`));
+    assert.match(html, new RegExp(`id="caderno-${denomination}-count"`), 'as moedas ficam no cabeçalho do Caderno');
     assert.match(topbar, new RegExp(`id="${denomination}-count"`));
   }
   assert.doesNotMatch(main, /querySelector\('#(?:wood|timber|sturdy-branch|stone|berries|leaves|vines)-count'\)/u);
 });
 
 test('the Inventory is named consistently and every XP potion asks before consumption', () => {
-  assert.match(html, /<h2 id="inventory-title">Inventário<\/h2>/u);
+  assert.doesNotMatch(html, /id="inventory-title"/u, 'o título antigo saiu: a aba Mochila do Caderno leva o nome');
+  assert.match(html, /<button id="caderno-tab-mochila"[^>]*>[\s\S]*?<span>Mochila<\/span>/u);
   const dialog = html.match(/<dialog id="xp-potion-confirm"[\s\S]*?<\/dialog>/u)?.[0];
   assert.ok(dialog, 'rare potion confirmation exists');
   assert.match(dialog, /id="xp-potion-keep"[^>]*autofocus/u);

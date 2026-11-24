@@ -80,6 +80,7 @@ html.cache-verifying body{background:#000!important}html.cache-verifying .shell{
 html:not(.clareira-styles-ready) .shell{visibility:hidden}
 </style>
   <link rel="stylesheet" href="/dev/style.css">
+  <link rel="stylesheet" href="/dev/caderno.css">
 </head>
 <body>
 <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
@@ -109,6 +110,8 @@ html:not(.clareira-styles-ready) .shell{visibility:hidden}
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.2 5.1 5.3.4-4.1 3.4 1.3 5.2L12 15l-4.7 2.6 1.3-5.2-4.1-3.4 5.3-.4Z"/></symbol>
+<symbol id="i-caderno" viewBox="0 0 24 24"><path d="M3 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H3z"/><path d="M21 5.5h-6.5A2.5 2.5 0 0 0 12 8v11a2 2 0 0 1 2-2h7z"/></symbol>
+<symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </defs></svg>
   <section id="scene-loading" class="scene-loading" data-context="login" data-phase="manifest" data-loading-stage="files" data-progress-mode="determinate" role="status" aria-live="polite" aria-labelledby="loading-title">
     <picture class="loading-clearing" aria-hidden="true">
@@ -254,11 +257,10 @@ html:not(.clareira-styles-ready) .shell{visibility:hidden}
         <button id="logout-button" class="icon-button logout-button" type="button">Sair</button>
       </details>
       <details class="dimension-travel"><summary>Destinos</summary><div class="destination-menu">
-        <button id="world-map-toggle" class="destination-map-button" type="button" aria-haspopup="dialog" aria-controls="world-map-dialog" title="Abrir o mapa" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Mapa do mundo <kbd>N</kbd></button>
-        <div id="dimension-destinations" role="group" aria-label="Viajar para outra dimensão"></div>
+        <button id="world-map-toggle" class="destination-map-button" type="button" aria-haspopup="dialog" aria-controls="caderno-dialog" title="Abrir o mapa" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Mapa do mundo <kbd>N</kbd></button>
       </div></details>
       <section class="coin-wallet" aria-label="Moedas"><span><i class="coin gold" aria-hidden="true"></i><small>Ouro</small><b id="gold-count">0</b></span><span><i class="coin silver" aria-hidden="true"></i><small>Prata</small><b id="silver-count">0</b></span><span><i class="coin bronze" aria-hidden="true"></i><small>Bronze</small><b id="bronze-count">0</b></span></section>
-      <nav class="top-actions" aria-label="Menu principal"><button id="inventory-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="inventory-dialog" title="Abrir Inventário" aria-label="Abrir Inventário"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> <span>Inventário</span> <b id="progression-points-badge" class="progression-points-badge" aria-hidden="true" hidden></b> <kbd>I</kbd></button><button id="chat-focus-toggle" class="icon-button" type="button" title="Ir para a conversa"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> <span>Conversa</span></button><button id="staff-tools-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="staff-tools-dialog" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tools"/></svg> <span>Ferramentas</span></button><button id="settings-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="settings-dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg> <span>Configurações</span></button><button id="help-toggle" class="icon-button" type="button" aria-expanded="false" aria-controls="game-help" title="Ajuda"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"/></svg> <span>Ajuda</span></button></nav>
+      <nav class="top-actions" aria-label="Menu principal"><button id="inventory-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="caderno-dialog" title="Abrir Inventário" aria-label="Abrir Inventário"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg> <span>Inventário</span> <b id="progression-points-badge" class="progression-points-badge" aria-hidden="true" hidden></b> <kbd>I</kbd></button><button id="caderno-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="caderno-dialog" aria-expanded="false" title="Abrir o Caderno"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-caderno"/></svg> <span>Caderno</span></button><button id="chat-focus-toggle" class="icon-button" type="button" title="Ir para a conversa"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> <span>Conversa</span></button><button id="staff-tools-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="staff-tools-dialog" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tools"/></svg> <span>Ferramentas</span></button><button id="settings-toggle" class="icon-button" type="button" aria-haspopup="dialog" aria-controls="settings-dialog"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg> <span>Configurações</span></button><button id="help-toggle" class="icon-button" type="button" aria-expanded="false" aria-controls="game-help" title="Ajuda"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"/></svg> <span>Ajuda</span></button></nav>
     </header>
 
     <section class="game-layout" aria-label="Jogo Clareira">
@@ -266,7 +268,7 @@ html:not(.clareira-styles-ready) .shell{visibility:hidden}
         <div class="world-heading"><div><h1 id="world-title">Bosque das Brasas</h1></div><span class="weather"><span aria-hidden="true">✧</span> <span id="weather-text">brisa calma</span></span></div>
         <div class="canvas-wrap">
           <canvas id="world" width="480" height="300" tabindex="0" aria-label="Clareira isométrica. Toque ou clique no chão, ou use as setas e WASD para caminhar; Espaço para pular enquanto se move; obstáculos continuam bloqueando o caminho; E para coletar; H para criar ou usar o machado; R para afiá-lo; I abre o Inventário; Q ativa Arrancada após desbloqueá-la; 1 a 9 troca itens da barra rápida."></canvas>
-          <button id="mini-map-toggle" class="mini-map" type="button" aria-haspopup="dialog" aria-controls="world-map-dialog" aria-label="Abrir minimapa e mapa completo" hidden><span class="mini-map-caption"><span>MINIMAPA</span><small id="mini-map-exploration-status">Explorando</small></span><canvas id="mini-map-canvas" width="180" height="132" aria-hidden="true"></canvas><span class="mini-map-open-hint">Toque para expandir</span></button>
+          <button id="mini-map-toggle" class="mini-map" type="button" aria-haspopup="dialog" aria-controls="caderno-dialog" aria-label="Abrir minimapa e mapa completo" hidden><span class="mini-map-caption"><span>MINIMAPA</span><small id="mini-map-exploration-status">Explorando</small></span><canvas id="mini-map-canvas" width="180" height="132" aria-hidden="true"></canvas><span class="mini-map-open-hint">Toque para expandir</span></button>
           <div id="quickbar" class="quickbar" role="toolbar" aria-label="Barra rápida de itens"></div>
           <div class="hud-stack">
             <div id="vitals-hud" class="vitals-hud is-full" role="status" hidden aria-label="Vida"><div class="vitals-bar"><span class="vitals-fill"></span><span class="vitals-label"></span></div><p class="vitals-note" hidden aria-live="polite"></p></div>
@@ -440,19 +442,85 @@ html:not(.clareira-styles-ready) .shell{visibility:hidden}
     </aside>
     <footer class="site-footer"><span>Clareira <b>·</b> sempre há lugar perto do fogo</span></footer>
   </main>
-  <dialog id="inventory-dialog" class="inventory-dialog" aria-labelledby="inventory-title">
-    <div class="inventory-dialog-head"><div><p class="eyebrow">ESPAÇO POR PÁGINAS · PILHAS LIMITADAS</p><h2 id="inventory-title">Inventário</h2></div><button id="inventory-close" type="button" aria-label="Fechar Inventário">×</button></div>
+  <dialog id="caderno-dialog" class="caderno" aria-labelledby="caderno-title">
+    <div class="caderno-painel">
+      <header class="caderno-cab">
+        <svg class="caderno-folha" viewBox="0 0 32 28" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path d="M3 25 C8 16 13 12 27 3" fill="none" stroke="#4b6f48" stroke-width="2"/><path d="M9 20 L2 19 L6 13z" fill="#7d9c5a"/><path d="M15 14 L16 6 L22 10z" fill="#9fc38d"/><path d="M22 8 L27 4 L26 10z" fill="#5f8650"/></svg>
+        <div class="caderno-cab-txt">
+          <h2 id="caderno-title" class="caderno-titulo" data-panel-heading tabindex="-1">Caderno</h2>
+          <p id="caderno-player-line" class="caderno-jogador">Sua jornada na clareira</p>
+        </div>
+        <ul class="caderno-moedas" aria-label="Moedas">
+          <li><i class="caderno-moeda caderno-moeda-ouro" aria-hidden="true"></i><span class="visually-hidden">Ouro</span><b id="caderno-gold-count">0</b></li>
+          <li><i class="caderno-moeda caderno-moeda-prata" aria-hidden="true"></i><span class="visually-hidden">Prata</span><b id="caderno-silver-count">0</b></li>
+          <li><i class="caderno-moeda caderno-moeda-bronze" aria-hidden="true"></i><span class="visually-hidden">Bronze</span><b id="caderno-bronze-count">0</b></li>
+        </ul>
+        <button id="caderno-close" class="caderno-fechar" type="button" aria-label="Fechar o Caderno"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button>
+      </header>
+      <div id="caderno-tabs" class="caderno-abas" role="tablist" aria-label="Seções do Caderno">
+        <button id="caderno-tab-mochila" class="caderno-aba" type="button" role="tab" aria-selected="true" aria-controls="caderno-panel-mochila" tabindex="0"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bag"/></svg><span>Mochila</span></button>
+        <button id="caderno-tab-mapa" class="caderno-aba" type="button" role="tab" aria-selected="false" aria-controls="caderno-panel-mapa" tabindex="-1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><span>Mapa</span></button>
+        <button id="caderno-tab-personagem" class="caderno-aba" type="button" role="tab" aria-selected="false" aria-controls="caderno-panel-personagem" tabindex="-1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-player"/></svg><span>Personagem</span></button>
+        <button id="caderno-tab-ajuda" class="caderno-aba" type="button" role="tab" aria-selected="false" aria-controls="caderno-panel-ajuda" tabindex="-1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-help"/></svg><span>Ajuda</span></button>
+        <button id="caderno-tab-opcoes" class="caderno-aba" type="button" role="tab" aria-selected="false" aria-controls="caderno-panel-opcoes" tabindex="-1"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Opções</span></button>
+      </div>
+      <div class="caderno-papel-wrap">
+        <div class="caderno-papel-rim" aria-hidden="true"></div>
+        <div class="caderno-papel">
+          <div class="caderno-corpo" data-panel-body>
+            <section id="caderno-panel-mochila" class="caderno-secao" role="tabpanel" aria-labelledby="caderno-tab-mochila" tabindex="0">
+    <p class="eyebrow inventory-eyebrow">ESPAÇO POR PÁGINAS · PILHAS LIMITADAS</p>
     <section id="crafting-guide" class="crafting-guide" aria-labelledby="crafting-guide-title"><div class="crafting-guide-next"><h3 id="crafting-guide-title">Próximo passo</h3><p data-craft-next></p></div><details class="crafting-guide-recipes" open><summary>Receitas de ferramentas</summary><ul class="craft-recipe-list" data-craft-recipes></ul></details></section>
     <p class="inventory-hint">Arraste para reorganizar. No celular, toque no item e depois no destino; a ficha também oferece uma ação rápida.</p>
     <div class="inventory-workspace"><div class="inventory-stacks">
       <section class="inventory-section" aria-labelledby="inventory-quick-title"><div class="inventory-section-head"><h3 id="inventory-quick-title">Acesso rápido</h3><span>1–9 · escolha durante a aventura</span></div><div id="inventory-quick-grid" class="inventory-grid inventory-quick-grid" role="grid" aria-label="Espaços de acesso rápido"></div></section>
       <section class="inventory-section" aria-labelledby="inventory-equipment-title"><div class="inventory-section-head"><h3 id="inventory-equipment-title">Equipamento</h3><span>vestido no corpo</span></div><div id="inventory-equipment" class="equipment-slots"></div></section>
-      <section class="inventory-section bag-section" aria-labelledby="inventory-bag-title"><div class="inventory-section-head"><h3 id="inventory-bag-title">Armazenamento</h3><span>18 espaços por página</span></div><div id="inventory-pages" class="inventory-pages" role="group" aria-label="Páginas do Inventário"></div><div id="inventory-grid" class="inventory-grid" role="grid" aria-label="Itens guardados no Inventário"></div><div class="inventory-purse" aria-label="Moedas guardadas"><h4>Bolsa de moedas</h4><div class="inventory-purse-items"><span><i class="coin gold" aria-hidden="true"></i><small>Ouro</small><b id="bag-gold-count">0</b></span><span><i class="coin silver" aria-hidden="true"></i><small>Prata</small><b id="bag-silver-count">0</b></span><span><i class="coin bronze" aria-hidden="true"></i><small>Bronze</small><b id="bag-bronze-count">0</b></span></div></div></section>
+      <section class="inventory-section bag-section" aria-labelledby="inventory-bag-title"><div class="inventory-section-head"><h3 id="inventory-bag-title">Armazenamento</h3><span>18 espaços por página</span></div><div id="inventory-pages" class="inventory-pages" role="group" aria-label="Páginas do Inventário"></div><div id="inventory-grid" class="inventory-grid" role="grid" aria-label="Itens guardados no Inventário"></div></section>
     </div><aside class="inventory-inspector" aria-label="Detalhes do item escolhido" aria-live="polite"><div class="inventory-inspector-item"><span class="inventory-inspector-icon"><svg id="inventory-detail-icon" viewBox="0 0 24 24" aria-hidden="true"><use id="inventory-detail-image" href="/dev/art/inventory-items.svg#knife"></use></svg></span><div><p class="eyebrow">DETALHES DO ITEM</p><h3 id="inventory-detail-name">Escolha um item</h3><span id="inventory-detail-meta">Espaços de armazenamento</span></div></div><p id="inventory-detail-use" class="inventory-detail-use">Veja o que cada achado faz e como ele pode ajudar na aventura.</p><button id="inventory-equip" class="inventory-equip" type="button" disabled>Levar para acesso rápido</button></aside></div>
     <p id="inventory-capacity" class="inventory-capacity" aria-live="polite"></p>
+    <!-- Lote 3: Atributos e Técnicas migram para a aba Personagem. Ficam aqui só até lá, com os mesmos ids. -->
     <details class="progression-attributes"><summary>Atributos <span id="attribute-points">0 pontos disponíveis</span></summary><div id="attribute-list" class="attribute-list"></div></details>
     <details class="progression-attributes progression-skills"><summary>Técnicas <span id="skill-points">0 pontos disponíveis</span></summary><div id="skill-list" class="attribute-list"></div></details>
-
+            </section>
+            <section id="caderno-panel-mapa" class="caderno-secao" role="tabpanel" aria-labelledby="caderno-tab-mapa" tabindex="0" hidden>
+              <p id="caderno-mapa-aviso" class="caderno-placeholder" role="status" aria-live="polite" hidden>O mapa do mundo abre na clareira. Ele mostra o que você já explorou.</p>
+                  <div class="world-map-frame">
+      <header class="world-map-header"><div><p class="map-eyebrow">CADERNO DE EXPLORAÇÃO</p><p id="world-map-dimension">Bosque das Brasas</p></div></header>
+      <div class="world-map-toolbar">
+        <form id="world-map-search-form" role="search"><label class="visually-hidden" for="world-map-search">Buscar lugar conhecido</label><input id="world-map-search" type="search" placeholder="Buscar lugar…" autocomplete="off"><button type="submit">Buscar</button></form>
+        <div class="map-view-tools" role="group" aria-label="Controles do mapa"><button id="world-map-zoom-out" type="button" aria-label="Afastar">−</button><button id="world-map-zoom-in" type="button" aria-label="Aproximar">+</button><button id="world-map-center-player" type="button">Minha posição</button><button id="world-map-initial-forest" type="button">Bosque inicial</button><button id="world-map-reset" type="button">Ver o mundo</button><button id="world-map-reveal-all" type="button" aria-pressed="false">Revelar tudo</button></div>
+      </div>
+      <div class="map-zoom-strip"><label for="world-map-zoom-range">Zoom</label><input id="world-map-zoom-range" type="range" min="0" max="100" step="0.5" aria-label="Nível de aproximação do mapa"><output id="world-map-zoom-value" for="world-map-zoom-range">32×</output><span id="world-map-detail-status" role="status">Preparando detalhes…</span></div>
+      <div class="world-map-layout">
+        <div class="world-map-canvas-wrap"><canvas id="world-map-canvas" tabindex="0" aria-label="Mapa do mundo. Aproxime qualquer região para ver o terreno, árvores, caminhos e recursos em detalhe. Áreas pretas estão encobertas; use Revelar tudo para visualizar o terreno. Arraste para mover e use a roda, pinça ou botões para aproximar. Ícones agrupam lugares próximos; toque neles para aproximar. Marque destinos somente em áreas descobertas ou reveladas."></canvas><p class="map-canvas-hint">Aproxime qualquer região para ver mais detalhes · arraste para explorar</p></div>
+        <aside class="world-map-sidebar">
+          <details class="map-legend" open><summary>Camadas e legenda</summary><div class="map-terrain-legend"><span><i class="terrain-swatch meadow"></i>Clareira</span><span><i class="terrain-swatch forest"></i>Floresta</span><span><i class="terrain-swatch highland"></i>Terreno alto</span><span><i class="terrain-swatch water"></i>Água</span><span><i class="terrain-swatch unknown"></i>Encoberto</span></div><div class="map-destination-legend"><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-diamond"/></svg></i><span>Destino marcado</span></div><div class="map-detail-legend"><span><i class="detail-tree"></i>Árvores e mudas</span><span><i class="detail-rock"></i>Rochas e troncos</span><span><i class="detail-resource"></i>Recursos</span><span><i class="detail-path"></i>Caminhos</span><span><i class="detail-plaza"></i>Praça central</span></div>
+            <label><input type="checkbox" data-map-filter="trees" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tree"/></svg></i>Copas das árvores</label><label><input type="checkbox" data-map-filter="grid"><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-grid"/></svg></i>Coordenadas</label><label><input type="checkbox" data-map-filter="trails" checked><i class="legend-trail"></i>Trilhas</label><label><input type="checkbox" data-map-filter="water" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-water"/></svg></i>Águas</label><label><input type="checkbox" data-map-filter="fires" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></i>Fogueiras</label><label><input type="checkbox" data-map-filter="places" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-house"/></svg></i>Abrigos e lugares</label><label><input type="checkbox" data-map-filter="resources" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-diamond"/></svg></i>Áreas de recursos</label>
+          </details>
+          <section class="map-search-results"><h3>Lugares conhecidos</h3><div id="world-map-results" role="list"></div></section>
+          <section class="map-place-card" aria-live="polite"><p class="map-eyebrow">SEU DESTINO</p><h3 id="world-map-place-name">Escolha um lugar</h3><p id="world-map-place-meta">Toque no mapa ou busque um local conhecido.</p><p id="world-map-place-coords"></p><button id="world-map-go" type="button" disabled>Ir andando</button> <button id="world-map-teleport" type="button" disabled aria-describedby="world-map-teleport-note">Teletransportar</button><small id="world-map-teleport-note">Aprenda no nível 20 com Agilidade 8, Magia 10 e 3 pontos de habilidade.</small></section>
+          <div class="map-travel">
+            <p class="map-eyebrow">VIAGEM ENTRE DIMENSÕES</p>
+            <div id="dimension-destinations" role="group" aria-label="Viajar para outra dimensão"></div>
+          </div>
+          <p id="world-map-status" class="visually-hidden" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+    </div>
+            </section>
+            <section id="caderno-panel-personagem" class="caderno-secao" role="tabpanel" aria-labelledby="caderno-tab-personagem" tabindex="0" hidden>
+              <h3>Personagem</h3><p class="caderno-placeholder">Conteúdo em migração.</p>
+            </section>
+            <section id="caderno-panel-ajuda" class="caderno-secao" role="tabpanel" aria-labelledby="caderno-tab-ajuda" tabindex="0" hidden>
+              <h3>Ajuda</h3><p class="caderno-placeholder">Conteúdo em migração.</p>
+            </section>
+            <section id="caderno-panel-opcoes" class="caderno-secao" role="tabpanel" aria-labelledby="caderno-tab-opcoes" tabindex="0" hidden>
+              <h3>Opções</h3><p class="caderno-placeholder">Conteúdo em migração.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
   </dialog>
   <dialog id="xp-potion-confirm" class="potion-confirm-dialog" aria-labelledby="xp-potion-confirm-title" aria-describedby="xp-potion-confirm-message">
     <p class="eyebrow">ITEM RARO</p>
@@ -596,27 +664,6 @@ html:not(.clareira-styles-ready) .shell{visibility:hidden}
       <p id="lodging-status" class="lodging-status" role="status" aria-live="polite"></p>
       <div id="lodging-options" class="lodging-options" aria-label="Quartos e propriedades"></div>
       <p id="lodging-note" class="lodging-note">Converse no balcão para ver as opções deste estabelecimento.</p>
-      </div>
-    </section>
-  </dialog>
-  <dialog id="world-map-dialog" class="world-map-dialog" aria-labelledby="world-map-title">
-    <section class="world-map-frame">
-      <header class="world-map-header"><div><p class="map-eyebrow">CADERNO DE EXPLORAÇÃO</p><h2 id="world-map-title">Mapa</h2><p id="world-map-dimension">Bosque das Brasas</p></div><button id="world-map-close" type="button" aria-label="Fechar mapa">×</button></header>
-      <div class="world-map-toolbar">
-        <form id="world-map-search-form" role="search"><label class="visually-hidden" for="world-map-search">Buscar lugar conhecido</label><input id="world-map-search" type="search" placeholder="Buscar lugar conhecido…" autocomplete="off"><button type="submit">Buscar</button></form>
-        <div class="map-view-tools" role="group" aria-label="Controles do mapa"><button id="world-map-zoom-out" type="button" aria-label="Afastar">−</button><button id="world-map-zoom-in" type="button" aria-label="Aproximar">+</button><button id="world-map-center-player" type="button">Minha posição</button><button id="world-map-initial-forest" type="button">Bosque inicial</button><button id="world-map-reset" type="button">Ver o mundo</button><button id="world-map-reveal-all" type="button" aria-pressed="false">Revelar tudo</button></div>
-      </div>
-      <div class="map-zoom-strip"><label for="world-map-zoom-range">Zoom</label><input id="world-map-zoom-range" type="range" min="0" max="100" step="0.5" aria-label="Nível de aproximação do mapa"><output id="world-map-zoom-value" for="world-map-zoom-range">32×</output><span id="world-map-detail-status" role="status">Preparando detalhes…</span></div>
-      <div class="world-map-layout">
-        <div class="world-map-canvas-wrap"><canvas id="world-map-canvas" tabindex="0" aria-label="Mapa do mundo. Aproxime qualquer região para ver o terreno, árvores, caminhos e recursos em detalhe. Áreas pretas estão encobertas; use Revelar tudo para visualizar o terreno. Arraste para mover e use a roda, pinça ou botões para aproximar. Ícones agrupam lugares próximos; toque neles para aproximar. Marque destinos somente em áreas descobertas ou reveladas."></canvas><p class="map-canvas-hint">Aproxime qualquer região para ver mais detalhes · arraste para explorar</p></div>
-        <aside class="world-map-sidebar">
-          <details class="map-legend" open><summary>Camadas e legenda</summary><div class="map-terrain-legend"><span><i class="terrain-swatch meadow"></i>Clareira</span><span><i class="terrain-swatch forest"></i>Floresta</span><span><i class="terrain-swatch highland"></i>Terreno alto</span><span><i class="terrain-swatch water"></i>Água</span><span><i class="terrain-swatch unknown"></i>Encoberto</span></div><div class="map-destination-legend"><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-diamond"/></svg></i><span>Destino marcado</span></div><div class="map-detail-legend"><span><i class="detail-tree"></i>Árvores e mudas</span><span><i class="detail-rock"></i>Rochas e troncos</span><span><i class="detail-resource"></i>Recursos</span><span><i class="detail-path"></i>Caminhos</span><span><i class="detail-plaza"></i>Praça central</span></div>
-            <label><input type="checkbox" data-map-filter="trees" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tree"/></svg></i>Copas das árvores</label><label><input type="checkbox" data-map-filter="grid"><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-grid"/></svg></i>Coordenadas</label><label><input type="checkbox" data-map-filter="trails" checked><i class="legend-trail"></i>Trilhas</label><label><input type="checkbox" data-map-filter="water" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-water"/></svg></i>Águas</label><label><input type="checkbox" data-map-filter="fires" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-fire"/></svg></i>Fogueiras</label><label><input type="checkbox" data-map-filter="places" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-house"/></svg></i>Abrigos e lugares</label><label><input type="checkbox" data-map-filter="resources" checked><i aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-diamond"/></svg></i>Áreas de recursos</label>
-          </details>
-          <section class="map-search-results"><h3>Lugares conhecidos</h3><div id="world-map-results" role="list"></div></section>
-          <section class="map-place-card" aria-live="polite"><p class="map-eyebrow">SEU DESTINO</p><h3 id="world-map-place-name">Escolha um lugar</h3><p id="world-map-place-meta">Toque no mapa ou busque um local conhecido.</p><p id="world-map-place-coords"></p><button id="world-map-go" type="button" disabled>Ir andando</button> <button id="world-map-teleport" type="button" disabled aria-describedby="world-map-teleport-note">Teletransportar</button><small id="world-map-teleport-note">Aprenda no nível 20 com Agilidade 8, Magia 10 e 3 pontos de habilidade.</small></section>
-          <p id="world-map-status" class="visually-hidden" role="status" aria-live="polite"></p>
-        </aside>
       </div>
     </section>
   </dialog>

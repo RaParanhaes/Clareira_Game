@@ -260,7 +260,7 @@ test('Mochila e Mapa só preparam conteúdo com a própria aba visível', () => 
   assert.match(mainJs, /function showCadernoTabContent\(id, mapOptions\) \{[\s\S]*?renderInventory\(true\)[\s\S]*?showWorldMapTab\(mapOptions\)/u);
   assert.match(mainJs, /function drawWorldMapPanel\(\)\{\s*if\(!cadernoTabVisible\('mapa'\)/u);
   assert.match(mainJs, /new ResizeObserver\(requestWorldMapRedraw\)\.observe\(mapUi\.canvas\)/u);
-  assert.match(mainJs, /cadernoDialog\.addEventListener\('close', \(\) => requestMiniMapRedraw\(\)\)/u);
+  assert.match(mainJs, /cadernoDialog\.addEventListener\('close', \(\) => \{ miniMapDialogWasOpen = true; requestMiniMapRedraw\(\); \}\)/u);
   assert.match(mainJs, /pendingWorldMapOpen=\{key,options:\{localDetail\}\}/u, 'abertura adiada enquanto o mapa não está em cache');
 });
 

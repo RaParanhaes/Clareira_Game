@@ -241,6 +241,17 @@ test('hunting wounds first, then grants exact drops and removes the animal', asy
   assert.equal(saves,1);
 });
 
+test('a configured death retention keeps the dying animal until its removal deadline', async () => {
+  const rabbit=animal('rabbit-retained','rabbit',.8,0,{health:1});
+  const population=new Map([[rabbit.id,rabbit]]);
+  const player={dimensionId:'test',position:{x:0,y:0},inventory:createInventory({knife:1})};
+  const result=await huntWildlifeTarget({player,animal:rabbit,population,now:1000,deathRetentionMs:800});
+  assert.equal(result.status,'killed');
+  assert.equal(rabbit.diedAt,1000);
+  assert.equal(rabbit.removeAt,1800);
+  assert.equal(population.has(rabbit.id),true);
+});
+
 test('stone, copper, and iron axes can all hunt when equipped', async () => {
   for (const tool of AXE_TOOL_IDS) {
     const rabbit=animal(`rabbit-${tool}`,'rabbit',.8,0,{health:2});

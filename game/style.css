@@ -483,23 +483,11 @@ body.in-world{height:100svh;overflow:hidden;background:#0b141d}
   .shell.is-authenticated .fullscreen-toggle{display:none}
 }
 @media(max-width:420px) and (max-height:700px){.shell.is-authenticated .quickbar{display:none}}
-
-#appearance-dialog{box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-width:none;max-height:min(85vh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));overflow:hidden;background:#17292e;color:#eadfc2;border:1px solid #8b895c;border-radius:10px;padding:16px}
-#appearance-dialog::backdrop{background:#07131cbb}
-#appearance-form{display:grid;gap:10px;min-height:0}
-#appearance-form h2,#appearance-form p{margin:0}
-#appearance-form h2{justify-self:start;font-size:20px}
-#appearance-form p{font-size:12px;line-height:1.45;color:#b7c6bf}
 .appearance-intro{display:grid;justify-items:center;gap:8px;min-width:0}
 .appearance-intro p{justify-self:stretch}
 .appearance-options{display:grid;gap:7px;min-height:0;max-height:min(30vh,280px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 0}
-#appearance-form label{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;min-height:34px;font-size:13px}
-#appearance-form select{box-sizing:border-box;width:100%;min-width:0;background:#243a3d;color:#f5e6c7;border:1px solid #586e68;padding:7px;border-radius:5px}
 .appearance-actions{display:flex;justify-content:flex-end;gap:10px;margin:0;padding-top:8px;border-top:1px solid #8b895c55;background:#17292e}
 .appearance-actions button,.appearance-preview-tools button{min-height:40px;padding:7px 13px;border-radius:5px;border:1px solid #a89766;background:#304647;color:#f4dfb6;cursor:pointer}
-#appearance-form :is(button,select):focus-visible{position:relative;z-index:1;outline:3px solid #f0cf82;outline-offset:2px;box-shadow:0 0 0 2px #17292e}
-
-#appearance-preview{width:160px;height:192px;image-rendering:pixelated;justify-self:center;border-radius:8px}
 .appearance-preview-tools{display:flex;justify-content:center;gap:8px;align-items:center}
 
 #lodging-dialog{box-sizing:border-box;width:min(600px,calc(100vw - 24px));max-width:none;max-height:min(86vh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px));overflow:hidden;background:#17292e;color:#eadfc2;border:1px solid #9c9360;border-radius:10px;padding:0;box-shadow:0 24px 80px #0009}
@@ -557,14 +545,10 @@ body.in-world{height:100svh;overflow:hidden;background:#0b141d}
   .service-navigation span{min-width:0;overflow-wrap:anywhere}
   .service-panel-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
   #lodging-dialog :is(button,input){touch-action:manipulation}
-  #appearance-dialog{max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));padding:12px}
-  #appearance-preview{width:auto;height:clamp(112px,16dvh,144px)}
   .appearance-options{max-height:24dvh}
 }
 
 @media(max-height:700px){
-  #appearance-dialog{max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));padding:12px}
-  #appearance-preview{width:auto;height:clamp(108px,17dvh,128px)}
   .appearance-options{max-height:20dvh}
   #lodging-dialog{max-height:min(94dvh,calc(100dvh - 16px))}
   .lodging-card{gap:8px;padding:12px}
@@ -955,22 +939,14 @@ dialog[open]::backdrop{opacity:1;transition-duration:.22s,.26s,.26s}
   box-shadow:inset 0 0 0 2px #a77a4533,0 0 0 3px #19150f,5px 7px 0 #080b09aa;
   scrollbar-color:#9c7544 #28271f;
 }
-#appearance-dialog{padding:12px}
 #appearance-dialog::backdrop,#lodging-dialog::backdrop{background:#07100fd0;backdrop-filter:blur(2px)}
-#appearance-form{gap:9px}
-#appearance-form h2{font:700 22px/1.1 Georgia,'Times New Roman',serif;color:#fff0ce;text-shadow:2px 2px #4a321d}
-#appearance-form p{color:#d4d2ae}
-#appearance-preview{border:3px solid #785732;border-top-color:#ad8150;border-left-color:#977043;border-right-color:#332516;border-bottom-color:#2d2116;border-radius:0;background:#354132;box-shadow:inset 0 0 0 2px #27231b,3px 3px 0 #171710}
 .appearance-preview-tools button{min-width:42px;border:2px solid #d0a466;border-right-color:#4d351f;border-bottom-color:#392719;border-radius:0;background:#5c4027;color:#ffdf96;box-shadow:2px 2px 0 #17120d}
 .appearance-preview-tools button:hover{background:#805b34}
 .appearance-options{gap:5px}
-#appearance-form label{grid-template-columns:minmax(78px,.58fr) minmax(0,1fr);min-height:42px;padding:5px 7px;border:2px solid #55402a;border-top-color:#80603c;border-left-color:#765633;border-right-color:#292119;border-bottom-color:#241d16;background:#302d24;color:#f0e2bf}
-#appearance-form select{min-height:36px;padding:6px 8px;border:2px solid #80603c;border-right-color:#292119;border-bottom-color:#241d16;border-radius:0;background:#1c2d2e;color:#f5e6c7;box-shadow:inset 1px 1px #ffffff0b}
 .appearance-actions{position:sticky;bottom:0;padding:8px 0 0;border-top:2px solid #53402c;background:#2b2b24}
 .appearance-actions button{min-height:42px;border:2px solid #8b7043;border-right-color:#392719;border-bottom-color:#302115;border-radius:0;background:#394531;color:#f4dfb6;font-weight:700;box-shadow:2px 2px 0 #17120d}
 .appearance-actions button[type="submit"]{background:#8b6338;border-color:#d3a65d;border-right-color:#49321c;border-bottom-color:#332416}
 .appearance-actions button:hover{filter:brightness(1.12)}
-#appearance-form :is(button,select):focus-visible{outline:3px solid #fff0aa;outline-offset:2px;box-shadow:0 0 0 2px #19150f}
 
 .lodging-card{gap:0;padding:10px 12px 12px;background:#2b2b24}
 .lodging-heading{align-items:center;margin:-10px -12px 8px;padding:8px 9px;border-bottom:3px solid #3f2a18;background:#765232;box-shadow:inset 0 2px 0 #c09054,inset 0 -1px 0 #a77743,0 2px 0 #171710}
@@ -1008,9 +984,6 @@ dialog[open]::backdrop{opacity:1;transition-duration:.22s,.26s,.26s}
 .potion-confirm-actions button,.ability-confirm-actions button{min-height:42px;padding:8px 12px;border:1px solid #a77743;border-radius:9px;background:#485137;color:#fff0ce;font:600 13px/1.25 system-ui,sans-serif}
 .potion-confirm-actions button:last-child,.ability-confirm-actions button:last-child{background:#805538;border-color:#d29d57}
 #xp-potion-confirm::backdrop,#ability-confirm-dialog::backdrop{background:#07100fd0;backdrop-filter:blur(2px)}
-.settings-dialog{width:min(520px,calc(100vw - 24px));max-width:520px;max-height:min(88dvh,680px)}
-.settings-dialog-head{position:sticky;top:-12px;z-index:2;margin:-12px -12px 10px;padding:10px 12px}.settings-dialog-head>button{width:44px;height:44px;flex:none}
-.settings-dialog-head h2{margin:2px 0 0;color:#fff0ce;font:700 21px/1.1 'Trebuchet MS',system-ui,sans-serif;letter-spacing:.03em;text-shadow:2px 2px #4a321d}
 .settings-content{display:grid;gap:12px}
 .settings-group{display:grid;gap:7px;padding:10px 2px;border-bottom:1px solid #d4bc8330}
 .settings-group h3{margin:0;color:#f0d28e;font:600 17px Georgia,serif}
@@ -1020,7 +993,7 @@ dialog[open]::backdrop{opacity:1;transition-duration:.22s,.26s,.26s}
 .settings-action:hover{filter:brightness(1.12)}
 .settings-action:focus-visible,#settings-close:focus-visible{outline:3px solid #fff0aa;outline-offset:2px}
 .settings-action[aria-pressed=true]{background:#405741;border-color:#91c18b}
-@media(max-width:720px){.settings-dialog{position:fixed;inset:auto 0 0;width:100vw;max-width:520px;max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px));margin:0 auto;padding:9px 9px max(9px,env(safe-area-inset-bottom));border-bottom:0;border-radius:12px 12px 0 0}.settings-dialog::before{content:"";display:block;width:36px;height:4px;margin:0 auto 8px;border-radius:8px;background:#a9ad9a}.settings-dialog-head{top:-9px;margin:0 -9px 8px;padding:10px 12px}.settings-dialog-head h2{font-size:18px}.settings-content{gap:8px}.settings-group{padding:7px 2px}}
+@media(max-width:720px){.settings-content{gap:8px}.settings-group{padding:7px 2px}}
 
 /* Team tools: timber frame, quiet content and one clear action per step. */
 .staff-tools-dialog{transform:none;width:min(660px,calc(100vw - 32px));max-width:660px;max-height:calc(100dvh - 48px);padding:0;overflow:hidden;border:2px solid #ae8a51;border-radius:5px;background:#1d302b;color:#efe7d2;box-shadow:0 18px 60px #0009,inset 0 0 0 1px #dfc89424}
@@ -1163,7 +1136,7 @@ dialog[open]::backdrop{opacity:1;transition-duration:.22s,.26s,.26s}
 @media(max-width:720px){
   #inventory-quick-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
   .bag-section .inventory-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-  #inventory-dialog .inventory-slot{min-width:0;min-height:0}
+  #caderno-panel-mochila .inventory-slot{min-width:0;min-height:0}
   .inventory-dialog-head>button{width:44px;height:44px}
   .inventory-section-head span{font-size:9px}
   .inventory-inspector .eyebrow{font-size:9px}
@@ -1232,7 +1205,7 @@ body[data-location="room"] .touch-action-group.outside-room{display:none}
 .arrival-tutorial-mode .game-layout{height:100dvh;min-height:0;max-height:none;padding:0;display:block}
 .arrival-tutorial-mode .world-card,.arrival-tutorial-mode .canvas-wrap{width:100%;height:100%;min-height:0;max-height:none;border:0;border-radius:0}
 .arrival-tutorial-mode .canvas-wrap canvas#world{width:100%;height:100%;max-height:none;object-fit:cover}
-.arrival-tutorial-mode :is(.top-actions,.coin-wallet,.dimension-travel,.world-heading,.mini-map,.quickbar,.mobile-input,.side-panel,.chat-form,.mini-coords,.room-build-tools,#toast){display:none!important}
+.arrival-tutorial-mode :is(.top-actions,.coin-wallet,.dimension-travel,.world-heading,.mini-map,.quickbar,.mobile-input,.chat-form,.mini-coords,.room-build-tools,#toast){display:none!important}
 .shell.is-authenticated.arrival-tutorial-mode>.topbar{position:absolute;z-index:22;top:0;left:0;right:0;background:linear-gradient(#081016d9,transparent);border:0;box-shadow:none}
 .shell.is-authenticated.arrival-tutorial-mode.arrival-cinematic-active>.topbar{visibility:hidden}
 @media(max-width:600px){.arrival-tutorial{top:calc(62px + env(safe-area-inset-top));padding:10px 14px}.shell.arrival-tutorial-mode .arrival-tutorial{top:calc(62px + env(safe-area-inset-top))}.arrival-tutorial-mode .game-layout{padding:0}.shell.is-authenticated.arrival-tutorial-mode>.topbar{padding-top:env(safe-area-inset-top)}}
@@ -1242,9 +1215,11 @@ body[data-location="room"] .touch-action-group.outside-room{display:none}
 .shell.arrival-tutorial-mode.arrival-tutorial-chat-step .chat-form input{font:700 13px/1.35 monospace;color:#fff0c7}
 .shell.arrival-tutorial-mode.arrival-tutorial-chat-step .chat-form input::placeholder{color:#b8d6c2;font-size:11px}
 /* Lição 3: o destaque guia até Jogador > Aparência do personagem (no celular, começa no botão Menu). */
-.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .player-menu:not([open])>summary,.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .player-menu[open] #appearance-open,.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .topbar:not(.menu-expanded) .mobile-menu-toggle{border:2px solid var(--clareira-ember,#f2c877);background:#263b35;color:var(--clareira-parchment,#f3e5c6);box-shadow:0 0 0 3px #101712aa,0 0 20px #f2bf7277;animation:arrival-chat-glow 2.8s ease-in-out infinite}
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .top-actions{display:flex!important}
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .top-actions>:not(#caderno-toggle){display:none!important}
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step #caderno-toggle,.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .topbar:not(.menu-expanded) .mobile-menu-toggle{border:2px solid var(--clareira-ember,#f2c877);background:#263b35;color:var(--clareira-parchment,#f3e5c6);box-shadow:0 0 0 3px #101712aa,0 0 20px #f2bf7277;animation:arrival-chat-glow 2.8s ease-in-out infinite}
 @keyframes arrival-chat-glow{0%,100%{filter:brightness(1);box-shadow:0 0 0 3px #0a1011a8,0 0 16px #f2bf7240,inset 0 1px #fff4ce20}50%{filter:brightness(1.13);box-shadow:0 0 0 3px #0a1011a8,0 0 25px #f2bf7270,inset 0 1px #fff4ce38}}
-@media(prefers-reduced-motion:reduce){.arrival-tutorial-chat-step .chat-form,.arrival-tutorial-appearance-step :is(.player-menu>summary,#appearance-open,.mobile-menu-toggle){animation:none}}
+@media(prefers-reduced-motion:reduce){.arrival-tutorial-chat-step .chat-form,.arrival-tutorial-appearance-step :is(#caderno-toggle,.mobile-menu-toggle){animation:none}}
 
 /* Arrival instructions remain crisp DOM text, outside the pixelated world canvas. */
 .shell.arrival-tutorial-mode .arrival-tutorial{position:absolute;z-index:24;top:auto;bottom:max(36px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 40px));height:auto;margin:0;padding:16px 20px;overflow:visible;clip:auto;white-space:normal;border:0;border-top:1px solid #bfa06b40;background:linear-gradient(180deg,#080c0ed9,#080c0e00);text-align:center;pointer-events:none}
@@ -1363,13 +1338,7 @@ body{background:#000}
 @media(min-width:560px){
   #lodging-options:has(>.lodging-option:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 }
-
-/* Polimento de UI (feat/ui-menus-visual): ações de configurações em grade e com alvo de toque de 44px. */
-#settings-dialog .settings-action{min-height:44px;font-size:14px;line-height:1.2}
-#settings-dialog .settings-group:has(>#performance-toggle){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#settings-dialog .settings-group:has(>#performance-toggle)>p{grid-column:1/-1;margin:0}
-@media(max-width:560px){#settings-dialog .settings-group:has(>#performance-toggle){grid-template-columns:minmax(0,1fr)}}
-#settings-dialog .settings-group:has(>#performance-toggle)>.settings-action{width:100%}
+@media(max-width:560px){}
 
 /* Sistema visual medieval-moderno (feat/ui-menus-visual): madeira, latão e ferro com linhas limpas. */
 :root{--wood-1:#6b4628;--wood-2:#3e2815;--brass:#d2a862;--brass-hi:#f3d89a;--parchment:#efe3c3;--iron:#23292c;--iron-hi:#5d666a}
@@ -1430,9 +1399,6 @@ dialog.is-dragging :is(.inventory-dialog-head,.lodging-heading,.world-map-header
   .shell.is-authenticated .quickbar .inventory-slot{width:44px;height:44px;flex:0 0 44px;scroll-snap-align:start}
   .shell.is-authenticated .quickbar .inventory-slot-icon{width:28px;height:28px}
 }
-
-/* Pendências de ícones e textos (feat/ui-menus-visual): dica da Aparência sem cortar e ícones do mapa legíveis. */
-#appearance-form label small{grid-column:1/-1;font-size:11px;line-height:1.35;color:#d8c9a6}
 .map-legend i .ico{width:15px;height:15px;vertical-align:-.2em}
 #appearance-dialog[open],#lodging-dialog[open]{box-shadow:0 0 0 2px var(--iron),0 0 0 4px var(--brass),0 0 0 6px var(--iron),0 26px 64px #000c}
 .top-actions .ico,.destination-map-button .ico{width:1.25em;height:1.25em}

@@ -32,7 +32,7 @@ export function renderEquipmentSlots(container, inventory, onUnequip, doc = cont
     const text = doc.createElement('span');
     const strong = doc.createElement('strong'); strong.textContent = label;
     const small = doc.createElement('small');
-    small.textContent = itemId ? `${GEAR_LABELS[itemId]} · defesa ${ARMOR_SPECS[itemId].defense}` : 'Nada vestido';
+    small.textContent = itemId ? `${GEAR_LABELS[itemId]} · defesa ${ARMOR_SPECS[itemId].defense}` : 'Nada vestido ainda. Roupa nova aparece aqui.';
     text.append(strong, small);
     row.append(icon, text);
     if (itemId) {

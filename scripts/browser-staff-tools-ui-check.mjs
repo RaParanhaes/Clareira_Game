@@ -71,7 +71,7 @@ try{
   denyAudit=true;await press('#staff-audit-refresh');await page.waitForFunction(()=>document.querySelector('#staff-audit-status').textContent.includes('não tem mais acesso'));assert.equal(await page.locator('#staff-audit-list li').count(),0);
   await press('#staff-tools-close');assert.equal(await page.locator('#staff-tools-dialog').evaluate(el=>el.open),false);
   if(mobile)assert.equal(await page.evaluate(()=>document.activeElement.id),'world','closed mobile menu returns focus to world');
-  if(mobile)await press('.mobile-menu-toggle');await press('#settings-toggle');await page.locator('#settings-dialog[open]').waitFor();await page.screenshot({path:`${output}/${name}-settings.png`});await press('#settings-close');
+  if(mobile)await press('.mobile-menu-toggle');await press('#settings-toggle');await page.locator('#caderno-dialog[open]').waitFor();await page.screenshot({path:`${output}/${name}-settings.png`});await press('#caderno-close');
   await page.locator('#world').focus();const before=await inspect(page);await page.keyboard.down('ArrowDown');await page.waitForTimeout(500);await page.keyboard.up('ArrowDown');const after=await inspect(page);assert.ok(Math.hypot(before.position.x-after.position.x,before.position.y-after.position.y)>.1,'walking resumes after closing menus');
   if(mobile)await press('.mobile-menu-toggle');allow=false;await press('#staff-tools-toggle');await page.waitForFunction(()=>document.querySelector('#staff-tools-toggle').hidden);
   assert.deepEqual(errors,[]);results.push({name,bounds,touch:mobile,keyboardFocus:true,walkingBlockedAndRestored:true,reviewAndSingleSubmit:true,moderation:true,walletCreditAndDebit:true,auditPagination:true,deniedAccess:true});await context.close();

@@ -228,13 +228,13 @@ async function checkPanel(user, size, viewport, mobile) {
       await page.waitForSelector('#lodging-dialog[open]', { state: 'detached' });
     }
     await page.locator('#world').focus(); await page.keyboard.press('i');
-    await page.waitForSelector('#inventory-dialog[open]');
+    await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
     await page.keyboard.press('Escape');
     assert.equal((await inspect(page)).panel.id, null);
     if (mobile && await page.locator('.mobile-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('.mobile-menu-toggle').tap();
     await page.locator('#settings-toggle').click();
     await page.locator('#appearance-open').click();
-    await page.waitForSelector('#appearance-dialog[open]');
+    await page.waitForSelector('#caderno-dialog[open]');
     const beforeAppearance = await inspect(page);
     await page.keyboard.press('w'); await page.waitForTimeout(250);
     assert.ok(Math.hypot((await inspect(page)).position.x - beforeAppearance.position.x,
@@ -274,7 +274,7 @@ async function checkGuestLifecycle() {
     assert.match(await page.locator('#lodging-note').textContent(), /conta/);
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'world');
-    await page.keyboard.press('i'); await page.waitForSelector('#inventory-dialog[open]');
+    await page.keyboard.press('i'); await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
     // Exercise a controller switch directly; native inertness normally keeps
     // the underlying appearance button inaccessible until the bag closes.
     await page.evaluate(() => document.querySelector('#appearance-open').click());

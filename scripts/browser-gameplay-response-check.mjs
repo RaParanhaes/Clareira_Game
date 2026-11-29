@@ -71,7 +71,7 @@ try {
   assert.equal((await page.evaluate(()=>window.scene())).inventory.slots[11].itemId,'knife','server rejection restores the original item');
   assert.equal((await page.evaluate(()=>window.scene())).inventory.slots[12],null);
   await page.screenshot({path:`${output}/${name}-inventory.png`});
-  await page.locator('#inventory-close').click();
+  await page.locator('#caderno-close').click();
   if(mobile)await page.locator('.mobile-menu-toggle').click();
   await page.locator('#world').focus();
   await page.keyboard.press('3');

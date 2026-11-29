@@ -38,7 +38,7 @@ try{
  await page.waitForFunction(()=>window.mapMovement().dimensionId==='surface'&&document.querySelector('#teleport-travel-overlay').hidden,null,{timeout:60000});
  await page.waitForFunction(()=>{const s=window.mapMovement();return s.readiness.sceneReady&&!s.readiness.loading&&!s.teleport.local&&!s.teleport.active},null,{timeout:60000});
  await page.locator('.mobile-menu-toggle').tap();await page.locator('.dimension-travel summary').tap();await page.locator('#world-map-toggle').tap();
- await page.locator('#world-map-dialog[open]').waitFor();
+ await page.locator('#caderno-dialog[open] #caderno-panel-mapa:not([hidden])').waitFor();
  const ready=async name=>{const started=Date.now();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.locator('#world-map-canvas[data-detail="ready"]').waitFor({timeout:30000});samples.push({name,readyWaitMs:Date.now()-started});};
  await ready('first-local');await page.screenshot({path:path.join(output,'mobile-exploration.png')});
  await page.locator('#world-map-reveal-all').click();await ready('revealed');await page.screenshot({path:path.join(output,'mobile-local.png')});

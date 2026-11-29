@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { TOUCH_INPUT_QUERY } from './input-mode.mjs';
 
 const [html, css, main] = await Promise.all(['index.html', 'style.css', 'main.js'].map(file => readFile(new URL(`./${file}`, import.meta.url), 'utf8')));
-const help = html.match(/<section class="panel-card controls-card">([\s\S]*?)<\/section>\s*<\/aside>/)?.[1] || '';
+const help = html.match(/<section class="panel-card controls-card">([\s\S]*?)<\/section>/)?.[1] || '';
 
 test('a Ajuda traz o essencial primeiro e deixa os custos numa seção recolhida', () => {
   assert.ok(help, 'cartão da Ajuda encontrado');
@@ -36,9 +36,10 @@ test('o menu do celular mostra o rótulo dos botões e o título cabe numa linha
   assert.match(css, /max-width:420px\) and \(min-height:600px\)\{\s*\.shell\.is-authenticated \.quickbar\{display:flex\}/);
 });
 
-test('a lição 3 destaca Jogador e Aparência, não Configurações', () => {
+test('a lição 3 destaca o botão Caderno, não Configurações nem Jogador', () => {
   assert.doesNotMatch(css, /arrival-tutorial-appearance-step[^{]*#settings-toggle/);
-  assert.match(css, /arrival-tutorial-appearance-step \.player-menu\[open\] #appearance-open/);
+  assert.match(css, /arrival-tutorial-appearance-step #caderno-toggle/);
+  assert.doesNotMatch(css, /arrival-tutorial-appearance-step[^{]*\.player-menu/);
 });
 
 test('ao deixar o Breu o cliente mostra o aviso de chegada ao bosque', () => {

@@ -1,10 +1,10 @@
 {
- "especie": "caveBear",
+ "especie": "elderBear",
  "familia": "urso",
- "cell": 96,
+ "cell": 192,
  "pivo": [
-  48,
-  78.0
+  96,
+  156.0
  ],
  "dirs": "8",
  "direcoes": [
@@ -18,7 +18,7 @@
   "SO"
  ],
  "escala": 0.95,
- "altura_m": 1.31,
+ "altura_m": 2.1,
  "camadas": [
   "sombra_meia",
   "sombra",
@@ -28,7 +28,7 @@
  "escala_fisica": {
   "ppu_por_metro_96": 43.915583775317494,
   "ppu_tile": 43.915583775317494,
-  "origem_y": 78.0
+  "origem_y": 156.0
  },
  "anims": {
   "parado": {
@@ -46,6 +46,12 @@
    "fps": 12,
    "loop": false,
    "golpe_quadro": 2
+  },
+  "atacar2": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false,
+   "golpe_quadro": 4
   },
   "morrer": {
    "frames": 6,
@@ -85,9 +91,9 @@
    36
   ],
   [
-   56,
-   36,
-   26
+   49,
+   51,
+   55
   ],
   [
    56,
@@ -100,14 +106,14 @@
    50
   ],
   [
-   74,
-   46,
-   30
+   68,
+   69,
+   72
   ],
   [
    76,
-   48,
-   32
+   78,
+   82
   ],
   [
    76,
@@ -115,9 +121,14 @@
    52
   ],
   [
-   96,
-   62,
-   40
+   80,
+   58,
+   58
+  ],
+  [
+   92,
+   91,
+   91
   ],
   [
    96,
@@ -125,9 +136,9 @@
    76
   ],
   [
-   100,
-   64,
-   40
+   102,
+   104,
+   107
   ],
   [
    108,
@@ -135,19 +146,39 @@
    74
   ],
   [
-   124,
-   82,
-   52
+   111,
+   72,
+   68
   ],
   [
-   138,
-   98,
-   64
+   132,
+   132,
+   132
   ],
   [
-   164,
-   120,
-   80
+   151,
+   153,
+   155
+  ],
+  [
+   157,
+   163,
+   168
+  ],
+  [
+   166,
+   142,
+   112
+  ],
+  [
+   181,
+   185,
+   188
+  ],
+  [
+   185,
+   186,
+   184
   ],
   [
    190,
@@ -155,19 +186,39 @@
    25
   ],
   [
-   192,
-   158,
-   116
+   190,
+   186,
+   176
   ],
   [
-   206,
-   188,
-   150
+   193,
+   198,
+   201
+  ],
+  [
+   202,
+   204,
+   197
+  ],
+  [
+   203,
+   185,
+   151
+  ],
+  [
+   204,
+   204,
+   195
   ],
   [
    216,
    172,
    122
+  ],
+  [
+   219,
+   221,
+   220
   ],
   [
    226,
@@ -176,13 +227,23 @@
   ],
   [
    226,
-   194,
-   148
+   229,
+   230
+  ],
+  [
+   232,
+   224,
+   207
+  ],
+  [
+   239,
+   236,
+   220
   ],
   [
    244,
-   232,
-   204
+   240,
+   222
   ],
   [
    255,
@@ -191,5 +252,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
+ "nota": "Urso-anciao ampliado 1,6x sobre caveBear v3; costas e focinho prateados, cicatrizes, musgo e cogumelos, olho leitoso e ambar, presas; atacar2 levanta e golpeia com as duas patas. 8 direcoes renderizadas, alfa binario."
 }

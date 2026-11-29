@@ -1,20 +1,20 @@
-"""Urso-da-caverna (caveBear), familia urso, fatia D5 do plano masmorra v2.
+"""Urso-anciao (elderBear), chefe de L2 e fatia D6 do plano masmorra v2.
 
-Urso marrom-escuro, robusto, com focinho mais claro, garras visiveis e um pouco de musgo nos ombros.
-Escala FISICA do personagem A7 (43,92 px/m na celula 96), sem autofit: ombro em ~1,0 m e cabeca em ~1,3 m
-(altura do peito do camponese, que tem ~1,75 m), comprimento ~1,9 m. Pivo na linha 78 (a pegada tem ~0,5 m
-de raio na projecao iso; na linha 84 a base cairia para 100 e cortaria a celula). Sem espelho: 8 direcoes renderizadas.
+Urso antigo e enorme, cerca de 1,6x o caveBear v3, com pelo grisalho e costas/prata,
+focinho prateado, cicatrizes, musgo, cogumelos no dorso, olho leitoso e outro ambar,
+presas aparentes e garras. Escala fisica mantida em 43,9156 px/m, sem autofit; celula 192.
+Pivo em [96,156], sem espelho: 8 direcoes renderizadas.
 
 Render: 8 direcoes na ordem GAME_DIRS (S, SE, L, NE, N, NO, O, SO). O corpo gira inteiro com a direcao; a
 cabeca e a frente ficam no lado de -Y local, que aponta para a direcao do giro.
-Animacoes: parado 4 (respira, orelhas), andar 6 (passada em trote diagonal), atacar 6 (ergue, golpeia com a
-pata dianteira e abaixa a cabeca; golpe no quadro 2), morrer 6 (tomba de lado).
+Animacoes: parado 4, andar 6, atacar 6 (pata dianteira, golpe no quadro 2), atacar2 6
+(ergue sobre as patas traseiras e golpeia com as duas patas dianteiras; golpe no quadro 4), morrer 6.
 Saida: uma folha crua por animacao (linhas = direcoes na ordem de GAME_DIRS, colunas = quadros) em OUTDIR,
 e spec.json ao lado deste arquivo.
 
 Ambiente: REPO (raiz do worktree), OUTDIR (saida crua), ANIMS (ex.: parado,andar; padrao todas), TAG (log),
 ESCREVER_SPEC (1 grava spec.json).
-Rodar: REPO=... OUTDIR=... ANIMS=parado timeout 1500 blender -b --factory-startup -P build.py
+Rodar: REPO=... OUTDIR=... ANIMS=parado,andar,atacar,atacar2,morrer timeout 3600 blender -b --factory-startup -P build.py
 """
 import json
 import math
@@ -303,7 +303,7 @@ TOMBAR_MORTE = [0.0, 0.35, 0.80, 1.20, 1.45, 1.57]                # rad, tomba d
 CABECA_MORTE = [0.0, 0.10, 0.25, 0.40, 0.50, 0.60]                # rad, cabeca cai
 PIVO_MORTE = (0.0, 0.0, 0.55)
 PIVO_MORTE = tuple(FATOR_CORPO * x for x in PIVO_MORTE)
-ANGULO_DUAS_PATAS = [-0.05, -0.65, -1.00, 0.65, 0.85, 0.05]
+ANGULO_DUAS_PATAS = [-0.05, -0.45, -0.85, -0.25, -0.65, -0.10]
 
 
 def corpo_T(anim, f):
@@ -316,8 +316,9 @@ def corpo_T(anim, f):
     if anim == "atacar":
         return T((0, AVANCO_ATAQUE[f] * FATOR_CORPO, 0))
     if anim == "atacar2":
-        levantar = [0.0, -0.28, -0.48, 0.12, 0.26, 0.0][f]
-        return Rx_em(levantar, (0, 0.35 * FATOR_CORPO, 0.55 * FATOR_CORPO))
+        # Ergue o peito sobre a linha de apoio das patas traseiras e avanca no golpe.
+        levantar = [0.0, -0.48, -0.80, 0.18, 0.35, 0.10][f]
+        return Rx_em(levantar, (0, 0.49 * FATOR_CORPO, 0.06 * FATOR_CORPO))
     return Matrix.Identity(4)
 
 
@@ -349,7 +350,7 @@ def perna_rx(p, anim, f):
 
 
 def matrizes(anim, f):
-    """Matriz (sem o giro da direcao) de cada parte neste quadro. Morrer: tomba e encosta no chao (z = 0)."""
+    """Matrizes das partes; morte e ataque duplo mantem o ponto mais baixo no chao."""
     corpo = corpo_T(anim, f)
     G = Ry_em(TOMBAR_MORTE[f], PIVO_MORTE) if anim == "morrer" else Matrix.Identity(4)
     mats = []
@@ -362,8 +363,13 @@ def matrizes(anim, f):
             mats.append(G @ corpo @ Rx_em(cabeca_rx(anim, f), PIVO_PESCOCO))
         else:
             pe = PERNAS[p["perna"]]
-            mats.append(G @ corpo @ Rx_em(perna_rx(pe, anim, f), pe["H"]))
-    if anim == "morrer":
+            junta = Rx_em(perna_rx(pe, anim, f), pe["H"])
+            if anim == "atacar2" and not pe["dianteira"]:
+                # As patas traseiras permanecem plantadas enquanto o tronco se ergue.
+                mats.append(G @ junta)
+            else:
+                mats.append(G @ corpo @ junta)
+    if anim in ("morrer", "atacar2"):
         zs = []
         for p, M in zip(PARTES, mats):
             if p["tipo"] == "fixo":

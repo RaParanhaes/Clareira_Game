@@ -2,15 +2,16 @@
 // Atrás de uma flag: `?avatar=paperdoll` (ou localStorage['clareira.avatar']==='paperdoll') liga;
 // `?avatar=classic` desliga. Sem a flag, nada aqui carrega nem desenha, e o jogo usa o desenho antigo.
 // `tryDrawPaperdollAvatar` devolve false sempre que o chamador deve usar o desenho antigo
-// (flag desligada, manifest ainda carregando ou falho, ação sem arte, atlas ainda decodificando).
-import { PAPERDOLL_ASSET_URL, loadPaperdollManifest } from './paperdoll-manifest.mjs';
+// (flag desligada, manifest ainda carregando ou falho, ação sem arte, carga dos atlas da ação falha). Enquanto os atlas de uma
+// ação nova decodificam, o paper doll segura o próprio parado (sempre quente) em vez de trocar para o desenho antigo no meio do gesto.
+import { PAPERDOLL_ASSET_URL, loadPaperdollManifest, paperdollAtlasUrl } from './paperdoll-manifest.mjs';
 import { selectPaperdollFrame } from './paperdoll-frames.mjs';
 import { createPaperdollRenderer } from './paperdoll-renderer.mjs';
 
 export const PAPERDOLL_FLAG_KEY = 'clareira.avatar';
 export const PAPERDOLL_FLAG_VALUE = 'paperdoll';
-// Só as animações que o jogo usa hoje; `golpear` fica fora até existir estado de ferramenta no jogo.
-// Só o traje camponês tem arte em camadas; armadura, manto etc. caem no desenho antigo.
+// Só parado e andar ficam sempre quentes; as demais animações carregam sob demanda, no primeiro desenho, e o
+// renderizador descarta as ociosas (LRU, `maxAtlasBytes`). Só o traje camponês tem arte em camadas; armadura, manto etc. caem no desenho antigo.
 export const PAPERDOLL_OUTFIT_IDS = Object.freeze(['outfit.commoner', 'outfit.white-base']);
 export const PAPERDOLL_MANIFEST_RETRY_MS = 5000;
 
@@ -35,8 +36,10 @@ export function readPaperdollFlag({ search = '', storage = null } = {}) {
 
 /**
  * Estado do jogo -> entrada de selectPaperdollFrame.
- * info: { action, facing, phase, moving, running, reducedMotion, nowMs, tool: { action, progress, elapsedMs } }
- * `action` é a do jogo (idle, walk, run, sit-ground, ...); ação sem arte cai no desenho antigo.
+ * info: { action, facing, phase, moving, running, reducedMotion, nowMs, tool: { action, progress, elapsedMs },
+ *          frame, elapsedMs, transition, transitionProgress, z, vz }
+ * `action` é a do jogo (idle, walk, run, wave, jump, sit-ground, ...); ação sem arte cai no desenho antigo.
+ * `frame` é o quadro (0..7) já calculado por selectAvatarFrame; `transition`/`transitionProgress` vêm de motionState.
  * `tool.action` ('chop' | 'use-tool') tem prioridade: é o golpe de ferramenta em andamento.
  */
 export function mapGameStateToPaperdollInput(info = {}) {
@@ -51,6 +54,9 @@ export function mapGameStateToPaperdollInput(info = {}) {
     running: Boolean(info.running),
     reducedMotion: Boolean(info.reducedMotion),
   };
+  for (const key of ['frame', 'transition', 'transitionProgress', 'z', 'vz', 'elapsedMs', 'progress']) {
+    if (info[key] !== undefined) input[key] = info[key];
+  }
   if (tool) {
     if (tool.progress !== undefined) input.progress = tool.progress;
     if (tool.elapsedMs !== undefined) input.elapsedMs = tool.elapsedMs;
@@ -79,6 +85,12 @@ function browserCanvas(width, height) {
   return canvas;
 }
 
+function browserPrefetch(urls) {
+  if (typeof fetch !== 'function') return Promise.resolve();
+  // Em fila, um por vez e em baixa prioridade: não disputa banda com o mundo nem com os atlas em uso.
+  return urls.reduce((chain, url) => chain.then(() => fetch(url, { cache: 'force-cache', priority: 'low' }).then(response => response.arrayBuffer()).catch(() => {})), Promise.resolve());
+}
+
 /** Cria o runtime com dependências injetáveis (testes e navegador). */
 export function createPaperdollRuntime({
   enabled = false,
@@ -86,14 +98,20 @@ export function createPaperdollRuntime({
   loadImage = browserImageLoader,
   createCanvas = browserCanvas,
   now = () => Date.now(),
+  limits = {},
+  // Aquece o cache HTTP do navegador com os PNG das animações que não ficam sempre quentes (sem decodificar nem ocupar o
+  // orçamento de memória do renderizador), para a primeira vez de cada ação carregar rápido. `null` desliga.
+  prefetch = typeof document === 'undefined' ? null : browserPrefetch,
   onReady = null,
   retryMs = PAPERDOLL_MANIFEST_RETRY_MS,
   onError = error => console.warn('Personagem em camadas indisponível; usando o desenho clássico.', error),
 } = {}) {
   let state = enabled ? 'idle' : 'off'; // off | idle | loading | ready | failed
   let renderer = null;
+  let assetBase = null;
+  let prefetched = false;
   let manifestPromise = null;
-  const preloaded = new Set();
+  const requested = new Map(); // animação -> instante a partir do qual pode ser pedida de novo (Infinity: carga em andamento)
   let lastError = null;
   let failedAt = 0;
 
@@ -103,7 +121,8 @@ export function createPaperdollRuntime({
     if (state === 'failed' && now() - failedAt < retryMs) return Promise.resolve(null);
     state = 'loading';
     manifestPromise = Promise.resolve().then(loadManifest).then(({ manifest, baseUrl }) => {
-      renderer = createPaperdollRenderer({ manifest, baseUrl, loadImage, createCanvas, now });
+      assetBase = baseUrl;
+      renderer = createPaperdollRenderer({ manifest, baseUrl, loadImage, createCanvas, now, limits });
       state = 'ready';
       return renderer;
     }).catch(error => {
@@ -126,6 +145,25 @@ export function createPaperdollRuntime({
     return result;
   }
 
+  // Uma vez, depois do primeiro desenho: busca (sem decodificar) os atlas das animações sob demanda.
+  function warmNetwork() {
+    if (prefetched || typeof prefetch !== 'function' || !renderer) return;
+    prefetched = true;
+    const manifest = renderer.manifest;
+    const pinned = new Set(PAPERDOLL_DEFAULT_PRELOAD);
+    const base = assetBase.endsWith('/') ? assetBase : `${assetBase}/`;
+    const urls = [];
+    for (const anim of Object.keys(manifest.animations)) {
+      if (pinned.has(anim)) continue;
+      for (const layer of Object.keys(manifest.animations[anim].atlases || {})) {
+        if (manifest.layers?.[layer]?.drawn === false) continue;
+        const url = paperdollAtlasUrl(manifest, base, anim, layer);
+        if (url) urls.push(url);
+      }
+    }
+    try { Promise.resolve(prefetch(urls)).catch(() => {}); } catch { /* aquecer o cache é opcional */ }
+  }
+
   function tryDraw(context, x, y, appearance, info = {}) {
     if (!enabled || !context || !appearance || !isPaperdollOutfit(appearance)) return false;
     if (!renderer) {
@@ -134,12 +172,24 @@ export function createPaperdollRuntime({
     }
     const selection = selectPaperdollFrame(renderer.manifest, mapGameStateToPaperdollInput({ nowMs: now(), ...info }));
     if (!selection.supported) return false;
-    // O primeiro quadro pede os atlas; enquanto decodificam, draw devolve false e o jogo usa o antigo.
-    if (!preloaded.has(`${selection.anim}`) && !renderer.isReady(selection.anim)) {
-      preloaded.add(selection.anim);
-      void preload(appearance, { anims: [selection.anim] }).catch(() => {});
+    // O primeiro quadro (ou o primeiro depois de a animação ser descartada) pede os atlas; enquanto
+    // decodificam, draw devolve false e o jogo usa o antigo.
+    // Falha de carga espera `retryMs` antes de nova tentativa; descarte por LRU (sem falha) recarrega já.
+    if (!renderer.isReady(selection.anim) && now() >= (requested.get(selection.anim) ?? 0)) {
+      requested.set(selection.anim, Infinity);
+      preload(appearance, { anims: [selection.anim] })
+        .then(result => requested.set(selection.anim, result?.failed ? now() + retryMs : 0), () => requested.set(selection.anim, now() + retryMs));
     }
-    return renderer.draw(context, x, y, appearance, selection, { scale: info.scale ?? 1, omit: info.omit });
+    const options = { scale: info.scale ?? 1, omit: info.omit };
+    if (renderer.draw(context, x, y, appearance, selection, options)) { warmNetwork(); return true; }
+    // Os atlas desta animação ainda decodificam (primeira vez da ação, ou descartados pelo LRU): no meio do gesto o
+    // personagem segura o parado do próprio paper doll (sempre quente) em vez de pular para o desenho antigo. Se a carga
+    // falhou (espera de nova tentativa), devolve false e o jogo usa o desenho antigo.
+    if (selection.anim !== 'parado' && requested.get(selection.anim) === Infinity && renderer.isReady('parado')) {
+      const hold = selectPaperdollFrame(renderer.manifest, { facing: selection.facing, action: 'idle', nowMs: info.nowMs ?? now(), reducedMotion: info.reducedMotion });
+      return renderer.draw(context, x, y, appearance, hold, options);
+    }
+    return false;
   }
 
   return {

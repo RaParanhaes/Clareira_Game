@@ -5,7 +5,13 @@ export const PAPERDOLL_FACINGS = Object.freeze(['south', 'southeast', 'east', 'n
 export const PAPERDOLL_CELL = Object.freeze({ width: 96, height: 96 });
 export const PAPERDOLL_PIVOT = Object.freeze({ x: 48, y: 84 });
 export const PAPERDOLL_LAYOUT = 'direction-rows-frames-horizontal';
+// Obrigatórias: um manifest sem elas é recusado. As demais animações do manifest (correr, acenar...)
+// são validadas com as mesmas regras, mas o jogo funciona sem elas (a ação cai no desenho antigo).
 export const PAPERDOLL_REQUIRED_ANIMATIONS = Object.freeze(['parado', 'andar', 'golpear']);
+export const PAPERDOLL_ANIMATION_NAMES = Object.freeze([
+  ...PAPERDOLL_REQUIRED_ANIMATIONS,
+  'correr', 'acenar', 'andar_acenando', 'dancar', 'pular', 'sentar_chao', 'sentar_cadeira', 'agachar', 'agachar_andar',
+]);
 export const PAPERDOLL_ASSET_URL = new URL('../art/avatar-frames/character-paperdoll-v1/', import.meta.url).href;
 
 const HEX = /^#[0-9a-f]{6}$/;
@@ -32,9 +38,10 @@ export function validatePaperdollManifest(manifest) {
   }
 
   const animations = manifest.animations && typeof manifest.animations === 'object' ? manifest.animations : {};
-  for (const anim of PAPERDOLL_REQUIRED_ANIMATIONS) {
-    const spec = animations[anim];
-    if (!spec) { fail(`animação ${anim} ausente`); continue; }
+  for (const anim of PAPERDOLL_REQUIRED_ANIMATIONS) if (!animations[anim]) fail(`animação ${anim} ausente`);
+  for (const [anim, spec] of Object.entries(animations)) {
+    if (!spec || typeof spec !== 'object') { fail(`animação ${anim} inválida`); continue; }
+    if (spec.loop !== undefined && typeof spec.loop !== 'boolean') fail(`${anim}.loop deve ser booleano`);
     if (!Number.isInteger(spec.frameCount) || spec.frameCount < 1) fail(`${anim}.frameCount inválido`);
     if (!(spec.frameDurationMs > 0)) fail(`${anim}.frameDurationMs inválido`);
     if (spec.runFrameDurationMs !== undefined && !(spec.runFrameDurationMs > 0)) fail(`${anim}.runFrameDurationMs inválido`);
@@ -74,7 +81,7 @@ export function validatePaperdollManifest(manifest) {
   const hand = manifest.sockets?.hand?.anchors;
   if (!hand) fail('sockets.hand ausente');
   else {
-    for (const anim of PAPERDOLL_REQUIRED_ANIMATIONS) {
+    for (const anim of Object.keys(animations)) {
       for (const facing of PAPERDOLL_FACINGS) {
         const list = hand[anim]?.[facing];
         const count = animations[anim]?.frameCount;
@@ -136,6 +143,14 @@ export function paperdollHandSocket(manifest, anim, direction, frame) {
   const facing = PAPERDOLL_FACINGS[direction];
   const entry = manifest.sockets?.hand?.anchors?.[anim]?.[facing]?.[frame];
   return entry ? { x: entry[0], y: entry[1], depth: entry[2] } : null;
+}
+
+/** Memória decodificada (largura x altura x 4) dos atlas desenhados da animação, em bytes. */
+export function paperdollAnimationBytes(manifest, anim) {
+  const spec = manifest.animations?.[anim];
+  if (!spec) return 0;
+  const layers = Object.keys(spec.atlases || {}).filter(name => manifest.layers?.[name]?.drawn !== false);
+  return layers.length * spec.atlasSize.width * spec.atlasSize.height * 4;
 }
 
 /** Origem (sx, sy) do quadro dentro do atlas. */

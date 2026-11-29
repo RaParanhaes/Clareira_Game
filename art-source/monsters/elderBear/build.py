@@ -1,20 +1,20 @@
-"""Urso-anciao (elderBear), chefe de L2 e fatia D6 do plano masmorra v2.
+"""Urso-anciao (elderBear), reconstruido literalmente sobre a malha e proporcoes do caveBear v3 aprovado.
 
-Urso antigo e enorme, cerca de 1,6x o caveBear v3, com pelo grisalho e costas/prata,
-focinho prateado, cicatrizes, musgo, cogumelos no dorso, olho leitoso e outro ambar,
-presas aparentes e garras. Escala fisica mantida em 43,9156 px/m, sem autofit; celula 192.
-Pivo em [96,156], sem espelho: 8 direcoes renderizadas.
+Urso velho marrom-escuro; mesma base anatomica caveBear v3, ampliada 1,6x, corcunda acentuada e lombo discretamente caido.
+Escala FISICA do personagem A7 (43,92 px/m na celula 96), sem autofit: ombro em ~1,0 m e cabeca em ~1,3 m
+(altura do peito do camponese, que tem ~1,75 m), comprimento ~1,9 m. Pivo na linha 78 (a pegada tem ~0,5 m
+de raio na projecao iso; na linha 84 a base cairia para 100 e cortaria a celula). Sem espelho: 8 direcoes renderizadas.
 
 Render: 8 direcoes na ordem GAME_DIRS (S, SE, L, NE, N, NO, O, SO). O corpo gira inteiro com a direcao; a
 cabeca e a frente ficam no lado de -Y local, que aponta para a direcao do giro.
-Animacoes: parado 4, andar 6, atacar 6 (pata dianteira, golpe no quadro 2), atacar2 6
-(ergue sobre as patas traseiras e golpeia com as duas patas dianteiras; golpe no quadro 4), morrer 6.
+Animacoes: parado 4 (respira, orelhas), andar 6 (passada em trote diagonal), atacar 6 (ergue, golpeia com a
+pata dianteira e abaixa a cabeca; golpe no quadro 2), morrer 6 (tomba de lado).
 Saida: uma folha crua por animacao (linhas = direcoes na ordem de GAME_DIRS, colunas = quadros) em OUTDIR,
 e spec.json ao lado deste arquivo.
 
 Ambiente: REPO (raiz do worktree), OUTDIR (saida crua), ANIMS (ex.: parado,andar; padrao todas), TAG (log),
 ESCREVER_SPEC (1 grava spec.json).
-Rodar: REPO=... OUTDIR=... ANIMS=parado,andar,atacar,atacar2,morrer timeout 3600 blender -b --factory-startup -P build.py
+Rodar: REPO=... OUTDIR=... ANIMS=parado timeout 1500 blender -b --factory-startup -P build.py
 """
 import json
 import math
@@ -37,27 +37,27 @@ os.makedirs(OUTDIR, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = os.environ.get("TAG", "run")
 DIRS = PP.GAME_DIRS                        # S, SE, L, NE, N, NO, O, SO: 8 renders, sem espelho
-ORIGEM_Y = 156.0
-ESCALA_JOGO = 0.95                         # o fator 1,6 esta na geometria, mantendo PPU fisico fixo
+ORIGEM_Y = 148.0                           # 2x a ancora aprovada; mesmo ppu preserva escala fisica
+ESCALA_JOGO = 0.95
 FATOR_CORPO = 1.6
 
 # ------------------------------------------------------------------ paleta por material (tons claro -> escuro)
 MATS = {
     "sombra_meia": dict(r=[(96, 86, 76)], layer="sombra_meia", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "sombra": dict(r=[(64, 56, 50), (46, 40, 36)], layer="sombra", w=1.0, dith=0.0, bias=0.0, ao=0.0),
-    "pelo_escuro": dict(r=[(92, 91, 91), (68, 69, 72), (49, 51, 55)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.5),
-    "pelo": dict(r=[(132, 132, 132), (102, 104, 107), (76, 78, 82)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.4),
-    "pelo_claro": dict(r=[(185, 186, 184), (151, 153, 155)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
-    "prata": dict(r=[(226, 229, 230), (193, 198, 201), (157, 163, 168)], layer="corpo", w=1.0, dith=0.01, bias=0.0, ao=0.15),
-    "cicatriz": dict(r=[(111, 72, 68), (80, 58, 58)], layer="corpo", w=1.2, dith=0.0, bias=0.0, ao=0.0),
-    "cogumelo": dict(r=[(203, 185, 151), (166, 142, 112)], layer="corpo", w=1.2, dith=0.0, bias=0.0, ao=0.1),
+    "pelo_escuro": dict(r=[(76, 46, 30), (61, 37, 27), (46, 29, 23)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.5),
+    "pelo": dict(r=[(99, 64, 43), (82, 53, 37), (65, 42, 31)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.4),
+    "pelo_claro": dict(r=[(143, 111, 82), (119, 92, 69)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
+    "prata": dict(r=[(158, 154, 145), (136, 136, 131), (112, 115, 114)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.15),
+    "cicatriz": dict(r=[(195, 166, 132), (166, 143, 119)], layer="corpo", w=1.1, dith=0.0, bias=0.0, ao=0.0),
+    "cogumelo": dict(r=[(202, 164, 112), (165, 125, 86)], layer="corpo", w=1.0, dith=0.01, bias=0.0, ao=0.1),
+    "olho_leitoso": dict(r=[(177, 181, 181), (145, 151, 152)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),
+    "presa": dict(r=[(221, 205, 177), (190, 176, 156)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "olho_ambar": dict(r=[(226, 155, 42), (190, 112, 25)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),
     "rim": dict(r=[(216, 172, 122)], layer="corpo", w=1.0, dith=0.0, bias=0.0, ao=0.0),
-    "focinho": dict(r=[(219, 221, 220), (181, 185, 188)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
+    "focinho": dict(r=[(149, 142, 129), (130, 127, 118), (111, 111, 105)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
     "musgo": dict(r=[(108, 140, 74), (76, 108, 52)], layer="corpo", w=1.2, dith=0.02, bias=0.0, ao=0.6),
-    "garra": dict(r=[(232, 224, 207), (190, 186, 176)], layer="olhos", w=1.5, dith=0.0, bias=0.0, ao=0.1),
-    "presa": dict(r=[(244, 240, 222), (204, 204, 195)], layer="olhos", w=1.5, dith=0.0, bias=0.0, ao=0.0),
-    "olho_leitoso": dict(r=[(239, 236, 220), (202, 204, 197)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),
+    "garra": dict(r=[(244, 232, 204), (206, 188, 150)], layer="olhos", w=1.5, dith=0.0, bias=0.0, ao=0.1),
     "olho": dict(r=[(44, 34, 30), (20, 16, 16)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
     "brilho": dict(r=[(255, 252, 236)], layer="olhos", w=3.0, dith=0.0, bias=0.0, ao=0.0),
     "nariz": dict(r=[(38, 30, 28), (18, 14, 14)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
@@ -199,36 +199,34 @@ add("sombra", "sombra", "sombra", 31, elipsoide((0.0, 0.0, 0.002), 0.30, 0.52, 0
 # Tres massas do tronco formam uma única malha por voxel remesh (aplicado antes dos atributos nd/uv/gp).
 TRONCO_ORGANICO = juntar(
     elipsoide((0.0, 0.04, 0.82), 0.37, 0.55, 0.30, 3),  # peito largo e alto
-    elipsoide((0.0, -0.27, 0.94), 0.35, 0.31, 0.34, 3), # ombros/corcunda
-    elipsoide((0.0, 0.43, 0.73), 0.34, 0.30, 0.25, 3),  # garupa baixa
+    elipsoide((0.0, -0.27, 0.99), 0.35, 0.31, 0.37, 3), # ombros/corcunda
+    elipsoide((0.0, 0.43, 0.70), 0.34, 0.30, 0.25, 3),  # garupa baixa
 )
 add("tronco", "corpo", "pelo", 1, TRONCO_ORGANICO)
 # Faixas tonais largas seguem as massas (não são um tronco de cilindros empilhados).
-add("costas", "corpo", "prata", 1, elipsoide((0.0, 0.03, 1.02), 0.30, 0.48, 0.115, 2))
+# Grisalho em mechas curtas e separadas, seguindo a curva natural do lombo.
+for i, (x, y, z) in enumerate(((-0.05, -0.27, 1.385), (0.04, -0.19, 1.37), (-0.055, -0.10, 1.32),
+                               (0.045, -0.01, 1.205), (-0.04, 0.08, 1.155), (0.035, 0.18, 1.125),
+                               (-0.025, 0.28, 1.09))):
+    add("grisalho_dorso%d" % i, "corpo", "prata", 1,
+        elipsoide((x, y, z), 0.034, 0.045, 0.020, 1))
+# Mechas discretas no peito, integradas à pelagem.
+for i, (x, z) in enumerate(((-0.055, 0.79), (0.0, 0.755), (0.052, 0.81))):
+    add("grisalho_peito%d" % i, "corpo", "prata", 8,
+        elipsoide((x, -0.51, z), 0.020, 0.014, 0.046, 1))
 add("barriga", "corpo", "pelo_claro", 8, elipsoide((0.0, 0.12, 0.62), 0.27, 0.43, 0.12, 2))
 add("cauda", "corpo", "pelo_claro", 1, elipsoide((0.0, 0.70, 0.76), 0.065, 0.065, 0.065, 1))
 add("luz_ombro", "corpo", "rim", 9, elipsoide((-0.12, -0.20, 1.12), 0.07, 0.22, 0.02, 1))
 
-# Musgo e cogumelos pequenos, mas contrastados, crescendo em grupos pelo dorso.
-for i, (x, y, z, r) in enumerate(((-0.19, -0.02, 1.27, 0.075), (0.02, -0.11, 1.31, 0.068),
-                                   (0.18, 0.03, 1.24, 0.072), (-0.08, 0.23, 1.13, 0.062))):
-    add("musgo_dorso%d" % i, "corpo", "musgo", 7, elipsoide((x, y, z), r, r * 0.9, r * 0.45, 1))
-    add("cogumelo_haste%d" % i, "corpo", "cogumelo", 8,
-        elipsoide((x, y, z + r * 0.8), r * 0.22, r * 0.22, r * 0.55, 1))
-    add("cogumelo_chapeu%d" % i, "corpo", "cogumelo", 8,
-        elipsoide((x, y, z + r * 1.45), r * 0.75, r * 0.72, r * 0.30, 1))
-# Marcas obliquas de cicatriz sobre o ombro e a anca.
-for i, (x, y, z, ang) in enumerate(((-0.25, -0.30, 1.00, -0.55), (-0.21, -0.20, 0.91, -0.45),
-                                     (0.27, 0.30, 0.86, 0.45))):
-    scar = elipsoide((x, y, z), 0.012, 0.15, 0.014, 1)
-    scar = orientar([(x + (vx - x) * math.cos(ang) - (vy - y) * math.sin(ang),
-                      y + (vx - x) * math.sin(ang) + (vy - y) * math.cos(ang), vz) for vx, vy, vz in scar[0]], scar[1])
-    add("cicatriz%d" % i, "corpo", "cicatriz", 8, scar)
+# Tufo de musgo pequeno no alto da corcunda (sem alterar a silhueta).
+add("musgo0", "corpo", "musgo", 7, elipsoide((-0.10, -0.22, 1.335), 0.050, 0.055, 0.024, 1))
+add("musgo1", "corpo", "musgo", 7, elipsoide((0.02, -0.29, 1.34), 0.040, 0.045, 0.022, 1))
+add("musgo2", "corpo", "musgo", 7, elipsoide((0.09, -0.19, 1.32), 0.032, 0.036, 0.020, 1))
 
-# tufo de musgo: 3 bolinhas irregulares no alto da corcunda (nao um bloco)
-add("musgo0", "corpo", "musgo", 7, elipsoide((-0.10, -0.10, 1.13), 0.050, 0.055, 0.040, 1))
-add("musgo1", "corpo", "musgo", 7, elipsoide((0.02, -0.18, 1.17), 0.040, 0.045, 0.034, 1))
-add("musgo2", "corpo", "musgo", 7, elipsoide((0.09, -0.07, 1.11), 0.032, 0.036, 0.028, 1))
+# Quatro cogumelos pequenos encaixados na pelagem do dorso.
+for i, (x, y, z, r) in enumerate(((-0.19, -0.28, 1.345, 0.036), (-0.055, -0.18, 1.355, 0.032), (0.09, -0.08, 1.31, 0.034), (0.19, 0.10, 1.22, 0.030))):
+    add("cogumelo_haste%d" % i, "corpo", "cogumelo", 8, elipsoide((x, y, z + r * 0.2), r * 0.20, r * 0.20, r * 0.52, 1))
+    add("cogumelo_chapeu%d" % i, "corpo", "cogumelo", 8, elipsoide((x, y, z + r * 0.70), r * 0.66, r * 0.64, r * 0.25, 1))
 
 # pescoco, cranio com testa, orelhas redondas, focinho claro, olhos escuros com brilho de 1 px
 add("pescoco", "corpo", "pelo", 2, elipsoide((0.0, -0.40, 0.96), 0.20, 0.22, 0.20, 2), "cabeca")
@@ -238,21 +236,20 @@ add("orelha0", "corpo", "pelo_escuro", 2, elipsoide((-0.14, -0.48, 1.27), 0.075,
 add("orelha1", "corpo", "pelo_escuro", 2, elipsoide((0.14, -0.48, 1.27), 0.075, 0.07, 0.07, 2), "cabeca")
 add("focinho", "corpo", "focinho", 3, elipsoide((0.0, -0.83, 1.00), 0.12, 0.13, 0.10, 2), "cabeca")
 add("nariz", "olhos", "nariz", 4, elipsoide((0.0, -0.94, 1.04), 0.05, 0.04, 0.035, 1), "cabeca")
+# Cicatriz clara curta no focinho grisalho; par de presas discretas de urso.
+add("cicatriz_focinho", "corpo", "cicatriz", 8, elipsoide((0.072, -0.952, 1.035), 0.014, 0.018, 0.065, 1), "cabeca")
+for lado in (-1, 1):
+    add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0), elipsoide((lado * 0.080, -0.890, 0.925), 0.028, 0.032, 0.058, 1), "cabeca")
 for lado in (-1, 1):
     x = lado * 0.145
-    cor_olho = "olho_ambar" if lado > 0 else "olho_leitoso"
-    add("olho_%s" % lado, "olhos", cor_olho, 5 + (lado > 0),
-        elipsoide((x, -0.715, 1.155), 0.034, 0.027, 0.034, 1), "cabeca")
+    mat_olho = "olho_leitoso" if lado < 0 else "olho_ambar"
+    add("olho_%s" % lado, "olhos", mat_olho, 5 + (lado > 0),
+        elipsoide((x, -0.715, 1.155), 0.040, 0.030, 0.038, 1), "cabeca")
     if lado > 0:
         add("pupila_%s" % lado, "olhos", "olho", 7 + (lado > 0),
             elipsoide((x, -0.739, 1.157), 0.014, 0.012, 0.018, 1), "cabeca")
     add("brilho_%s" % lado, "olhos", "brilho", 25 + (lado > 0),
         elipsoide((x - 0.008, -0.752, 1.171), 0.007, 0.006, 0.007, 0), "cabeca")
-
-# Presas curvas aparentes na linha inferior do focinho.
-for lado in (-1, 1):
-    add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0),
-        elipsoide((lado * 0.082, -0.88, 0.925), 0.027, 0.038, 0.078, 1), "cabeca")
 
 # Pernas em cápsulas com joelho/cotovelo deslocado: volumes arredondados e flexionados.
 for k, pe in enumerate(PERNAS):
@@ -291,8 +288,7 @@ def Ry_em(a, p):
     return T(p) @ Matrix.Rotation(a, 4, "Y") @ T((-p[0], -p[1], -p[2]))
 
 
-ANIMS = {"parado": (4, 4, True), "andar": (6, 10, True), "atacar": (6, 12, False),
-         "atacar2": (6, 12, False), "morrer": (6, 10, False)}
+ANIMS = {"parado": (4, 4, True), "andar": (6, 10, True), "atacar": (6, 12, False), "atacar2": (6, 12, False), "morrer": (6, 10, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
 GOLPE_QUADRO = {"atacar": 2, "atacar2": 4}
 AMP_PASSO = 0.30                                                  # rad, amplitude da passada
@@ -301,24 +297,23 @@ CABECA_ATAQUE = [-0.10, -0.20, 0.38, 0.22, 0.08, 0.0]             # rad, cabeca:
 AVANCO_ATAQUE = [0.0, -0.02, -0.07, -0.04, -0.01, 0.0]            # m, tronco avanca para -Y
 TOMBAR_MORTE = [0.0, 0.35, 0.80, 1.20, 1.45, 1.57]                # rad, tomba de lado (giro em torno de Y)
 CABECA_MORTE = [0.0, 0.10, 0.25, 0.40, 0.50, 0.60]                # rad, cabeca cai
-PIVO_MORTE = (0.0, 0.0, 0.55)
-PIVO_MORTE = tuple(FATOR_CORPO * x for x in PIVO_MORTE)
+PIVO_MORTE = tuple(FATOR_CORPO * x for x in (0.0, 0.0, 0.55))
 ANGULO_DUAS_PATAS = [-0.05, -0.45, -0.85, -0.25, -0.65, -0.10]
 
 
 def corpo_T(anim, f):
     if anim == "parado":
-        return T((0, 0, [0.0, 0.008, 0.012, 0.006][f]))
+        return T((0, 0, FATOR_CORPO * [0.0, 0.008, 0.012, 0.006][f]))
     if anim == "andar":
         # Alterna carga entre lados; o tronco acompanha a passada com leve balanço e compressão.
         phase = 2 * math.pi * f / 6
-        return T((0.018 * math.sin(phase), 0, 0.018 + 0.022 * (1 - math.cos(2 * phase)) / 2)) @ Ry_em(0.035 * math.sin(phase), (0, 0.05, 0.78))
+        return T((FATOR_CORPO * 0.018 * math.sin(phase), 0, FATOR_CORPO * (0.018 + 0.022 * (1 - math.cos(2 * phase)) / 2))) @ Ry_em(0.035 * math.sin(phase), (0, FATOR_CORPO * 0.05, FATOR_CORPO * 0.78))
     if anim == "atacar":
-        return T((0, AVANCO_ATAQUE[f] * FATOR_CORPO, 0))
+        return T((0, FATOR_CORPO * AVANCO_ATAQUE[f], 0))
     if anim == "atacar2":
-        # Ergue o peito sobre a linha de apoio das patas traseiras e avanca no golpe.
-        levantar = [0.0, -0.48, -0.80, 0.18, 0.35, 0.10][f]
-        return Rx_em(levantar, (0, 0.49 * FATOR_CORPO, 0.06 * FATOR_CORPO))
+        # Ergue o peito sobre as patas traseiras e golpeia com as duas patas dianteiras.
+        levantar = [0.0, -0.40, -0.72, 0.12, 0.28, 0.08][f]
+        return Rx_em(levantar, (0, FATOR_CORPO * 0.49, FATOR_CORPO * 0.06))
     return Matrix.Identity(4)
 
 
@@ -330,7 +325,7 @@ def cabeca_rx(anim, f):
     if anim == "atacar":
         return CABECA_ATAQUE[f]
     if anim == "atacar2":
-        return [0.0, -0.12, -0.25, 0.28, 0.35, 0.0][f]
+        return [0.0, -0.12, -0.22, 0.24, 0.32, 0.0][f]
     return CABECA_MORTE[f]
 
 
@@ -345,12 +340,12 @@ def perna_rx(p, anim, f):
     if anim == "atacar2" and p["dianteira"]:
         return ANGULO_DUAS_PATAS[f]
     if anim == "atacar2" and not p["dianteira"]:
-        return [0.0, 0.15, 0.28, -0.18, -0.20, 0.0][f]
+        return [0.0, 0.12, 0.24, -0.14, -0.18, 0.0][f]
     return 0.0
 
 
 def matrizes(anim, f):
-    """Matrizes das partes; morte e ataque duplo mantem o ponto mais baixo no chao."""
+    """Matriz (sem o giro da direcao) de cada parte neste quadro. Morrer: tomba e encosta no chao (z = 0)."""
     corpo = corpo_T(anim, f)
     G = Ry_em(TOMBAR_MORTE[f], PIVO_MORTE) if anim == "morrer" else Matrix.Identity(4)
     mats = []
@@ -363,13 +358,8 @@ def matrizes(anim, f):
             mats.append(G @ corpo @ Rx_em(cabeca_rx(anim, f), PIVO_PESCOCO))
         else:
             pe = PERNAS[p["perna"]]
-            junta = Rx_em(perna_rx(pe, anim, f), pe["H"])
-            if anim == "atacar2" and not pe["dianteira"]:
-                # As patas traseiras permanecem plantadas enquanto o tronco se ergue.
-                mats.append(G @ junta)
-            else:
-                mats.append(G @ corpo @ junta)
-    if anim in ("morrer", "atacar2"):
+            mats.append(G @ corpo @ Rx_em(perna_rx(pe, anim, f), pe["H"]))
+    if anim == "morrer":
         zs = []
         for p, M in zip(PARTES, mats):
             if p["tipo"] == "fixo":
@@ -387,7 +377,7 @@ for ob in list(bpy.data.objects):
 coll = bpy.context.scene.collection
 
 
-def voxel_union(malha, voxel_size=0.025):
+def voxel_union(malha, voxel_size=0.025 * FATOR_CORPO):
     """Une os elipsoides do tronco por voxel remesh, aplica a malha e só então retorna polígonos puros."""
     verts, faces = malha
     me = bpy.data.meshes.new("tronco_voxel_src")
@@ -524,7 +514,7 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
                       **({"golpe_quadro": GOLPE_QUADRO[a]} if a in GOLPE_QUADRO else {})} for a in ANIMS},
         "paleta": sorted([list(c) for c in ESTILO.paleta]),
         "paleta_max": PP.PALETA_MAX,
-        "nota": "Urso-anciao ampliado 1,6x sobre caveBear v3; costas e focinho prateados, cicatrizes, musgo e cogumelos, olho leitoso e ambar, presas; atacar2 levanta e golpeia com as duas patas. 8 direcoes renderizadas, alfa binario.",
+        "nota": "malha, proporcoes, cabeca, esqueleto e animacoes base herdados literalmente do caveBear v3 aprovado; corpo uniforme 1,6x; marrom-escuro envelhecido, grisalho em costas/focinho/peito, corcunda acentuada, lombo levemente caido; 4 cogumelos pequenos, tufo de musgo, cicatriz clara, olho leitoso e outro ambar, duas presas; 8 direcoes sem espelho; alfa binario.",
     }
     with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as fh:
         json.dump(spec, fh, indent=1, ensure_ascii=False)

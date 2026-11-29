@@ -12,7 +12,7 @@ await page.evaluate(async()=>{const m=await import('/dev/main.js');window.scene=
 await page.locator('#world').focus();const directions=process.env.USE_WASD?['s','d','w','a','s','a','w','d']:['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','ArrowDown','ArrowLeft','ArrowUp','ArrowRight'];
 for(let i=0;i<Number(process.env.SOAK_STEPS||120);i++){
  if(process.env.EXERCISE_FOCUS&&i%12===0){
-  await page.locator('#help-toggle').click();
+  await page.locator('#help-open').click();await page.keyboard.press('Escape');
  }
  const key=directions[i%directions.length];if(i%8===0)await page.keyboard.down('Shift');if(i%8===4)await page.keyboard.up('Shift');
  await page.keyboard.down(key);await page.waitForTimeout(1800);

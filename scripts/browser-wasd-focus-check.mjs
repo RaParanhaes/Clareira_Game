@@ -25,7 +25,7 @@ async function probe(label,expected=true){
  await writeFile(`${output}/result.json`,JSON.stringify({results,errors},null,2));
 }
 if(process.env.EXPECT_FROZEN) {
- await page.locator('#help-toggle').click();await probe('help button focused',false);
+ await page.locator('#help-open').click();await probe('help button focused',false);
 } else {
  await page.locator('#inventory-toggle').click();await page.locator('#caderno-close').click();
  await probe('inventory closed by mouse');
@@ -44,7 +44,7 @@ if(!process.env.EXPECT_FROZEN){
  assert.equal(await page.evaluate(()=>document.activeElement.dataset.inventorySlot),'3','native inventory arrow navigation survives focus updates');
  await page.locator('#caderno-close').click();
  await page.locator('.player-menu summary').click();await page.locator('.player-menu summary').click();await probe('player menu closed');
- await page.locator('#help-toggle').click();await probe('help button focused');await page.locator('#help-toggle').click();
+ await page.locator('#help-open').click();await probe('help button focused');await page.keyboard.press('Escape');
  await page.locator('#inventory-toggle').focus();await page.keyboard.press('Space');await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
  await probe('modal blocks movement',false);await page.keyboard.press('Escape');await probe('inventory closed by Escape');
  await page.locator('#inventory-toggle').click();await page.evaluate(()=>document.querySelector('#caderno-dialog').close());await probe('native dialog close releases controller');

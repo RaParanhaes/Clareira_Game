@@ -56,7 +56,7 @@ import { buildingAvatarDepthAnchor, buildingExteriorAvatarDepthAnchor, buildingC
 import { VILLAGE_BUILDINGS, RECEPTION_BUILDING, villageBuildingsInBounds } from './village-buildings.mjs';
 import { nearestPlaceService, placeServicePoints, placeServiceAllowsAction, CABIN_EXTERIOR_SERVICES } from './place-services.mjs';
 import { createPanelController } from './panel-controller.mjs';
-import { CADERNO_TABS, applyCadernoTab, edgeTab, escAction, getLastTab, isCadernoTab, nextTab, setLastTab, tabForShortcut } from './caderno.mjs';
+import { CADERNO_TABS, applyCadernoTab, appearancePreviewState, confirmationKeyAction, edgeTab, escAction, getLastTab, isCadernoTab, nextTab, setLastTab, tabForShortcut } from './caderno.mjs';
 import { discoverWorldMapCells, mergeWorldMapExploration, isWorldMapCellKnown, worldMapCellIndex, worldMapExplorationLabel, zoomWorldMapAround, preloadWorldMapCaches } from './world-map.mjs';
 import { chunkKeyFor, shouldRedrawMiniMap, shouldFlashMiniMapUpdate, miniMapViewForChunk, playerMarkerOffset, miniMapMarkerScreenPosition, MINI_MAP_UPDATING_MS, MINI_MAP_UPDATING_LABEL } from './mini-map-refresh.mjs';
 import { createPlacePanel } from './place-panel.mjs';
@@ -3335,7 +3335,7 @@ function renderInventory(forcePanel = false) {
   if (!ui.quickbar || !ui.inventoryGrid) return;
   craftingGuideView.update(localInventory, { dismissedStage: craftHintDismissedStage, canCraft: worldLocation === 'clearing' });
   const hudKey=JSON.stringify([localInventory,inventorySelectionIndex,inventoryDragSource]);
-  if(!forcePanel&&!cadernoTabVisible('mochila')&&hudKey===inventoryHudRenderKey){
+  if(!forcePanel&&!cadernoTabVisible('mochila')&&!cadernoTabVisible('personagem')&&hudKey===inventoryHudRenderKey){
     // Cooldowns depend on time; inventory, recipes and slot DOM do not.
     if(localAbilityCooldownUntil.size)renderAbilityCooldowns();
     return;
@@ -3355,6 +3355,10 @@ function renderInventory(forcePanel = false) {
       : 'Abrir Inventário';
     ui.inventoryToggle.setAttribute('aria-label', label);
     ui.inventoryToggle.title = label;
+  }
+  for (const badge of document.querySelectorAll('#caderno-points-badge, #character-points-badge')) {
+    badge.hidden = totalPointsAvailable <= 0;
+    badge.textContent = totalPointsAvailable > 0 ? String(totalPointsAvailable) : '';
   }
   renderXpPotionRecipes();
   const learnedAbilities = new Set(localInventory.learnedAbilities || []);
@@ -3384,7 +3388,7 @@ function renderInventory(forcePanel = false) {
   }
   renderAbilityCooldowns();
   syncInventoryGrid(ui.quickbar, Array.from({length:9}, (_, slot) => slot), {quick:true});
-  if (!forcePanel && !cadernoTabVisible('mochila')) return;
+  if (!forcePanel && !cadernoTabVisible('mochila') && !cadernoTabVisible('personagem')) return;
   const signature = JSON.stringify([localInventory.slots, localInventory.selectedSlot, localInventory.level, localInventory.xp, localInventory.attributePoints, localInventory.skillPoints, localInventory.attributes, localInventory.learnedAbilities, inventoryStoragePage, inventoryDragSource, localInventory.axeSharpness, localInventory.axeDurability, localInventory.pickaxeDurability, localInventory.gold, localInventory.silver, localInventory.bronze, localInventory.equipment]);
   if (signature === inventoryRenderKey) { renderInventorySelection(); return; }
   const active = document.activeElement;
@@ -3635,8 +3639,6 @@ function serviceContextKey() {
 }
 
 const panels = createPanelController({ beforeOpen: () => clearMovement(), fallbackFocus: () => canvas });
-const settingsDialog = document.querySelector('#settings-dialog');
-panels.register('settings', settingsDialog, { initialFocus: '#settings-close' });
 // Caderno: um diálogo com cinco abas. As abas são estado interno (não empilham rotas).
 const cadernoDialog = document.querySelector('#caderno-dialog');
 const cadernoToggle = document.querySelector('#caderno-toggle');
@@ -3658,9 +3660,12 @@ function cadernoTabVisible(id) {
 }
 // Conteúdo que depende de medida ou de estado é preparado só quando a aba aparece.
 function showCadernoTabContent(id, mapOptions) {
-  if (!cadernoTabVisible(id)) return;
-  if (id === 'mochila') renderInventory(true);
-  else if (id === 'mapa') showWorldMapTab(mapOptions);
+  if (cadernoTabVisible(id)) {
+    if (id === 'mochila') renderInventory(true);
+    else if (id === 'mapa') showWorldMapTab(mapOptions);
+    else if (id === 'personagem') renderInventory(true);
+  }
+  syncAppearancePreview();
 }
 function selectCadernoTab(id, { focus = false, mapOptions } = {}) {
   if (!isCadernoTab(id)) return;
@@ -3672,6 +3677,8 @@ function openCaderno(tab = getLastTab(), mapOptions) {
   if (isCadernoTab(tab)) setLastTab(tab);
   syncCadernoTabs();
   panels.open('caderno');
+  syncPlayerNameField();
+  if (getLastTab() === 'personagem') fillAppearanceForm();
   showCadernoTabContent(getLastTab(), mapOptions);
   revealCadernoTab();
   cadernoToggle.setAttribute('aria-expanded', 'true');
@@ -3688,7 +3695,7 @@ panels.register('caderno', cadernoDialog, {
   },
 });
 // Ao fechar, o minimapa volta a ser desenhado (o mapa grande deixou de ser visível).
-cadernoDialog.addEventListener('close', () => { miniMapDialogWasOpen = true; requestMiniMapRedraw(); });
+cadernoDialog.addEventListener('close', () => { miniMapDialogWasOpen = true; requestMiniMapRedraw(); syncAppearancePreview(); });
 cadernoToggle.addEventListener('click', () => openCaderno());
 document.querySelector('#caderno-close').addEventListener('click', closeCaderno);
 for (const { id, tab } of cadernoTabs) tab.addEventListener('click', () => selectCadernoTab(id, { focus: true }));
@@ -3703,7 +3710,7 @@ document.querySelector('#caderno-tabs').addEventListener('keydown', event => {
   selectCadernoTab(next, { focus: true });
 });
 const staffTools = {
-  toggle: document.querySelector('#staff-tools-toggle'), dialog: document.querySelector('#staff-tools-dialog'),
+  toggle: document.querySelector('#staff-tools-toggle'), optionsToggle: document.querySelector('#staff-tools-open'), dialog: document.querySelector('#staff-tools-dialog'),
   home: document.querySelector('#staff-tools-home'), wallet: document.querySelector('#staff-tools-wallet'),
   review: document.querySelector('#staff-tools-review'), walletOpen: document.querySelector('#staff-wallet-open'),
   audit: document.querySelector('#staff-tools-audit'), auditOpen: document.querySelector('#staff-audit-open'),
@@ -3719,7 +3726,7 @@ const staffSky = createStaffSky({ dialog: staffTools.dialog, panels, sendCommand
 function clearStaffTools() {
   staffSessionGeneration++; staffOverviewRequest++; staffModeration.reset();
   document.querySelector('#staff-player-form').reset(); document.querySelector('#staff-player-result').replaceChildren(); document.querySelector('#staff-market-result').replaceChildren();
-  staffCapabilities = null; staffModeration.sync(null); staffWalletDraft = null; staffTools.toggle.hidden = true;
+  staffCapabilities = null; staffModeration.sync(null); staffWalletDraft = null; setStaffToolsHidden(true);
   staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true; staffTools.form.reset(); staffTools.status.textContent = '';
   staffAuditRequest++; staffAuditBefore = null; staffTools.auditList.replaceChildren(); staffTools.auditStatus.textContent = ''; staffTools.auditMore.hidden = true;
   if (panels.current === 'staff-tools') panels.close();
@@ -3732,7 +3739,7 @@ async function refreshStaffCapabilities() {
     const result = response.ok ? await response.json() : null;
     if (generation !== staffSessionGeneration || !authenticated) return false;
     staffCapabilities = result?.capabilities && Object.values(result.capabilities).some(value => value === true) ? result.capabilities : null;
-    staffTools.toggle.hidden = !staffCapabilities;
+    setStaffToolsHidden(!staffCapabilities);
     staffTools.walletOpen.hidden = !staffCapabilities?.adjustEconomy;
     document.querySelector('#staff-player-open').hidden = !staffCapabilities?.inspectPlayers;
     document.querySelector('#staff-market-open').hidden = !staffCapabilities?.adjustEconomy;
@@ -3741,7 +3748,7 @@ async function refreshStaffCapabilities() {
     return Boolean(staffCapabilities);
   } catch {
     if (generation === staffSessionGeneration) {
-      staffCapabilities = null; staffTools.toggle.hidden = true; staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true;
+      staffCapabilities = null; setStaffToolsHidden(true); staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true;
       if (panels.current === 'staff-tools') panels.close();
     }
     return false;
@@ -3759,9 +3766,10 @@ panels.register('staff-tools', staffTools.dialog, {
   },
   onClose() { staffModeration.reset(); staffWalletDraft = null; staffOverviewRequest++; document.querySelector('#staff-player-form').reset(); document.querySelector('#staff-player-result').replaceChildren(); document.querySelector('#staff-market-result').replaceChildren(); staffAuditRequest++; staffAuditBefore = null; staffTools.auditList.replaceChildren(); staffTools.auditStatus.textContent = ''; staffTools.auditMore.hidden = true; },
 });
-staffTools.toggle.addEventListener('click', async () => {
-  if (await refreshStaffCapabilities()) panels.open('staff-tools');
-});
+async function openStaffTools() { if (await refreshStaffCapabilities()) panels.open('staff-tools'); }
+function setStaffToolsHidden(hidden) { staffTools.toggle.hidden = hidden; staffTools.optionsToggle.hidden = hidden; document.querySelector('#caderno-team-section').hidden = hidden; }
+staffTools.toggle.addEventListener('click', openStaffTools);
+staffTools.optionsToggle.addEventListener('click', openStaffTools);
 document.querySelector('#staff-tools-close').addEventListener('click', () => panels.close());
 staffTools.walletOpen.addEventListener('click', () => { staffTools.status.textContent = ''; panels.navigate('wallet'); });
 document.querySelector('#staff-player-open').addEventListener('click', () => panels.navigate('player'));
@@ -8611,7 +8619,7 @@ document.addEventListener('focusin', event => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {lastFrame=0;clearMovement();}
 });
-ui.name.addEventListener('change', async () => {
+async function savePlayerName() {
   if (!authenticated || !currentProfile || currentProfile.guest) return;
   const previousName = currentProfile.username;
   try {
@@ -8631,15 +8639,23 @@ ui.name.addEventListener('change', async () => {
     ui.name.value = previousName;
     announce(error.message || 'Não consegui atualizar o nome de usuário.');
   }
-});
-document.querySelector('#help-toggle').addEventListener('click',event=>{
-  const panel=document.querySelector('#game-help');panel.hidden=!panel.hidden;
-  event.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));
-  if(panel.hidden)canvas.focus({preventScroll:true});
-});
+}
+// Salvar só pelo botão ou Enter: trocar de aba (blur do campo) não manda nada ao servidor.
+document.querySelector('#player-name-save').addEventListener('click', () => void savePlayerName());
+ui.name.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void savePlayerName(); } });
+// O campo do nome é sincronizado só no login, ao abrir o Caderno e depois de salvar; nunca ao trocar de aba.
+function syncPlayerNameField(profile = currentProfile) {
+  if (!profile) return;
+  const guest = profile.guest === true;
+  ui.name.value = profile.username || profile.displayName || '';
+  ui.name.readOnly = guest;
+  document.querySelector('#player-name-save').hidden = guest;
+  document.querySelector('#player-name-note').hidden = !guest;
+}
+document.querySelector('#help-open').addEventListener('click', () => openCaderno('ajuda'));
+for (const button of document.querySelectorAll('[data-caderno-go]')) button.addEventListener('click', () => selectCadernoTab(button.dataset.cadernoGo, { focus: true }));
 ui.inventoryToggle.addEventListener('click', openInventory);
-document.querySelector('#settings-toggle').addEventListener('click', () => panels.open('settings'));
-document.querySelector('#settings-close').addEventListener('click', () => panels.close());
+document.querySelector('#settings-toggle').addEventListener('click', () => openCaderno('opcoes'));
 document.querySelector('#chat-focus-toggle').addEventListener('click', () => { clearMovement(); const menuToggle = document.querySelector('.mobile-menu-toggle'); menuToggle.closest('.topbar').classList.remove('menu-expanded'); menuToggle.setAttribute('aria-expanded', 'false'); ui.chatText.focus({ preventScroll: true }); });
 ui.inventoryPanel.addEventListener('keydown', event => {
   const current = event.target.closest?.('[data-inventory-slot]');
@@ -9205,9 +9221,7 @@ async function enterGame(profile) {
   updateLoadingMini('character',0,'active','indeterminate','Conectando ao local');
   clearStaffTools();
   void refreshStaffCapabilities();
-  ui.name.value = profile.username || profile.displayName || '';
-  ui.name.hidden = profile.guest === true;
-  ui.nameLabel.hidden = profile.guest === true;
+  syncPlayerNameField(profile);
   ui.sessionLabel.textContent = profile.guest ? 'VISITANTE' : `@${profile.username}`;
   ui.cadernoPlayer.textContent = ui.sessionLabel.textContent;
   ui.shell.classList.add('is-authenticated');
@@ -9254,7 +9268,8 @@ document.querySelector('#guest-form').addEventListener('submit', event => { even
 document.querySelector('#login-form').addEventListener('submit', event => { event.preventDefault(); void enterFullscreenFromGesture(); void sendAuthForm(event.currentTarget, 'login'); });
 document.querySelector('#register-form').addEventListener('submit', event => { event.preventDefault(); void enterFullscreenFromGesture(); void sendAuthForm(event.currentTarget, 'register'); });
 
-ui.logout.addEventListener('click', async () => {
+async function performLogout() {
+  closeCaderno();
   ui.logout.disabled = true;
   try {
     await fetch('/dev/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
@@ -9296,7 +9311,21 @@ ui.logout.addEventListener('click', async () => {
     showAuthStatus('Você saiu da clareira.', true);
     ui.logout.disabled = false;
   }
-});
+}
+const logoutConfirm = document.querySelector('#logout-confirm'), logoutConfirmYes = document.querySelector('#logout-confirm-yes'), logoutCancel = document.querySelector('#logout-cancel');
+function setLogoutConfirm(open) {
+  logoutConfirm.hidden = !open;
+  ui.logout.setAttribute('aria-expanded', String(open));
+  (open ? logoutConfirmYes : ui.logout).focus({ preventScroll: true });
+}
+ui.logout.addEventListener('click', () => { if (!ui.logout.disabled) setLogoutConfirm(logoutConfirm.hidden); });
+logoutCancel.addEventListener('click', () => setLogoutConfirm(false));
+logoutConfirmYes.addEventListener('click', () => { setLogoutConfirm(false); void performLogout(); });
+// Esc com a confirmação aberta só cancela a confirmação; o Caderno continua aberto.
+cadernoDialog.addEventListener('keydown', event => {
+  if (confirmationKeyAction({ open: !logoutConfirm.hidden, key: event.key }) !== 'cancel') return;
+  event.preventDefault(); event.stopPropagation(); setLogoutConfirm(false);
+}, true);
 
 applyDailyEntryCopy();
 
@@ -9653,8 +9682,7 @@ for(const button of document.querySelectorAll('[data-motion-key]')){
  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,release);
 }
 
-const appearanceDialog=document.querySelector('#appearance-dialog'),appearanceForm=document.querySelector('#appearance-form');
-panels.register('appearance', appearanceDialog, { initialFocus: '#appearance-close' });
+const appearanceForm=document.querySelector('#appearance-form');
 const mainHandControl=appearanceForm.elements.namedItem('mainHandId');
 for(const definition of CHARACTER_BY_ID.values())if(definition.category==='equipment'){
  const option=document.createElement('option');option.value=definition.id;
@@ -9670,10 +9698,11 @@ appearanceForm.elements.namedItem('outfit').addEventListener('change',()=>{
  const defaultAura=CHARACTER_BY_ID.get(archetypeId)?.defaults?.auraId||'aura.none';
  appearanceForm.elements.namedItem('aura').value=defaultAura.slice('aura.'.length);
 });
-document.querySelector('#appearance-open').addEventListener('click',()=>{
- clearMovement();const value=normalizeAppearance(livePlayers.get(selfId)?.appearance);for(const [key,item] of Object.entries(value)){const control=appearanceForm.elements.namedItem(key);if(control)control.value=String(key==='outfit'?item:value[key]);}const auraControl=appearanceForm.elements.namedItem('aura');if(auraControl)auraControl.value=value.auraId.slice('aura.'.length);panels.open('appearance');appearanceDialog.scrollTop=0;
-});
-document.querySelector('#appearance-close').addEventListener('click',()=>panels.close());
+function fillAppearanceForm(){
+ const value=normalizeAppearance(livePlayers.get(selfId)?.appearance);for(const [key,item] of Object.entries(value)){const control=appearanceForm.elements.namedItem(key);if(control)control.value=String(key==='outfit'?item:value[key]);}const auraControl=appearanceForm.elements.namedItem('aura');if(auraControl)auraControl.value=value.auraId.slice('aura.'.length);
+}
+document.querySelector('#appearance-open').addEventListener('click',()=>openCaderno('personagem'));
+document.querySelector('#appearance-reset').addEventListener('click',()=>{fillAppearanceForm();renderAppearancePreview();});
 function readAppearanceForm(){
  const current=normalizeAppearance(livePlayers.get(selfId)?.appearance),fields=Object.fromEntries(new FormData(appearanceForm));
  const archetypeId=outfitArchetypes[fields.outfit]||current.archetypeId,preset=CHARACTER_BY_ID.get(archetypeId)?.defaults||{};
@@ -9706,19 +9735,23 @@ function renderAppearancePreview(){
  if(!(isPaperdollEnabled()&&tryDrawPaperdollAvatar(context,80,168,appearance,{action:selected.action,facing,phase:0,reducedMotion,scale:2,nowMs:Date.now()})))drawAvatarSprite(context,80,168,selected,appearance,{scale:2});
 }
 function animateAppearancePreview(timestamp){
- if(!appearanceDialog.open){previewFrame=0;return;}
+ if(!cadernoTabVisible('personagem')){previewFrame=0;return;}
  if(reducedMotion){renderAppearancePreview();previewFrame=0;return;}
  if(timestamp-previewLastFrame>=1000/24){renderAppearancePreview();previewLastFrame=timestamp;}
  previewFrame=requestAnimationFrame(animateAppearancePreview);
 }
-document.querySelector('#appearance-open').addEventListener('click',()=>{if(!previewFrame)previewFrame=requestAnimationFrame(animateAppearancePreview);});
-appearanceDialog.addEventListener('close',()=>{cancelAnimationFrame(previewFrame);previewFrame=0;});
+// Prévia: gira só com a aba Personagem visível e o Caderno aberto; sem laço escondido.
+function syncAppearancePreview(){
+  const decision=appearancePreviewState({panelOpen:panels.isOpen&&panels.current==='caderno',tab:getLastTab(),running:previewFrame!==0});
+  if(decision==='start'){renderAppearancePreview();if(!reducedMotion)previewFrame=requestAnimationFrame(animateAppearancePreview);}
+  else if(decision==='stop'){cancelAnimationFrame(previewFrame);previewFrame=0;}
+}
 for(const [id,step] of [['appearance-turn-left',-1],['appearance-turn-right',1]])document.querySelector('#'+id).addEventListener('click',()=>{previewDirection=(previewDirection+step+8)%8;renderAppearancePreview();});
 appearanceForm.elements.namedItem('body').addEventListener('change',renderAppearancePreview);
-appearanceForm.addEventListener('change',renderAppearancePreview);document.querySelector('#appearance-open').addEventListener('click',renderAppearancePreview);
+appearanceForm.addEventListener('change',renderAppearancePreview);
 // The running RAF already draws ready sprites on its next frame.
-setAvatarSpritesReadyListener(()=>{if(appearanceDialog.open)renderAppearancePreview();});
-setPaperdollReadyListener(()=>{if(appearanceDialog.open)renderAppearancePreview();});
+setAvatarSpritesReadyListener(()=>{if(cadernoTabVisible('personagem'))renderAppearancePreview();});
+setPaperdollReadyListener(()=>{if(cadernoTabVisible('personagem'))renderAppearancePreview();});
 createDraggableHud({
   container: document.querySelector('.canvas-wrap'),
   items: [

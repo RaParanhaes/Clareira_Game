@@ -73,3 +73,19 @@ export function applyCadernoTab(tabs, activeId) {
     panel.hidden = !selected;
   }
 }
+
+// Prévia do personagem (aba Personagem): só gira com o Caderno aberto e a aba visível.
+// Devolve o que fazer com o laço de animação: 'start' (ligar), 'stop' (desligar) ou 'keep'.
+export function appearancePreviewState({ panelOpen = false, tab = null, running = false } = {}) {
+  const visible = panelOpen === true && tab === 'personagem';
+  if (visible && !running) return 'start';
+  if (!visible && running) return 'stop';
+  return 'keep';
+}
+
+// Ações do Caderno que pedem confirmação antes de executar (Sair do jogo). Esc cancela a confirmação.
+export function confirmationKeyAction({ open = false, key = '' } = {}) {
+  if (!open) return 'none';
+  if (key === 'Escape') return 'cancel';
+  return 'none';
+}

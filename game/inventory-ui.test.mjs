@@ -24,7 +24,7 @@ test('resource totals live in the Inventory while the sidebar keeps only the coi
 
 test('the Inventory is named consistently and every XP potion asks before consumption', () => {
   assert.doesNotMatch(html, /id="inventory-title"/u, 'o título antigo saiu: a aba Mochila do Caderno leva o nome');
-  assert.match(html, /<button id="caderno-tab-mochila"[^>]*>[\s\S]*?<span>Mochila<\/span>/u);
+  assert.match(html, /<button id="caderno-tab-mochila"[^>]*>[\s\S]*?<span class="tab-full">Mochila<\/span>/u);
   const dialog = html.match(/<dialog id="xp-potion-confirm"[\s\S]*?<\/dialog>/u)?.[0];
   assert.ok(dialog, 'rare potion confirmation exists');
   assert.match(dialog, /id="xp-potion-keep"[^>]*autofocus/u);

@@ -103,7 +103,7 @@ try {
     await sleep(600); await shot(page, `${size}-inventory`);
     await page.keyboard.press('Escape'); await sleep(400);
     await page.evaluate(() => document.querySelector('#settings-toggle').click());
-    await page.locator('#settings-dialog[open]').waitFor({ timeout: 10000 }).catch(() => {});
+    await page.locator('#caderno-dialog[open]').waitFor({ timeout: 10000 }).catch(() => {});
     await sleep(600); await shot(page, `${size}-settings`);
     await page.keyboard.press('Escape'); await sleep(400);
     await context.close();

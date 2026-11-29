@@ -234,7 +234,7 @@ async function checkPanel(user, size, viewport, mobile) {
     if (mobile && await page.locator('.mobile-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('.mobile-menu-toggle').tap();
     await page.locator('#settings-toggle').click();
     await page.locator('#appearance-open').click();
-    await page.waitForSelector('#appearance-dialog[open]');
+    await page.waitForSelector('#caderno-dialog[open]');
     const beforeAppearance = await inspect(page);
     await page.keyboard.press('w'); await page.waitForTimeout(250);
     assert.ok(Math.hypot((await inspect(page)).position.x - beforeAppearance.position.x,

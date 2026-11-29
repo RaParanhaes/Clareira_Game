@@ -1,218 +1,295 @@
-/* Caderno: kit visual da variante A do mockup v2 (docs/ui/mockup-caderno-v2).
-   Madeira com bisel de pixels (como a .quickbar), abas e botões de madeira, papiro
-   para o conteúdo e fundo do próprio jogo com desfoque. Sem imagem de fundo. */
+/* Caderno: visual V1 "vidro escuro" com personalidade, nível N2 "caprichado" do mockup
+   docs/ui/mockup-v5. Tokens --cdn-* derivam da paleta --v5-* do mockup.
+   Regras do dono (DESIGN-CADERNO.md, 18/11): legibilidade primeiro (texto com contraste
+   de 7:1 ou mais, 14 px no desktop e 15 px no celular), madeira só como acento, nada de
+   textura ou ruído atrás de texto, e o fundo é o próprio jogo, desfocado.
+   Sem imagem de fundo: a moldura, as cantoneiras e os rebites são gradientes CSS.
+   Regra de seletor: o conteúdo da Mochila e do Mapa usa o prefixo do painel (#caderno-panel-*),
+   para vencer os seletores por id de style.css (ex.: #inventory-detail-meta, #world-map-detail-status).
+   No celular (<= 740 px) há um piso universal de 15 px em #caderno-dialog *; títulos maiores
+   são reafirmados depois, com o mesmo prefixo. */
 
-:root {
-  --caderno-madeira-topo: #b1824b;
-  --caderno-madeira-esq: #96683c;
-  --caderno-madeira-dir: #3d2818;
-  --caderno-madeira-base: #392516;
-  --caderno-madeira-fundo: #704d2d;
-  --caderno-madeira-brilho: #8b6338;
-  --caderno-madeira-sombra: #17120d;
-  --caderno-botao: #8a5c31;
-  --caderno-escuro: #2d1c10;
-  --caderno-tinta: #3b2412;
-  --caderno-tinta-2: #6b4426;
-  --caderno-claro: var(--clareira-parchment);
-  /* Papiro rasgado: canto irregular do miolo (px nas bordas, % no comprimento). */
-  --caderno-rasgo: polygon(0 3px, 6% 3px, 13% 5px, 21% 0px, 30% 0px, 38% 4px, 47% 0px, 55% 2px, 64% 4px, 72% 0px, 81% 4px, 89% 1px, 96% 0px, 100% 4px, calc(100% - 3px) 8%, calc(100% - 0px) 16%, calc(100% - 1px) 25%, calc(100% - 0px) 33%, calc(100% - 4px) 42%, calc(100% - 3px) 50%, calc(100% - 0px) 58%, calc(100% - 4px) 67%, calc(100% - 0px) 75%, calc(100% - 1px) 83%, calc(100% - 5px) 92%, calc(100% - 3px) calc(100% - 1px), calc(100% - 1px) calc(100% - 3px), 88% calc(100% - 4px), 76% calc(100% - 4px), 64% calc(100% - 3px), 52% calc(100% - 0px), 40% calc(100% - 1px), 29% calc(100% - 0px), 17% calc(100% - 4px), 8% calc(100% - 1px), 0% calc(100% - 4px), 3px 92%, 1px 83%, 4px 74%, 0px 66%, 4px 57%, 2px 49%, 4px 40%, 1px 31%, 0px 22%, 4px 13%, 4px 5%);
-}
-
-/* Diálogo: caixa centralizada ~960x640 no desktop, sem a moldura padrão de dialog. */
 dialog.caderno {
+  --cdn-vidro-base: rgba(8, 19, 25, 0.95);
+  --cdn-vidro-topo: rgba(18, 37, 45, 0.95);
+  --cdn-cartao: rgba(9, 22, 28, 0.95);
+  --cdn-fundo-solido: #0b1a20;
+  --cdn-campo: #061016;
+  --cdn-latao: #c9a25a;
+  --cdn-latao-claro: #e7c77f;
+  --cdn-latao-linha: rgba(201, 162, 90, 0.42);
+  --cdn-ambar: #f2c877;
+  --cdn-ambar-linha: rgba(242, 200, 119, 0.3);
+  --cdn-ambar-brilho: rgba(242, 200, 119, 0.34);
+  --cdn-texto: #f4ecd8;
+  --cdn-texto-2: #e6dfc8;
+  --cdn-folha: #9fc38d;
+  --cdn-vermelho: #e0776b;
+  --cdn-sobre-ambar: #17110a;
+  --cdn-comum: #9aa0a6;
+  --cdn-cham: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  --cdn-cham-p: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  --cdn-sans: system-ui, "Segoe UI", "Noto Sans", sans-serif;
+  --cdn-serif: Georgia, "Times New Roman", "Noto Serif", serif;
+
   box-sizing: border-box;
   width: min(960px, calc(100vw - 48px));
-  height: min(640px, calc(100vh - 48px));
+  height: min(780px, calc(100vh - 64px));
+  height: min(780px, calc(100dvh - 64px));
   max-width: none;
   max-height: none;
   margin: auto;
-  padding: 0;
+  padding: 12px;
   border: 0;
   background: transparent;
-  color: var(--caderno-claro);
+  color: var(--cdn-texto);
   overflow: visible;
+  filter: drop-shadow(0 10px 22px rgba(3, 9, 7, 0.75));
 }
 dialog.caderno[open] { opacity: 1; transform: none; }
 
-/* Fundo: o próprio jogo, por trás, escurecido e desfocado. O canvas continua
-   renderizando; o Caderno não pausa nada. Nenhuma imagem de fundo. */
+/* Fundo: o jogo real, por trás, desfocado e um pouco mais escuro para dar contraste.
+   O canvas continua renderizando; o Caderno não pausa nada. */
 dialog.caderno::backdrop {
-  background: rgba(8, 14, 12, .35);
+  background: rgba(4, 9, 12, 0.45);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 
+/* Margem externa (12 px): fagulhas em CSS, só aqui e nunca sobre texto. */
+dialog.caderno::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.caderno::before {
+    background:
+      linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) 3px 22% / 3px 3px no-repeat,
+      linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) calc(100% - 6px) 64% / 3px 3px no-repeat,
+      linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) 52% calc(100% - 4px) / 3px 3px no-repeat,
+      linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) 6px 4px / 2px 2px no-repeat,
+      linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) calc(100% - 8px) 88% / 2px 2px no-repeat;
+    animation: caderno-fagulha 3.2s steps(2, end) infinite;
+  }
+}
+@keyframes caderno-fagulha {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* Moldura: borda de latão por fora, linha âmbar translúcida por dentro e cantoneiras
+   com rebite nos quatro cantos. As cantoneiras ficam recuadas 3 px do canto, para o chanfro
+   de 4 px não cortar nenhum pixel delas. */
 .caderno-painel {
   box-sizing: border-box;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 10px 12px 12px;
-  border: 3px solid;
-  border-color: var(--caderno-madeira-topo) var(--caderno-madeira-dir) var(--caderno-madeira-base) var(--caderno-madeira-esq);
-  background: var(--caderno-madeira-fundo);
-  box-shadow: inset 0 0 0 2px var(--caderno-madeira-brilho), 0 4px 0 var(--caderno-madeira-sombra), 0 10px 22px #050907c0;
+  padding: 14px 16px 16px;
+  border: 2px solid var(--cdn-latao);
+  background:
+    radial-gradient(130% 120% at 50% 45%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, var(--cdn-vidro-topo) 0%, var(--cdn-vidro-base) 70%);
+  clip-path: var(--cdn-cham);
+}
+.caderno-painel::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--cdn-ambar-linha);
+  pointer-events: none;
+  z-index: 0;
+}
+.caderno-painel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) left 3px top 3px / 14px 2px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) left 3px top 3px / 2px 14px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) right 3px top 3px / 14px 2px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) right 3px top 3px / 2px 14px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) left 3px bottom 3px / 14px 2px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) left 3px bottom 3px / 2px 14px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) right 3px bottom 3px / 14px 2px no-repeat,
+    linear-gradient(var(--cdn-latao-claro), var(--cdn-latao-claro)) right 3px bottom 3px / 2px 14px no-repeat,
+    linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) left 5px top 5px / 2px 2px no-repeat,
+    linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) right 5px top 5px / 2px 2px no-repeat,
+    linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) left 5px bottom 5px / 2px 2px no-repeat,
+    linear-gradient(var(--cdn-ambar), var(--cdn-ambar)) right 5px bottom 5px / 2px 2px no-repeat;
 }
 
-/* Cabeçalho: folha de canto, título, linha do jogador, moedas e X. Fixo. */
+/* Cabeçalho: livro pixel, título em serifa com folha ao lado, cipó sob o título, moedas e X. */
 .caderno-cab {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
   flex: none;
-  min-height: 52px;
+  min-height: 60px;
   padding: 0 2px;
 }
-.caderno-folha { width: 34px; height: 30px; flex: none; shape-rendering: crispEdges; }
-.caderno-cab-txt { min-width: 0; flex: 1 1 auto; }
+.caderno-livro { width: 36px; height: 36px; flex: none; color: var(--cdn-ambar); }
+.caderno-cab-txt { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.caderno-titulo-linha { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .caderno-titulo {
   margin: 0;
-  font: 700 21px/1 Georgia, 'Times New Roman', serif;
-  color: var(--caderno-claro);
-  text-shadow: 0 2px 0 var(--caderno-madeira-sombra);
+  font: 700 26px/1.1 var(--cdn-serif);
+  color: var(--cdn-texto);
 }
-.caderno-jogador { margin: 4px 0 0; font-size: 12px; color: #e8d3a6; }
+.caderno-titulo-folha { width: 20px; height: 20px; flex: none; color: var(--cdn-folha); }
+.caderno-cipo { width: 32px; height: 12px; color: var(--cdn-folha); }
+.caderno-jogador { margin: 0; font: 500 14px/1.3 var(--cdn-sans); color: var(--cdn-texto-2); }
 
 .caderno-moedas { display: flex; flex: none; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .caderno-moedas li {
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 8px;
-  background: #24170b;
-  border: 2px solid;
-  border-color: #120b05 var(--caderno-madeira-dir) var(--caderno-madeira-dir) #120b05;
-  font: 700 13px/1 system-ui, sans-serif;
-  color: var(--caderno-claro);
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-campo);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  font: 600 14px/1 var(--cdn-sans);
+  color: var(--cdn-texto-2);
 }
-.caderno-moeda { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid #5b3a18; }
-.caderno-moeda-ouro { background: radial-gradient(circle at 35% 35%, #fff3b8, #d9a22e 60%, #a0701a); }
-.caderno-moeda-prata { background: radial-gradient(circle at 35% 35%, #ffffff, #b4bcc2 60%, #7d868c); }
-.caderno-moeda-bronze { background: radial-gradient(circle at 35% 35%, #f0b98a, #b06a34 60%, #7a4219); }
+.caderno-moedas b { font: 700 15px/1 var(--cdn-sans); color: var(--cdn-texto); font-variant-numeric: tabular-nums; }
+.caderno-moeda { width: 12px; height: 12px; flex: none; border-radius: 50%; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3); }
+.caderno-moeda-ouro { background: #e8c060; }
+.caderno-moeda-prata { background: #d9dde0; }
+.caderno-moeda-bronze { background: #c98a57; }
 
-/* Botão X de madeira: 44 px de alvo. */
-.caderno-fechar, .caderno-btn {
-  position: relative;
-  min-height: 44px;
+/* X de dois traços, alvo de 44 px. */
+.caderno-fechar {
+  width: 44px;
+  height: 44px;
   min-width: 44px;
-  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cdn-texto);
+  cursor: pointer;
+}
+.caderno-fechar svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.caderno-fechar:hover { color: var(--cdn-ambar); background: rgba(242, 200, 119, 0.1); }
+.caderno-fechar:active { transform: translateY(1px); }
+.caderno-fechar:focus-visible { outline: 2px solid var(--cdn-ambar); outline-offset: -4px; }
+
+/* Divisor com cipó nas pontas, fora do texto. */
+.caderno-divisor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 20px;
+  margin: 2px 4px 0;
+}
+.caderno-divisor i { display: block; height: 1px; background: linear-gradient(90deg, rgba(201, 162, 90, 0), var(--cdn-latao) 14%, var(--cdn-latao) 86%, rgba(201, 162, 90, 0)); }
+.caderno-divisor .px { width: 32px; height: 12px; color: var(--cdn-folha); }
+.caderno-divisor .espelho { transform: scaleX(-1); }
+
+/* Abas: ícone pixel e rótulo. A ativa tem sublinhado âmbar com brilho; a inativa sobe ao passar.
+   Rótulo completo no desktop; no celular, rótulo curto onde o completo não cabe (ver os blocos de celular). */
+.caderno-abas {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--cdn-latao-linha);
+}
+.caderno-aba {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
-  border: 2px solid;
-  border-color: #c28e55 var(--caderno-escuro) var(--caderno-escuro) #9c6b3b;
-  background: var(--caderno-botao);
-  color: #f7e7c4;
-  font: 700 14px/1.1 system-ui, sans-serif;
-  text-shadow: 0 1px 0 var(--caderno-escuro);
-  box-shadow: inset 0 0 0 1px #a8743f, 0 3px 0 var(--caderno-madeira-sombra);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--cdn-texto-2);
+  font: 600 15px/1 var(--cdn-sans);
   white-space: nowrap;
   cursor: pointer;
-  transition: transform .08s, filter .08s;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
-.caderno-fechar { width: 44px; padding: 0; flex: none; }
-.caderno-fechar svg, .caderno-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.caderno-btn:hover:not(:disabled), .caderno-fechar:hover { filter: brightness(1.12); }
-.caderno-btn:active:not(:disabled), .caderno-fechar:active { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--caderno-escuro); }
-.caderno-btn:disabled { background: #5a4a38; color: #b5a384; border-color: #6e5c46 #3a2f22 #3a2f22 #6e5c46; box-shadow: none; text-shadow: none; cursor: not-allowed; }
-.caderno-fechar:focus-visible, .caderno-btn:focus-visible, .caderno-aba:focus-visible {
-  outline: 2px solid var(--caderno-claro);
-  outline-offset: 2px;
-}
+.caderno-aba .px { width: 20px; height: 20px; flex: none; color: var(--cdn-latao-claro); }
+.caderno-aba .p24 { width: 24px; height: 24px; }
+.caderno-aba .tab-short { display: none; }
+.caderno-aba::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: transparent; }
+.caderno-aba:hover:not([aria-selected="true"]) { transform: translateY(-2px); background: rgba(242, 200, 119, 0.08); color: var(--cdn-texto); }
+.caderno-aba[aria-selected="true"] { color: var(--cdn-texto); }
+.caderno-aba[aria-selected="true"] .px { color: var(--cdn-ambar); }
+.caderno-aba[aria-selected="true"]::after { background: var(--cdn-ambar); box-shadow: 0 0 8px var(--cdn-ambar-brilho); }
+/* Foco de teclado: anel de 2 px com offset interno e sublinhado; sem caixa pesada. */
+dialog.caderno .caderno-abas .caderno-aba:focus-visible { outline: 2px solid var(--cdn-ambar); outline-offset: -4px; }
+dialog.caderno .caderno-abas .caderno-aba:focus-visible::after { background: var(--cdn-ambar); }
 
-/* Abas: marcadores de madeira; a ativa fica na cor do papiro e sobe sobre a página. */
-.caderno-abas {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  gap: 4px;
-  margin-top: 8px;
-  min-width: 0;
-}
-.caderno-aba {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 2px solid;
-  border-bottom: 0;
-  border-color: #a7743f var(--caderno-escuro) var(--caderno-escuro) var(--caderno-botao);
-  background: #5b3b1f;
-  color: #f0dcb0;
-  font: 700 14px/1 system-ui, sans-serif;
-  white-space: nowrap;
-  box-shadow: inset 0 2px 0 #7a5030;
-  cursor: pointer;
-}
-.caderno-aba svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.caderno-aba:hover:not([aria-selected="true"]) { filter: brightness(1.18); }
-.caderno-aba[aria-selected="true"] {
-  height: 48px;
-  margin-top: -4px;
-  background: #d7a25e;
-  color: #2a1608;
-  border-color: #f0c27e #5b3a1f #5b3a1f #b98346;
-  box-shadow: inset 0 2px 0 #fff0c0a0;
-}
-
-/* Papiro: a página do conteúdo. Tom levemente variado (gradiente multiply sobre a textura). */
+/* Página do conteúdo: vidro escuro, sem textura. */
 .caderno-papel-wrap {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: 0;
-  filter: drop-shadow(0 4px 0 var(--caderno-madeira-sombra)) drop-shadow(0 8px 12px #050907aa);
-}
-.caderno-papel-rim {
-  position: absolute;
-  inset: 0;
-  background: var(--caderno-tinta-2);
-  clip-path: var(--caderno-rasgo);
-}
-.caderno-papel {
-  position: absolute;
-  inset: 4px;
   display: flex;
   flex-direction: column;
+  margin-top: 8px;
+}
+.caderno-papel-rim { display: none; }
+.caderno-papel {
+  position: relative;
+  flex: 1 1 auto;
   min-height: 0;
-  color: var(--caderno-tinta);
-  background:
-    linear-gradient(165deg, #fbf1d8 0%, #ecd09a 55%, #dcb579 100%),
-    url("/dev/art/caderno/papel-miolo.webp") center / cover no-repeat,
-    #e9cb93;
-  background-blend-mode: multiply, normal, normal;
-  clip-path: var(--caderno-rasgo);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cdn-latao-linha);
+  background: linear-gradient(180deg, var(--cdn-vidro-topo), var(--cdn-vidro-base));
+  color: var(--cdn-texto);
+  clip-path: var(--cdn-cham-p);
 }
 .caderno-corpo {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
-  padding: 18px 26px 22px;
-  font-size: 14px;
-  line-height: 1.4;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--cdn-texto-2);
+  scrollbar-color: var(--cdn-latao) transparent;
   -webkit-overflow-scrolling: touch;
 }
 .caderno-secao[hidden] { display: none; }
 .caderno-secao > h3 {
   margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .1em;
+  font: 800 14px/1.2 var(--cdn-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--caderno-tinta-2);
+  color: var(--cdn-ambar);
 }
-.caderno-placeholder { margin: 0; font-size: 14px; color: var(--caderno-tinta-2); }
+.caderno-placeholder { margin: 0; font-size: 15px; color: var(--cdn-texto-2); }
 
 /* Selo de pontos de progressão (botão Caderno e aba Personagem, nos próximos lotes). */
 .caderno-selo {
@@ -221,113 +298,728 @@ dialog.caderno::backdrop {
   min-width: 22px;
   height: 22px;
   padding: 0 5px;
-  border: 2px solid var(--caderno-madeira-sombra);
   border-radius: 11px;
-  background: var(--clareira-ember);
-  color: var(--clareira-ink);
-  font: 800 12px/1 system-ui, sans-serif;
+  background: var(--cdn-ambar);
+  color: var(--cdn-sobre-ambar);
+  font: 800 14px/1 var(--cdn-sans);
+  box-shadow: inset 0 -2px 0 #b7812f;
 }
 
-/* Celular: tela cheia, cabeçalho e abas fixos, só o corpo rola. Sem blur. */
+/* Piso de texto (desktop 14 px): a Mochila e o Mapa usam o prefixo do painel para vencer
+   os seletores por id de style.css. Títulos (h3) têm regra própria. */
+#caderno-panel-mochila :is(p, span, small, label, summary, strong, b, output, kbd, button, li, a, .eyebrow),
+#caderno-panel-mapa :is(p, span, small, label, summary, strong, b, output, kbd, button, li, a, .eyebrow) {
+  font-family: var(--cdn-sans);
+  font-size: 14px;
+  line-height: 1.35;
+}
+#caderno-panel-mochila :is(p, li, span, small, label, strong, b, output, a),
+#caderno-panel-mapa :is(p, li, span, small, label, strong, b, output, a) { color: var(--cdn-texto-2); }
+#caderno-panel-mochila :is(strong, b),
+#caderno-panel-mapa :is(strong, b) { color: var(--cdn-texto); }
+
+#caderno-panel-personagem :is(p, span, small, label, summary, strong, b, output, kbd, button, li, a, .eyebrow),
+#caderno-panel-ajuda :is(p, span, small, label, summary, strong, b, output, kbd, button, li, a, .eyebrow),
+#caderno-panel-opcoes :is(p, span, small, label, summary, strong, b, output, kbd, button, li, a, .eyebrow) {
+  font-family: var(--cdn-sans);
+  font-size: 14px;
+  line-height: 1.35;
+}
+#caderno-panel-personagem :is(p, li, span, small, label, strong, b, output, a),
+#caderno-panel-ajuda :is(p, li, span, small, label, strong, b, output, a),
+#caderno-panel-opcoes :is(p, li, span, small, label, strong, b, output, a) { color: var(--cdn-texto-2); }
+#caderno-panel-personagem :is(strong, b),
+#caderno-panel-ajuda :is(strong, b),
+#caderno-panel-opcoes :is(strong, b) { color: var(--cdn-texto); }
+
+/* Botões: secundário (vidro com latão), primário (âmbar) e desabilitado. */
+#caderno-panel-mochila :is(.inventory-page, .inventory-equip, .craft-recipe-button, .attribute-row button),
+#caderno-panel-mapa :is(.map-view-tools button, .world-map-toolbar form button, .map-place-card button, #dimension-destinations button) {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cdn-latao);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  font: 600 14px/1.2 var(--cdn-sans);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+}
+#caderno-panel-mochila :is(.inventory-page, .inventory-equip, .craft-recipe-button, .attribute-row button):hover:not(:disabled),
+#caderno-panel-mapa :is(.map-view-tools button, .world-map-toolbar form button, .map-place-card button, #dimension-destinations button):hover:not(:disabled) {
+  transform: translateY(-1px);
+  color: var(--cdn-ambar);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.4), 0 0 12px var(--cdn-ambar-brilho);
+}
+#caderno-panel-mochila :is(.inventory-page.active, .inventory-equip:not(:disabled), .craft-recipe.is-ready .craft-recipe-button),
+#caderno-panel-mapa #world-map-go:not(:disabled) {
+  background: var(--cdn-ambar);
+  border-color: var(--cdn-ambar);
+  color: var(--cdn-sobre-ambar);
+  font-weight: 800;
+  box-shadow: inset 0 -3px 0 #b7812f;
+}
+#caderno-panel-mochila :is(.inventory-page.active, .inventory-equip:not(:disabled), .craft-recipe.is-ready .craft-recipe-button):hover,
+#caderno-panel-mapa #world-map-go:not(:disabled):hover { color: var(--cdn-sobre-ambar); }
+#caderno-panel-mochila :is(.inventory-page, .inventory-equip, .craft-recipe-button, .attribute-row button):disabled,
+#caderno-panel-mapa :is(.map-view-tools button, .world-map-toolbar form button, .map-place-card button, #dimension-destinations button, #world-map-go):disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+dialog.caderno :is(button, input, canvas, [tabindex]):focus-visible {
+  outline: 2px solid var(--cdn-ambar);
+  outline-offset: 2px;
+}
+
+/* ---------- Mochila ---------- */
+/* Ordem única para uma coluna (celular): Acesso rápido, Bolsa, Detalhes, Equipado, Próximo passo.
+   Estoque e detalhes viram itens do mesmo fluxo (display: contents). */
+#caderno-panel-mochila:not([hidden]) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+#caderno-panel-mochila .mochila-principal,
+#caderno-panel-mochila .mochila-lateral { display: contents; }
+#caderno-panel-mochila .inventory-stacks { display: contents; }
+/* Intro: nível/XP e dica do arraste, num bloco só (sem vazio entre as duas linhas). */
+#caderno-panel-mochila .inventory-intro { order: 0; display: grid; gap: 2px; align-content: start; min-width: 0; }
+#caderno-panel-mochila .inventory-eyebrow { margin: 0; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.06em; color: var(--cdn-ambar); }
+#caderno-panel-mochila .inventory-hint { margin: 0; padding: 0; border: 0; background: none; font-size: 14px; line-height: 1.35; color: var(--cdn-texto-2); }
+#caderno-panel-mochila section[aria-labelledby="inventory-quick-title"] { order: 2; }
+#caderno-panel-mochila .bag-section { order: 3; }
+#caderno-panel-mochila .inventory-inspector { order: 4; }
+#caderno-panel-mochila [aria-labelledby="inventory-equipment-title"] { order: 5; }
+#caderno-panel-mochila #crafting-guide { order: 6; }
+#caderno-panel-mochila #inventory-capacity { order: 7; }
+
+#caderno-panel-mochila .inventory-section {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-cartao);
+  min-width: 0;
+}
+/* Cabeçalho de seção: faixa de vidro escuro com borda âmbar (não é mais faixa marrom). */
+#caderno-panel-mochila .inventory-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -10px -12px 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--cdn-ambar-linha);
+  background: var(--cdn-campo);
+}
+#caderno-panel-mochila .inventory-section-head .px { width: 20px; height: 20px; flex: none; color: var(--cdn-ambar); }
+#caderno-panel-mochila .inventory-section-head .p24 { width: 24px; height: 24px; }
+#caderno-panel-mochila .inventory-section-head .p16 { width: 16px; height: 16px; }
+#caderno-panel-mochila .inventory-section-head h3 {
+  margin: 0;
+  font: 800 14px/1.2 var(--cdn-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cdn-ambar);
+  white-space: nowrap;
+}
+#caderno-panel-mochila .inventory-section-head span { min-width: 0; margin-left: auto; color: var(--cdn-texto-2); }
+/* Páginas: uma única linha de chips, com rolagem horizontal se não couberem. */
+/* Páginas: grade de 3 colunas, em duas linhas de chips inteiros (nenhum chip cortado). */
+#caderno-panel-mochila .inventory-pages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow: visible;
+}
+#caderno-panel-mochila .inventory-page { min-width: 0; min-height: 44px; height: auto; padding: 4px 6px; font-size: 14px; line-height: 1.2; white-space: normal; overflow-wrap: normal; }
+#caderno-panel-mochila .inventory-page.locked { border-style: dashed; color: #c9c3a8; background: rgba(4, 11, 15, 0.6); }
+#caderno-panel-mochila .inventory-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin: 0; }
+#caderno-panel-mochila .inventory-grid .inventory-slot { width: 100%; min-width: 0; height: 52px; }
+/* Acesso rápido: sobrescreve #inventory-quick-grid (style.css), com id no seletor. */
+#caderno-panel-mochila #inventory-quick-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+#caderno-panel-mochila .inventory-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 2px;
+  border: 1px solid rgba(201, 162, 90, 0.3);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 12px 14px -12px rgba(0, 0, 0, 0.95);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+/* Borda por raridade: o modelo de item ainda não tem raridade; todo item usa a borda comum. */
+#caderno-panel-mochila .inventory-slot.filled { border-color: var(--cdn-comum); }
+#caderno-panel-mochila .inventory-slot:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 10px var(--cdn-ambar-brilho); }
+#caderno-panel-mochila .inventory-slot.selected,
+#caderno-panel-mochila .inventory-slot.item-selected {
+  border-color: var(--cdn-ambar);
+  box-shadow: inset 0 0 0 2px var(--cdn-ambar), inset 0 0 0 4px rgba(0, 0, 0, 0.55);
+}
+#caderno-panel-mochila .inventory-slot.drop-ready,
+#caderno-panel-mochila .inventory-slot.pending-destination { border: 2px solid var(--cdn-folha); box-shadow: 0 0 10px rgba(159, 195, 141, 0.45); }
+#caderno-panel-mochila .inventory-slot.is-dragging { opacity: 0.35; transform: none; }
+#caderno-panel-mochila .inventory-slot.source-selected { outline: 2px solid var(--cdn-ambar); outline-offset: 2px; animation: none; }
+#caderno-panel-mochila .inventory-slot-icon { width: 26px; height: 26px; filter: none; }
+#caderno-panel-mochila .inventory-slot-key { top: 2px; left: 4px; font: 700 14px/1 var(--cdn-sans); color: var(--cdn-texto-2); }
+#caderno-panel-mochila .inventory-slot-count {
+  top: auto;
+  right: 2px;
+  bottom: 2px;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--cdn-latao);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  font: 700 14px/1.2 var(--cdn-sans);
+  text-shadow: none;
+}
+#caderno-panel-mochila .bag-section .inventory-slot-key { display: none; }
+#caderno-panel-mochila .caderno-vazio {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--cdn-latao-linha);
+  background: var(--cdn-cartao);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--cdn-texto-2);
+}
+#caderno-panel-mochila .bag-section:not(:has(.filled)) .caderno-vazio { display: flex; }
+#caderno-panel-mochila .caderno-vazio .px { width: 32px; height: 32px; flex: none; color: var(--cdn-folha); }
+#caderno-panel-mochila .equipment-slots { display: grid; gap: 8px; }
+#caderno-panel-mochila .equipment-slot {
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+#caderno-panel-mochila .equipment-slot strong { font: 600 16px/1.3 var(--cdn-sans); color: var(--cdn-texto); }
+#caderno-panel-mochila .equipment-slot small { color: var(--cdn-texto-2); }
+#caderno-panel-mochila .equipment-slot-icon { width: 40px; height: 40px; flex: none; border: 1px solid var(--cdn-latao-linha); border-radius: 0; background: rgba(0, 0, 0, 0.35); }
+#caderno-panel-mochila .equipment-slot button { min-height: 44px; }
+#caderno-panel-mochila .inventory-inspector {
+  position: relative;
+  top: auto;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-cartao);
+  box-shadow: none;
+}
+#caderno-panel-mochila .inventory-inspector .eyebrow { margin: 0 0 4px; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; color: var(--cdn-ambar); }
+#caderno-panel-mochila .inventory-inspector h3 { margin: 0; font: 700 20px/1.25 var(--cdn-serif); color: var(--cdn-texto); }
+#caderno-panel-mochila #inventory-detail-meta { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--cdn-texto-2); }
+#caderno-panel-mochila .inventory-detail-use { min-height: 0; margin: 8px 0 0; font-size: 15px; color: var(--cdn-texto-2); }
+#caderno-panel-mochila .inventory-inspector-item { gap: 12px; }
+#caderno-panel-mochila .inventory-inspector-icon {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  box-shadow: none;
+}
+#caderno-panel-mochila .inventory-inspector-icon svg { width: 36px; height: 36px; filter: none; }
+#caderno-panel-mochila .inventory-equip { width: 100%; margin-top: 8px; }
+#caderno-panel-mochila .inventory-capacity { margin: 0; padding-top: 8px; border-top: 1px solid var(--cdn-latao-linha); color: var(--cdn-texto-2); }
+
+/* Próximo passo: bloco compacto (1 a 2 linhas) e receitas recolhidas em <details>. */
+#caderno-panel-mochila .crafting-guide {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-left: 3px solid var(--cdn-ambar);
+  border-radius: 0;
+  background: var(--cdn-cartao);
+  color: var(--cdn-texto);
+}
+#caderno-panel-mochila .crafting-guide-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+#caderno-panel-mochila .crafting-guide h3 { margin: 0; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cdn-ambar); }
+#caderno-panel-mochila .crafting-guide-next p { margin: 0; font-size: 15px; color: var(--cdn-texto); }
+#caderno-panel-mochila .crafting-guide-recipes { margin-top: 6px; }
+#caderno-panel-mochila .crafting-guide-recipes summary { min-height: 36px; display: flex; align-items: center; color: var(--cdn-folha); font: 700 14px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-mochila .craft-recipe-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+#caderno-panel-mochila .craft-recipe {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--cdn-latao-linha);
+  background: transparent;
+}
+#caderno-panel-mochila .craft-recipe:last-child { border-bottom: 0; }
+#caderno-panel-mochila .craft-recipe.is-owned { opacity: 0.7; }
+#caderno-panel-mochila .craft-recipe-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; color: var(--cdn-texto); }
+#caderno-panel-mochila .craft-recipe-head b { font: 600 15px/1.3 var(--cdn-sans); color: var(--cdn-texto); }
+#caderno-panel-mochila .craft-recipe-head kbd { padding: 0 6px; border: 1px solid var(--cdn-latao); background: var(--cdn-campo); color: var(--cdn-ambar); font: 700 14px/1.4 var(--cdn-sans); }
+#caderno-panel-mochila .craft-recipe-state { margin-left: auto; color: var(--cdn-folha); }
+#caderno-panel-mochila .craft-recipe-materials { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+#caderno-panel-mochila .craft-material { padding: 2px 8px; border: 1px solid var(--cdn-latao-linha); background: var(--cdn-campo); color: var(--cdn-texto-2); }
+#caderno-panel-mochila .craft-material.is-ok { border-color: var(--cdn-folha); color: var(--cdn-texto); }
+#caderno-panel-mochila .craft-recipe-note { color: var(--cdn-texto-2); }
+#caderno-panel-mochila .craft-recipe-button { justify-self: start; min-height: 44px; }
+#caderno-panel-personagem .progression-attributes { margin: 0; border: 1px solid var(--cdn-latao-linha); background: var(--cdn-cartao); }
+#caderno-panel-personagem .progression-attributes summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; color: var(--cdn-texto); font: 700 15px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-personagem .progression-attributes summary span { color: var(--cdn-ambar); font-size: 14px; }
+#caderno-panel-personagem .attribute-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 10px 10px; }
+#caderno-panel-personagem .progression-skills .attribute-list { grid-template-columns: minmax(0, 1fr); }
+#caderno-panel-personagem .attribute-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--cdn-latao-linha); background: var(--cdn-campo); color: var(--cdn-texto); }
+#caderno-panel-personagem .attribute-row b { color: var(--cdn-ambar); font-size: 15px; }
+#caderno-panel-personagem .attribute-row .attribute-name small { color: var(--cdn-texto-2); }
+#caderno-panel-personagem .attribute-row button { min-width: 44px; min-height: 44px; padding: 0; font-size: 18px; }
+
+/* Desktop (>= 900 px): duas colunas. Esquerda: Acesso rápido (9 em uma linha), Bolsa (6 por
+   linha, 3 linhas) e Equipado. Direita: Próximo passo compacto e Detalhes do item.
+   Atributos e Técnicas embaixo. Tudo que importa cabe em 1440x900 sem rolar. */
+@media (min-width: 900px) {
+  #caderno-panel-mochila:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 22px;
+  }
+  #caderno-panel-mochila .mochila-principal,
+  #caderno-panel-mochila .mochila-lateral { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #caderno-panel-mochila .inventory-stacks { display: grid; gap: 8px; min-width: 0; }
+  #caderno-panel-mochila #inventory-quick-grid .inventory-slot { height: 48px; }
+  #caderno-panel-mochila .bag-section .inventory-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #caderno-panel-mochila .bag-section .inventory-slot { height: 50px; }
+}
+
+/* ---------- Mapa ---------- */
+/* Desktop: a aba ocupa a altura da caixa; o canvas é absoluto dentro da caixa, para o
+   desenho não empurrar o diálogo; a lateral rola por dentro. */
+#caderno-panel-mapa:not([hidden]) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+#caderno-panel-mapa .world-map-frame { flex: 1 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; padding: 0; background: none; }
+#caderno-panel-mapa .world-map-frame[hidden] { display: none; }
+#caderno-panel-mapa .world-map-header {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--cdn-ambar-linha);
+  background: var(--cdn-campo);
+}
+#caderno-panel-mapa .map-eyebrow { margin: 0; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; color: var(--cdn-ambar); }
+#caderno-panel-mapa #world-map-dimension { margin: 0; font: 700 18px/1.2 var(--cdn-serif); color: var(--cdn-texto); }
+#caderno-panel-mapa .world-map-toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 8px; min-width: 0; }
+#caderno-panel-mapa .world-map-toolbar form { display: flex; gap: 8px; min-width: min(380px, 50%); }
+#caderno-panel-mapa .world-map-toolbar input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  font: 500 15px/1 var(--cdn-sans);
+}
+#caderno-panel-mapa .world-map-toolbar input::placeholder { color: var(--cdn-texto-2); }
+#caderno-panel-mapa .map-view-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+#caderno-panel-mapa .map-zoom-strip { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 0 8px; font-size: 14px; color: var(--cdn-texto-2); }
+#caderno-panel-mapa .map-zoom-strip label { color: var(--cdn-texto); font-weight: 700; }
+#caderno-panel-mapa .map-zoom-strip input[type="range"] { flex: 1 1 160px; min-width: 120px; min-height: 44px; accent-color: var(--cdn-ambar); }
+#caderno-panel-mapa #world-map-detail-status { margin-left: auto; font-size: 14px; color: var(--cdn-texto-2); text-align: right; }
+#caderno-panel-mapa .world-map-layout {
+  flex: 1 1 auto;
+  min-height: 260px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+}
+#caderno-panel-mapa .world-map-canvas-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--cdn-latao);
+  border-radius: 0;
+  background: #0b1d1f;
+}
+#caderno-panel-mapa .world-map-canvas-wrap canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#caderno-panel-mapa .world-map-canvas-wrap canvas:active { cursor: grabbing; }
+#caderno-panel-mapa .map-canvas-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-campo);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--cdn-texto);
+  text-align: center;
+}
+#caderno-panel-mapa .world-map-sidebar { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 0 4px 0 0; overscroll-behavior: contain; }
+#caderno-panel-mapa .map-legend,
+#caderno-panel-mapa .map-search-results,
+#caderno-panel-mapa .map-place-card,
+#caderno-panel-mapa .map-travel {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-cartao);
+  color: var(--cdn-texto-2);
+}
+#caderno-panel-mapa .map-legend summary { min-height: 36px; display: flex; align-items: center; color: var(--cdn-texto); font: 700 14px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-mapa .map-legend label,
+#caderno-panel-mapa .map-terrain-legend span,
+#caderno-panel-mapa .map-destination-legend,
+#caderno-panel-mapa .map-detail-legend span { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; color: var(--cdn-texto-2); font-size: 14px; white-space: normal; }
+#caderno-panel-mapa .map-search-results h3,
+#caderno-panel-mapa .map-travel .map-eyebrow { margin: 0 0 8px; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cdn-ambar); }
+#caderno-panel-mapa #world-map-results { display: grid; gap: 6px; max-height: 180px; overflow: auto; }
+#caderno-panel-mapa .map-result {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  border-radius: 0;
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  font: 600 15px/1.2 var(--cdn-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+#caderno-panel-mapa .map-result:hover { border-color: var(--cdn-ambar); box-shadow: 0 0 10px var(--cdn-ambar-brilho); }
+#caderno-panel-mapa .map-result:focus-visible { outline: 2px solid var(--cdn-ambar); outline-offset: 2px; }
+#caderno-panel-mapa .map-place-card h3 { margin: 4px 0; font: 700 20px/1.25 var(--cdn-serif); color: var(--cdn-texto); }
+#caderno-panel-mapa .map-place-card p { margin: 0 0 6px; font-size: 15px; color: var(--cdn-texto-2); }
+#caderno-panel-mapa .map-place-card #world-map-place-coords { color: var(--cdn-ambar); font-size: 14px; font-variant-numeric: tabular-nums; }
+#caderno-panel-mapa .map-place-card small { display: block; margin: 6px 0 8px; color: var(--cdn-texto-2); }
+#caderno-panel-mapa .map-place-card button { margin-top: 6px; }
+#caderno-panel-mapa .map-travel #dimension-destinations { display: grid; gap: 6px; }
+#caderno-panel-mapa .map-travel #dimension-destinations { padding-top: 0; border-top: 0; }
+#caderno-panel-mapa .map-travel #dimension-destinations button { justify-content: flex-start; text-align: left; }
+#caderno-panel-mapa .map-empty { margin: 0; color: var(--cdn-texto-2); }
+
+/* Celular: tela cheia, sem blur. Cabeçalho e abas fixos; o corpo rola (inclusive a aba Mapa).
+   Piso universal de 15 px dentro do diálogo; títulos maiores são reafirmados abaixo. */
 @media (max-width: 740px) {
   dialog.caderno {
+    inset: 0;
     width: 100vw;
     height: 100vh;
     height: 100dvh;
     max-width: 100vw;
     max-height: 100dvh;
     margin: 0;
-    inset: 0;
+    padding: 0;
+    filter: none;
   }
+  dialog.caderno::before { display: none; }
   dialog.caderno::backdrop {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .caderno-painel { border-width: 0; box-shadow: none; padding: 8px 8px 10px; }
-  .caderno-cab { min-height: 48px; gap: 8px; }
-  .caderno-titulo { font-size: 19px; }
-  .caderno-jogador { display: none; }
-  .caderno-moedas li { padding: 0 6px; }
-  /* Fita rolável: cada aba mostra ícone e rótulo; a rolagem para em uma aba inteira. */
+  /* Piso universal: especificidade (2,0,0) nas seções, para vencer os seletores de componente
+     (1,x,x) e os de id de style.css (1,0,0). */
+  #caderno-dialog #caderno-panel-mochila *,
+  #caderno-dialog #caderno-panel-mapa *,
+  #caderno-dialog #caderno-panel-personagem *,
+  #caderno-dialog #caderno-panel-ajuda *,
+  #caderno-dialog #caderno-panel-opcoes *,
+  #caderno-dialog #caderno-tabs *,
+  #caderno-dialog .caderno-cab * { font-size: 15px; }
+  .caderno-painel { padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)); border-width: 0; clip-path: none; }
+  .caderno-painel::before, .caderno-painel::after { display: none; }
+  .caderno-cab { min-height: 52px; gap: 8px; padding: 0 2px 0 4px; }
+  #caderno-dialog .caderno-titulo { font-size: 22px; }
+  .caderno-livro { width: 24px; height: 24px; }
+  .caderno-jogador, .caderno-cipo, .caderno-titulo-folha, .caderno-divisor { display: none; }
+  .caderno-moedas { gap: 4px; }
+  .caderno-moedas li { height: 36px; padding: 0 6px; gap: 4px; }
+  .caderno-moedas li span { display: none; }
+  /* Cinco abas de largura igual, sem rolagem: ícone sobre rótulo. */
   .caderno-abas {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    scroll-snap-type: x mandatory;
-    padding: 6px 2px 0;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 8px;
+    padding: 0 4px;
+    overflow: visible;
   }
-  .caderno-abas::-webkit-scrollbar { display: none; }
   .caderno-aba {
-    flex: 0 0 auto;
-    min-width: 88px;
-    height: 52px;
+    min-width: 0;
+    height: 60px;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    padding: 4px 6px;
-    font-size: 12px;
+    gap: 4px;
+    padding: 4px 2px;
     line-height: 1.1;
-    scroll-snap-align: start;
   }
-  .caderno-aba svg { width: 18px; height: 18px; }
+  .caderno-aba .px { width: 20px; height: 20px; }
+  .caderno-aba .p24 { width: 24px; height: 24px; }
   .caderno-aba > span { display: inline-block; }
-  .caderno-aba[aria-selected="true"] { height: 56px; margin-top: -4px; }
-  .caderno-corpo { padding: 14px 16px 18px; }
+  .caderno-aba .tab-short { display: none; }
+  .caderno-aba[aria-selected="true"]::after { left: 6px; right: 6px; }
+  /* O corpo rola até o fim: espaço de safe-area embaixo, para o último botão aparecer inteiro. */
+  .caderno-corpo {
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+  .caderno-corpo::after { content: ""; display: block; flex: none; height: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .caderno-papel-wrap { margin-top: 0; }
+  .caderno-papel { clip-path: none; border-width: 0; background: rgba(4, 11, 15, 0.97); }
+  .caderno-selo { font-size: 15px; }
+  .caderno-moedas li { font-size: 15px; }
+  .caderno-secao > h3 { font-size: 15px; }
+  #caderno-panel-personagem .appearance-layout { grid-template-columns: minmax(0, 1fr); }
+  #caderno-toggle .caderno-selo { font-size: 15px; }
+  .caderno-subtitulo { font-size: 15px; }
+  .caderno-link { font-size: 15px; }
+  #caderno-panel-mapa .map-place-card #world-map-place-coords { font-size: 15px; }
+  /* Títulos e ícones de seção: reafirmados com o prefixo do diálogo. */
+  #caderno-dialog #caderno-panel-mochila .inventory-inspector h3 { font-size: 18px; }
+  #caderno-dialog #caderno-panel-mochila .equipment-slot strong { font-size: 16px; }
+  #caderno-dialog #caderno-panel-mochila .inventory-section-head .px { width: 20px; height: 20px; }
+  /* Mochila: Acesso rápido e Bolsa em grade de 5 colunas, com slots de pelo menos 44 x 44 px. */
+  #caderno-panel-mochila .inventory-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  #caderno-panel-mochila #inventory-quick-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #caderno-panel-mochila .inventory-grid .inventory-slot { min-width: 44px; min-height: 44px; height: 52px; }
+  #caderno-panel-mochila .inventory-section { padding: 8px 10px 10px; }
+  #caderno-panel-mochila .inventory-section-head { margin: -8px -10px 8px; padding: 6px 10px; flex-wrap: wrap; }
+  #caderno-panel-mochila .inventory-section-head h3 { white-space: normal; }
+  #caderno-panel-mochila .inventory-inspector { padding: 12px; }
+  #caderno-panel-personagem .attribute-list { grid-template-columns: minmax(0, 1fr); }
+  /* Mapa: a aba não tem altura própria nem corta; o corpo rola. */
+  #caderno-panel-mapa:not([hidden]) { flex: 0 0 auto; min-height: 0; overflow: visible; }
+  #caderno-panel-mapa .world-map-frame { flex: none; padding: 0; }
+  #caderno-panel-mapa .world-map-header { padding: 8px 10px; }
+  #caderno-dialog #caderno-panel-mapa #world-map-dimension { font-size: 18px; }
+  #caderno-panel-mapa .world-map-toolbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 0 0 8px; }
+  #caderno-panel-mapa .world-map-toolbar form { min-width: 0; width: 100%; }
+  #caderno-panel-mapa .map-view-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #caderno-panel-mapa .map-view-tools button { min-width: 0; min-height: 44px; padding: 6px 8px; line-height: 1.2; white-space: normal; }
+  #caderno-panel-mapa .map-zoom-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+  #caderno-panel-mapa .map-zoom-strip input[type="range"] { grid-column: 1 / -1; width: 100%; min-width: 0; flex: none; }
+  #caderno-panel-mapa #world-map-detail-status { grid-column: 1 / -1; margin-left: 0; text-align: left; }
+  #caderno-panel-mapa .world-map-layout { flex: none; display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+  #caderno-panel-mapa .world-map-canvas-wrap { flex: none; height: clamp(220px, 46dvh, 440px); min-height: 220px; }
+  #caderno-panel-mapa .world-map-sidebar { overflow: visible; }
+  #caderno-panel-mapa #world-map-results { max-height: none; }
+  /* style.css põe estes dois botões em colunas 1/3 e 3/5 (em media query); aqui voltam à grade. */
+  #caderno-panel-mapa #world-map-reset,
+  #caderno-panel-mapa #world-map-reveal-all { grid-column: auto; }
+  #caderno-panel-mapa #world-map-detail-status { max-width: none; }
+  #caderno-panel-mapa #world-map-search { width: 100%; min-width: 0; text-overflow: ellipsis; }
+  #caderno-dialog #caderno-panel-mapa .map-place-card h3 { font-size: 20px; }
+  #caderno-dialog #caderno-panel-mapa :is(.map-eyebrow, .map-zoom-strip label, .map-zoom-strip output, .map-view-tools button, .world-map-toolbar form button, .world-map-toolbar input, #world-map-detail-status, .map-canvas-hint) { font-size: 15px; }
+  #caderno-panel-mapa #world-map-search { text-overflow: ellipsis; }
 }
-
-/* Telas de 360 px ou menos (ex.: 320x640): título numa linha, moedas numa segunda linha. */
+/* Abas com rótulo curto: onde o rótulo completo não cabe em cinco colunas (até 520 px).
+   O nome acessível continua o completo (aria-label em cada aba). */
+@media (max-width: 520px) {
+  .caderno-aba .tab-full { display: none; }
+  .caderno-aba .tab-short { display: inline-block; }
+}
 @media (max-width: 360px) {
   .caderno-cab {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "folha txt fechar" "moedas moedas moedas";
+    grid-template-areas: "livro txt fechar" "moedas moedas moedas";
     align-items: center;
     column-gap: 8px;
     row-gap: 6px;
   }
-  .caderno-folha { grid-area: folha; width: 26px; height: 24px; }
+  .caderno-livro { grid-area: livro; width: 24px; height: 24px; }
   .caderno-cab-txt { grid-area: txt; }
-  .caderno-titulo { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #caderno-dialog .caderno-titulo { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .caderno-fechar { grid-area: fechar; }
   .caderno-moedas { grid-area: moedas; justify-content: space-between; }
-  .caderno-moedas li { flex: 1 1 auto; justify-content: center; min-width: 0; height: 28px; padding: 0 4px; font-size: 12px; }
+  .caderno-moedas li { flex: 1 1 auto; justify-content: center; min-width: 0; height: 32px; padding: 0 4px; font-size: 15px; }
 }
 
 /* Botão Caderno no HUD: alvo de toque de 44 px também no desktop. */
 #caderno-toggle { min-height: 44px; }
 
+
+/* ---------- Abas Personagem, Ajuda e Opções (lote 3B) ---------- */
+#caderno-panel-personagem[hidden], #caderno-panel-ajuda[hidden], #caderno-panel-opcoes[hidden] { display: none; }
+#caderno-panel-personagem:not([hidden]), #caderno-panel-ajuda:not([hidden]), #caderno-panel-opcoes:not([hidden]) { flex: 0 0 auto; }
+.caderno-selo[hidden], #caderno-toggle .caderno-selo[hidden] { display: none; }
+#caderno-toggle .caderno-selo { margin-left: 4px; min-width: 20px; height: 20px; font-size: 14px; }
+.caderno-cabeca-secao { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1px solid var(--cdn-latao-linha); }
+.caderno-cabeca-secao h3 { margin: 0; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cdn-ambar); }
+.caderno-subtitulo { margin: 0 0 6px; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cdn-ambar); }
+#caderno-panel-personagem .caderno-bloco,
+#caderno-panel-opcoes .settings-group,
+#caderno-panel-ajuda .panel-card { margin: 0; padding: 12px 14px; border: 1px solid var(--cdn-latao-linha); border-radius: 0; background: var(--cdn-cartao); color: var(--cdn-texto-2); }
+#caderno-panel-personagem .caderno-bloco-grade,
+#caderno-panel-opcoes .opcoes-grade { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: 12px; }
+#caderno-panel-personagem .caderno-bloco-grade > details { margin: 0; border: 1px solid var(--cdn-latao-linha); background: var(--cdn-cartao); }
+#caderno-panel-personagem .progression-attributes summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; color: var(--cdn-texto); font: 700 15px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-personagem .attribute-row small { color: var(--cdn-texto-2); }
+#caderno-panel-personagem .attribute-row b { color: var(--cdn-ambar); }
+#caderno-panel-personagem .caderno-aparencia form { display: grid; gap: 12px; }
+#caderno-panel-personagem .appearance-layout { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 16px; align-items: start; }
+#caderno-panel-personagem .appearance-preview-col { display: grid; gap: 8px; justify-items: center; min-width: 0; }
+#caderno-panel-personagem .appearance-fields { display: grid; gap: 12px; min-width: 0; }
+#caderno-panel-personagem .appearance-actions { position: static; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 4px 0 0; padding: 10px 0 0; border-top: 1px solid var(--cdn-latao-linha); background: none; }
+#caderno-panel-personagem #appearance-preview { display: block; width: 160px; max-width: 100%; height: auto; aspect-ratio: 160 / 192; image-rendering: pixelated; border: 1px solid var(--cdn-latao); background: #102329; }
+#caderno-panel-personagem .appearance-preview-tools { display: flex; gap: 8px; justify-content: center; margin: 0; }
+#caderno-panel-personagem .appearance-preview-tools button { min-width: 44px; min-height: 44px; border: 1px solid var(--cdn-latao); background: var(--cdn-campo); color: var(--cdn-texto); }
+#caderno-panel-personagem #appearance-title { margin: 0 0 6px; font: 700 18px/1.2 var(--cdn-serif); color: var(--cdn-texto); }
+#caderno-panel-personagem .appearance-intro p { margin: 0; font-size: 15px; color: var(--cdn-texto-2); }
+#caderno-panel-personagem .appearance-options { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+#caderno-panel-personagem .appearance-options label { display: grid; gap: 4px; font: 600 14px/1.3 var(--cdn-sans); color: var(--cdn-texto); }
+#caderno-panel-personagem .appearance-options select { min-height: 44px; padding: 0 10px; border: 1px solid var(--cdn-latao-linha); border-radius: 0; background: var(--cdn-campo); color: var(--cdn-texto); font: 500 15px/1.2 var(--cdn-sans); }
+#caderno-panel-personagem .appearance-options small { color: var(--cdn-texto-2); }
+#caderno-panel-personagem .appearance-actions button { min-height: 44px; min-width: 96px; padding: 0 14px; border: 1px solid var(--cdn-latao); background: var(--cdn-campo); color: var(--cdn-texto); font: 600 15px/1 var(--cdn-sans); }
+#caderno-panel-personagem .appearance-actions button[type="submit"] { background: var(--cdn-ambar); border-color: var(--cdn-ambar); color: var(--cdn-sobre-ambar); font-weight: 800; }
+#caderno-panel-ajuda .ajuda-grade { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+#caderno-panel-ajuda .welcome-card { display: grid; gap: 6px; }
+#caderno-panel-ajuda .welcome-card h2, #caderno-panel-ajuda .controls-card h2, #caderno-panel-ajuda .atalhos-card h2 { margin: 0 0 6px; font: 700 18px/1.2 var(--cdn-serif); color: var(--cdn-texto); }
+#caderno-panel-ajuda .sun-stamp, #caderno-panel-ajuda .sparkle, #caderno-panel-ajuda .tiny-people { display: none; }
+#caderno-panel-ajuda .card-title { margin: 0 0 8px; }
+#caderno-panel-ajuda .control-row { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 10px; align-items: start; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--cdn-latao-linha); }
+#caderno-panel-ajuda .control-row:last-child { border-bottom: 0; }
+#caderno-panel-ajuda .keycap { display: inline-grid; justify-self: start; min-width: 44px; min-height: 32px; padding: 0 8px; place-items: center; border: 1px solid var(--cdn-latao); background: var(--cdn-campo); color: var(--cdn-ambar); font: 800 14px/1 var(--cdn-sans); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.5); }
+#caderno-panel-ajuda .control-row > span:last-child { color: var(--cdn-texto-2); }
+#caderno-panel-ajuda .help-more { margin: 0 0 8px; border: 1px solid var(--cdn-latao-linha); background: var(--cdn-cartao); }
+#caderno-panel-ajuda .help-more summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; color: var(--cdn-texto); font: 700 15px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-ajuda .help-more > :not(summary) { padding: 0 12px; }
+#caderno-panel-ajuda .help-more ul { margin: 0 0 10px; padding-left: 18px; color: var(--cdn-texto-2); }
+#caderno-panel-ajuda .help-more li { margin: 0 0 6px; }
+#caderno-panel-ajuda .ajuda-proximo { margin: 12px 0 0; color: var(--cdn-texto-2); }
+.caderno-link { min-height: 44px; padding: 0 10px; border: 1px solid var(--cdn-latao); background: var(--cdn-campo); color: var(--cdn-ambar); font: 700 14px/1.2 var(--cdn-sans); cursor: pointer; }
+.caderno-link:hover { color: var(--cdn-texto); box-shadow: 0 0 10px var(--cdn-ambar-brilho); }
+#caderno-panel-opcoes .settings-group > h3 { margin: 0 0 6px; font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cdn-ambar); }
+#caderno-panel-opcoes .settings-group > p { margin: 0 0 8px; color: var(--cdn-texto-2); }
+#caderno-panel-opcoes .settings-action { min-height: 44px; min-width: 120px; margin: 6px 0 0; padding: 0 14px; border: 1px solid var(--cdn-latao); border-radius: 0; background: var(--cdn-campo); color: var(--cdn-texto); font: 600 15px/1.2 var(--cdn-sans); cursor: pointer; }
+#caderno-panel-opcoes .settings-action[aria-pressed="true"] { background: var(--cdn-ambar); border-color: var(--cdn-ambar); color: var(--cdn-sobre-ambar); font-weight: 800; }
+#caderno-panel-opcoes .settings-action:hover:not(:disabled) { color: var(--cdn-ambar); }
+#caderno-panel-opcoes .settings-action[aria-pressed="true"],
+#caderno-panel-opcoes .settings-action[aria-pressed="true"]:hover { background: var(--cdn-ambar); border-color: var(--cdn-ambar); color: var(--cdn-sobre-ambar); font-weight: 800; }
+#caderno-panel-opcoes .settings-action:disabled { opacity: 1; color: #c9c3a8; border-style: dashed; cursor: default; }
+#caderno-panel-opcoes .settings-action.perigo,
+#caderno-panel-opcoes .settings-action.perigo:hover { background: #f0a08a; border-color: #f0a08a; color: #1a0c08; font-weight: 800; }
+#caderno-panel-opcoes .settings-action.perigo:disabled { background: #7a5a52; border-color: #7a5a52; color: #f4ecd8; }
+/* O rótulo dentro de botão herda a cor do botão (vence o piso de texto dos painéis, (1,1,0)). */
+#caderno-dialog #caderno-panel-opcoes button span,
+#caderno-dialog #caderno-panel-mochila button span,
+#caderno-dialog #caderno-panel-mapa button span,
+#caderno-dialog #caderno-panel-personagem button span,
+#caderno-dialog #caderno-panel-ajuda button span { color: inherit; }
+#caderno-panel-opcoes input#player-name:read-only { border-style: dashed; color: var(--cdn-texto-2); }
+#caderno-panel-opcoes .caderno-nota { margin: 0; font-size: 15px; color: var(--cdn-texto-2); }
+#caderno-panel-opcoes .settings-action[hidden] { display: none; }
+#caderno-panel-opcoes .conta-campo { display: grid; gap: 6px; margin: 0 0 10px; }
+#caderno-panel-opcoes .conta-campo input#player-name { min-height: 44px; padding: 0 10px; border: 1px solid var(--cdn-latao-linha); border-radius: 0; background: var(--cdn-campo); color: var(--cdn-texto); font: 500 15px/1.2 var(--cdn-sans); }
+#caderno-panel-opcoes #player-count { display: inline; }
+#caderno-panel-opcoes .presence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--cdn-texto-2); }
+#caderno-panel-opcoes .camera-zoom-control { display: grid; gap: 6px; }
+#caderno-panel-opcoes .camera-zoom-heading { display: flex; justify-content: space-between; color: var(--cdn-texto); font: 600 15px/1.2 var(--cdn-sans); }
+#caderno-panel-opcoes input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--cdn-ambar); }
+#caderno-panel-opcoes .logout-confirm { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--cdn-ambar); background: var(--cdn-campo); }
+#caderno-panel-opcoes .logout-confirm p { margin: 0 0 8px; color: var(--cdn-texto); }
+#caderno-panel-opcoes .logout-confirm-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 900px) {
+  #caderno-panel-personagem .appearance-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #caderno-panel-personagem .caderno-bloco-grade,
+  #caderno-panel-opcoes .opcoes-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #caderno-panel-ajuda .ajuda-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* Movimento reduzido: nada anima; as fagulhas e as transições saem. */
 @media (prefers-reduced-motion: reduce) {
-  dialog.caderno, dialog.caderno::backdrop, .caderno-fechar, .caderno-btn, .caderno-aba {
-    transition: none !important;
+  dialog.caderno, dialog.caderno *, dialog.caderno::before, dialog.caderno::backdrop, dialog.caderno *::before, dialog.caderno *::after {
     animation: none !important;
+    transition: none !important;
+  }
+  dialog.caderno .caderno-aba:hover, dialog.caderno .inventory-slot:hover, dialog.caderno :is(button):hover:not(:disabled) {
+    transform: none;
   }
 }
 
-/* Mochila e Mapa dentro das abas: só estrutura (altura, rolagem, visibilidade). O aspecto
-   dos painéis de inventário e de mapa segue o de style.css até o kit novo chegar. */
-.caderno-corpo { display: flex; flex-direction: column; }
-#caderno-panel-mapa:not([hidden]) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
-#caderno-panel-mapa .world-map-frame { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; height: auto; padding: 8px 10px 10px; }
-#caderno-panel-mapa .world-map-frame[hidden] { display: none; }
-/* Desktop: o mapa ocupa o espaço da aba com altura mínima útil; a lateral rola sozinha. */
-#caderno-panel-mapa .world-map-layout { flex: 1 0 auto; min-height: 260px; }
-#caderno-panel-mapa .world-map-canvas-wrap { min-height: 220px; }
-#caderno-panel-mapa .world-map-sidebar { display: flex; flex-direction: column; }
-#caderno-panel-mapa button:disabled { opacity: .45; cursor: default; }
-#caderno-panel-mapa :is(button, input, canvas):focus-visible { outline: 3px solid #a6d19a; outline-offset: 2px; }
-#caderno-panel-mapa .map-travel { display: grid; gap: 6px; margin-top: 8px; }
-#caderno-panel-mapa #dimension-destinations { display: grid; gap: 4px; }
-#caderno-panel-mapa #dimension-destinations button { min-height: 44px; padding: 6px 8px; border: 1px solid #82907144; border-radius: 5px; background: #1c3132; color: #e8dfc8; text-align: left; font-size: 12px; cursor: pointer; }
-#caderno-panel-mapa #dimension-destinations button:disabled { opacity: .48; cursor: default; }
-
-/* Celular: o mapa tem altura própria (220 px no mínimo); busca, lista e cartão descem
-   e o corpo do Caderno rola. Nada colapsa numa linha em 320x640 nem em 390x844. */
+/* ---------- Correções da medição final (24/11): fim do arquivo, depois de todas as regras base ---------- */
+/* Opções da Personagem: sem limite de altura nem rolagem própria (style.css limitava a 20–30dvh e cortava os selects). */
+#caderno-panel-personagem .appearance-options { max-height: none; overflow: visible; min-height: 0; }
+/* ✧ de Ajuda: o pixel-estrela de .panel-card::before (style.css) ficava sobre o título; no Caderno ele sai. */
+#caderno-panel-ajuda .panel-card::before,
+#caderno-panel-ajuda .panel-card::after,
+#caderno-panel-ajuda .welcome-card::after { content: none; display: none; }
 @media (max-width: 740px) {
-  #caderno-panel-mapa .world-map-frame { flex: none; padding: 8px 8px 12px; }
-  #caderno-panel-mapa .world-map-toolbar { flex-direction: column; align-items: stretch; }
-  #caderno-panel-mapa .world-map-toolbar form { min-width: 0; width: 100%; }
-  #caderno-panel-mapa .world-map-layout { flex: none; display: flex; flex-direction: column; min-height: 0; }
-  #caderno-panel-mapa .world-map-canvas-wrap { flex: none; height: 300px; height: clamp(220px, 46dvh, 440px); min-height: 220px; }
-  #caderno-panel-mapa .world-map-sidebar { overflow: visible; }
+  /* Personagem no celular: uma coluna só. Prévia centralizada com girar embaixo; campos em largura total;
+     Aplicar/Desfazer em linha cheia no fim do formulário. */
+  #caderno-panel-personagem .appearance-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #caderno-panel-personagem .appearance-preview-col { justify-items: center; width: 100%; }
+  #caderno-panel-personagem .appearance-fields,
+  #caderno-panel-personagem .appearance-options,
+  #caderno-panel-personagem .appearance-options label,
+  #caderno-panel-personagem .appearance-options select,
+  #caderno-panel-personagem .appearance-fields > p { width: 100%; min-width: 0; max-width: 100%; }
+  #caderno-panel-personagem .appearance-options { grid-template-columns: minmax(0, 1fr); }
+  #caderno-panel-personagem .appearance-options select { box-sizing: border-box; }
+  #caderno-panel-personagem .appearance-actions { justify-content: stretch; }
+  #caderno-panel-personagem .appearance-actions button { flex: 1 1 0; min-width: 0; }
+  #caderno-panel-personagem #appearance-title { font-size: 20px; }
+}
+
+/* ---------- Medição final 2 (29/11): cards do mapa em 15 px, painel opaco no celular, cards de Técnicas ---------- */
+/* Os grupos "#caderno-panel-mapa :is(... .map-place-card button ...)" têm especificidade (2,0,1) e venciam o piso (2,0,0).
+   Estes seletores têm (2,1,0) ou mais, e valem para os botões Ir andando/Teletransporte, a lista de resultados e os cartões. */
+@media (max-width: 740px) {
+  #caderno-dialog #caderno-panel-mapa #world-map-results *,
+  #caderno-dialog #caderno-panel-mapa .map-place-card *,
+  #caderno-dialog #caderno-panel-mapa .map-search-results *,
+  #caderno-dialog #caderno-panel-mapa .map-travel *,
+  #caderno-dialog #caderno-panel-mapa .map-legend *,
+  #caderno-dialog #caderno-panel-mapa .map-view-tools *,
+  #caderno-dialog #caderno-panel-mapa .world-map-toolbar *,
+  #caderno-dialog #caderno-panel-mapa #dimension-destinations *,
+  #caderno-dialog #caderno-panel-mapa .map-zoom-strip * { font-size: 15px; }
+  /* Painel opaco: sem ver o HUD antigo pelas faixas do cabeçalho e das abas. */
+  dialog.caderno .caderno-painel,
+  dialog.caderno .caderno-cab,
+  dialog.caderno .caderno-abas,
+  dialog.caderno .caderno-papel { background: var(--cdn-fundo-solido); }
+  /* Técnicas e Atributos: o botão de ação vai para a linha de baixo, em largura total, com 44 px. */
+  #caderno-panel-personagem .attribute-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #caderno-panel-personagem .attribute-row > .attribute-name,
+  #caderno-panel-personagem .attribute-row > span:first-child { min-width: 0; }
+  #caderno-panel-personagem .attribute-row button { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; }
+}
+/* Botão desabilitado (Bloqueada): sem opacidade, texto claro sobre o campo escuro (contraste bem acima de 7:1). */
+#caderno-panel-personagem .attribute-row button:disabled { opacity: 1; color: #c9c3a8; background: var(--cdn-campo); border-style: dashed; cursor: default; }
+
+/* ---------- Chips de página em 320 px (29/11): duas colunas até 360 px, altura automática, sem corte ---------- */
+/* Em 320 px, três colunas davam chips de ~83 px: "Página 3 · nível 10" quebrava em 3 linhas e o último ficava cortado.
+   Com duas colunas o chip tem ~128 px e o texto quebra em no máximo 2 linhas. Acima de 360 px, continuam 3 colunas. */
+@media (max-width: 360px) {
+  #caderno-panel-mochila .inventory-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; max-height: none; overflow: visible; }
+  #caderno-panel-mochila .inventory-page { height: auto; min-height: 44px; padding: 4px 6px; font-size: 15px; line-height: 1.2; white-space: normal; overflow-wrap: normal; word-break: normal; }
 }

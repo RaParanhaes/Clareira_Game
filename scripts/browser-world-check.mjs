@@ -128,9 +128,9 @@ try {
    await page.waitForFunction(()=>{const state=window.checkMovement();return state.dimensionId==='surface'&&state.readiness.sceneReady&&!state.readiness.loading&&!state.teleport.active},{},{timeout:30000});
   }
   if(mobile)await page.locator('.mobile-menu-toggle').click();
-  await page.locator('#help-toggle').click();assert.equal(await page.locator('#game-help').isVisible(),true);
+  await page.locator('#help-open').click();assert.equal(await page.locator('#caderno-panel-ajuda').isVisible(),true);
   if(mobile)await page.locator('.mobile-menu-toggle').click();
-  await page.locator('#help-toggle').click();
+  await page.keyboard.press('Escape');
   if(name==='desktop'){
    let collected=null;
    if(!process.env.REVIEW_BUILDINGS){

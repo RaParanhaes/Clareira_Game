@@ -11,14 +11,23 @@ import {
 } from './paperdoll-manifest.mjs';
 import { appearanceRecolorKey, buildMapping, isIdentityMapping, mappingKey, recolorRGBA } from './recolor.mjs';
 
-// Orçamento (docs/PERFORMANCE-STANDARD.md, item 4: todo cache tem limite e descarte).
+// Orçamento (docs/PERFORMANCE-STANDARD.md, item 4: todo cache tem limite e descarte; atlas contam pela
+// memória decodificada, largura x altura x 4, não pelos bytes do PNG).
 // Cada célula 96x96 RGBA custa 36.864 bytes: 256 quadros ~ 9 MiB e 192 células recoloridas ~ 6,75 MiB.
-// Os atlas decodificados somam ~ 27 MiB com as 3 animações (parado 4,5; andar 9; golpear 13,5 MiB)
-// e são contados em stats(); `preload(appearance, { anims })` permite carregar só parte deles.
+// Atlas decodificados por animação (MiB): parado 4,5; andar, correr, acenar, andar_acenando, dancar, pular,
+// sentar_chao, sentar_cadeira, agachar e agachar_andar 9 cada; golpear 13,5. Tudo junto: 108 MiB.
+// Por isso os atlas vivem em GRUPOS POR ANIMAÇÃO com descarte LRU: `maxAtlasBytes` limita a memória
+// decodificada dos atlas; ao passar dele, descartam-se as animações ociosas há mais tempo. `pinnedAnims`
+// nunca são descartadas (parado e andar, que o jogo usa o tempo todo). 54 MiB = os 13,5 MiB fixos mais
+// 40,5 MiB quentes (quatro animações de 9 MiB, ou golpear + três). Descartar não quebra nada: o próximo
+// desenho da animação a recarrega e, até lá, o chamador usa o desenho antigo.
+const MIB = 1024 * 1024;
 export const PAPERDOLL_CACHE_LIMITS = Object.freeze({
   maxFrames: 256,
   maxRecoloredCells: 192,
   maxMappingSets: 256,
+  maxAtlasBytes: 54 * MIB,
+  pinnedAnims: Object.freeze(['parado', 'andar']),
   retryAfterMs: 5000,
 });
 const CELL_BYTES = PAPERDOLL_CELL.width * PAPERDOLL_CELL.height * 4;
@@ -40,7 +49,13 @@ class Lru {
   }
   get size() { return this.map.size; }
   clear() { this.map.clear(); }
+  deleteWhere(test) {
+    for (const key of [...this.map.keys()]) if (test(key)) this.map.delete(key);
+  }
 }
+
+// As chaves de quadro e de célula recolorida terminam/contêm `|<anim>|<direção>|<quadro>`.
+const keyHasAnim = anim => key => key.includes(`|${anim}|`);
 
 export function createPaperdollRenderer({
   manifest, baseUrl, loadImage, createCanvas, now = () => Date.now(), limits = {},
@@ -57,8 +72,45 @@ export function createPaperdollRenderer({
   const frames = new Lru(config.maxFrames);
   const recolored = new Lru(config.maxRecoloredCells);
   const mappingSets = new Lru(config.maxMappingSets);
-  const counters = { frameHits: 0, frameMisses: 0, recolorHits: 0, recolorMisses: 0, loadFailures: 0 };
+  const counters = { frameHits: 0, frameMisses: 0, recolorHits: 0, recolorMisses: 0, loadFailures: 0, evictedAnimations: 0 };
+  const lastUse = new Map(); // anim -> contador de uso (maior = mais recente)
+  let useTick = 0;
   let scratch = null;
+
+  const imageBytesOf = entry => (entry.image.width || entry.image.naturalWidth || 0) * (entry.image.height || entry.image.naturalHeight || 0) * 4;
+  const isPinned = anim => config.pinnedAnims.includes(anim);
+  function touch(anim) { lastUse.set(anim, ++useTick); }
+
+  function atlasBytesByAnim() {
+    const bytes = {};
+    for (const entry of images.values()) {
+      if (entry.state === 'ready') bytes[entry.anim] = (bytes[entry.anim] || 0) + imageBytesOf(entry);
+    }
+    return bytes;
+  }
+
+  function evictAnimation(anim) {
+    for (const [url, entry] of images) if (entry.anim === anim && entry.state === 'ready') images.delete(url);
+    frames.deleteWhere(keyHasAnim(anim));
+    recolored.deleteWhere(keyHasAnim(anim));
+    lastUse.delete(anim);
+    counters.evictedAnimations++;
+  }
+
+  // Descarta as animações prontas, não fixadas, usadas há mais tempo, até caber em maxAtlasBytes.
+  // `protect` (a animação que acabou de chegar ou está em uso) nunca sai por aqui.
+  function enforceAtlasBudget(protect) {
+    const bytes = atlasBytesByAnim();
+    let total = Object.values(bytes).reduce((sum, value) => sum + value, 0);
+    while (total > config.maxAtlasBytes) {
+      const victims = Object.keys(bytes).filter(anim => anim !== protect && !isPinned(anim));
+      if (!victims.length) break;
+      victims.sort((a, b) => (lastUse.get(a) ?? 0) - (lastUse.get(b) ?? 0));
+      total -= bytes[victims[0]];
+      delete bytes[victims[0]];
+      evictAnimation(victims[0]);
+    }
+  }
 
   function mappingsFor(appearance) {
     const key = appearanceRecolorKey(appearance);
@@ -74,16 +126,17 @@ export function createPaperdollRenderer({
     return set;
   }
 
-  function requestImage(url) {
+  function requestImage(url, anim) {
     let entry = images.get(url);
     if (entry?.state === 'failed' && entry.retryAt <= now()) entry = null;
     if (!entry) {
-      entry = { state: 'loading', image: null, promise: null, retryAt: 0, error: null };
+      entry = { state: 'loading', image: null, promise: null, retryAt: 0, error: null, anim };
       let pending;
       try { pending = Promise.resolve(loadImage(url)); } catch (error) { pending = Promise.reject(error); }
       entry.promise = pending.then(image => {
         entry.state = 'ready';
         entry.image = image;
+        if (images.get(url) === entry) enforceAtlasBudget(anim);
         return image;
       }, error => {
         entry.state = 'failed';
@@ -128,11 +181,12 @@ export function createPaperdollRenderer({
     const mappings = mappingsFor(appearance);
     const names = (selection.layers || paperdollLayersFor(manifest, anim, direction))
       .filter(layer => !omit.includes(layer));
+    touch(anim);
     const key = `${mappings.key}|${names.join('+')}|${anim}|${direction}|${frame}`;
     const cached = frames.get(key);
     if (cached) { counters.frameHits++; return cached; }
 
-    const entries = layerEntries(anim, names).map(item => ({ ...item, entry: requestImage(item.url) }));
+    const entries = layerEntries(anim, names).map(item => ({ ...item, entry: requestImage(item.url, anim) }));
     if (!entries.length || entries.some(item => item.entry.state !== 'ready')) return null;
     counters.frameMisses++;
     const canvas = createCanvas(CW, CH);
@@ -154,15 +208,20 @@ export function createPaperdollRenderer({
   return {
     manifest,
 
-    /** Carrega os atlas das animações pedidas (padrão: todas). Resolve { loaded, failed }. */
-    async preload(appearance, { anims = Object.keys(manifest.animations) } = {}) {
+    /**
+     * Carrega os atlas das animações pedidas (padrão: as fixadas, `pinnedAnims`). Resolve { loaded, failed }.
+     * Pedir mais animações do que cabem em `maxAtlasBytes` faz as mais antigas serem descartadas (LRU).
+     */
+    async preload(appearance, { anims = config.pinnedAnims } = {}) {
       mappingsFor(appearance);
       const pending = [];
       for (const anim of anims) {
+        if (!manifest.animations[anim]) continue;
+        touch(anim);
         for (const layer of Object.keys(manifest.animations[anim]?.atlases || {})) {
           if (manifest.layers?.[layer]?.drawn === false) continue;
           const url = paperdollAtlasUrl(manifest, base, anim, layer);
-          pending.push(requestImage(url).promise.then(() => true, () => false));
+          pending.push(requestImage(url, anim).promise.then(() => true, () => false));
         }
       }
       const results = await Promise.all(pending);
@@ -198,12 +257,20 @@ export function createPaperdollRenderer({
       return selection?.supported ? frameCanvas(appearance, selection, omit) : null;
     },
 
+    /** Animações com atlas decodificados agora, da mais para a menos recente, com a memória de cada uma. */
+    warmAnimations() {
+      const bytes = atlasBytesByAnim();
+      return Object.keys(bytes)
+        .sort((a, b) => (lastUse.get(b) ?? 0) - (lastUse.get(a) ?? 0))
+        .map(anim => ({ anim, bytes: bytes[anim], pinned: isPinned(anim) }));
+    },
+
     stats() {
       let imageBytes = 0, loadedImages = 0;
       for (const entry of images.values()) {
         if (entry.state !== 'ready') continue;
         loadedImages++;
-        imageBytes += (entry.image.width || entry.image.naturalWidth || 0) * (entry.image.height || entry.image.naturalHeight || 0) * 4;
+        imageBytes += imageBytesOf(entry);
       }
       return {
         ...counters,
@@ -213,7 +280,8 @@ export function createPaperdollRenderer({
         loadedImages,
         imageBytes,
         estimatedBytes: imageBytes + (frames.size + recolored.size) * CELL_BYTES,
-        limits: { ...config },
+        warmAnimations: Object.keys(atlasBytesByAnim()).length,
+        limits: { ...config, pinnedAnims: [...config.pinnedAnims] },
       };
     },
 

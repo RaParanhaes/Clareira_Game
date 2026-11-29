@@ -1,13 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { open, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { decodePng, encodePng, readPngHeader } from '../../scripts/png-codec.mjs';
-import { PAPERDOLL_FACINGS, parsePaperdollManifest, paperdollHandSocket, paperdollLayersFor, validatePaperdollManifest } from './paperdoll-manifest.mjs';
+import {
+  PAPERDOLL_ANIMATION_NAMES, PAPERDOLL_FACINGS, paperdollAnimationBytes, parsePaperdollManifest, paperdollHandSocket, paperdollLayersFor, validatePaperdollManifest,
+} from './paperdoll-manifest.mjs';
 import { PAPERDOLL_DIR, cellOf, readManifestSync } from './test-helpers.mjs';
 
 const manifest = readManifestSync();
 const DRAW_ORDER = ['ferramenta_tras', 'corpo', 'calca_botas', 'tunica', 'gorro', 'ferramenta_frente'];
+// Animações da rodada B1: oito quadros, sem ferramenta. [frameDurationMs, loop, holdFinalFrame]
+const NEW_ANIMATIONS = {
+  correr: [100, true, false], acenar: [110, true, false], andar_acenando: [100, true, false], dancar: [115, true, false],
+  pular: [110, false, false], sentar_chao: [120, false, true], sentar_cadeira: [120, false, true],
+  agachar: [110, false, true], agachar_andar: [105, true, false],
+};
+// SHA-256 dos arquivos aprovados na rodada A7 (parado, andar, golpear), medidos antes de acrescentar a rodada B1.
+// Regenerar os atlas com as pastas A7 + B1 precisa devolver exatamente estes bytes.
+const A7_SHA256 = {
+  'atlases/andar/calca_botas.png': 'fb2edb62ce10452760e6c843381842541a85d945d607726dc8ec885b4839748b',
+  'atlases/andar/corpo.png': '6b28d784a39d38635af594bad3bbbe24f83b62f44e7475569cea57d33a0835c7',
+  'atlases/andar/gorro.png': 'd421329f3ec55c2e4baaa5dfd3a79c9522414ddce5a31eab207da931d32acb93',
+  'atlases/andar/tunica.png': '8279d796b348e6595260fb635ba6294bc00c6b3d406cdcad573147b3c2f40697',
+  'atlases/golpear/calca_botas.png': '0d839c4c1522929f0c598165c727443f9e77003582ade54f5383fa558ab95fb8',
+  'atlases/golpear/corpo.png': '5b98dcdc7ab441d2ade4ef303971c06527053daf49a086796c9c6b9c903345f1',
+  'atlases/golpear/ferramenta_frente.png': '6fe8a4c9d2d8981625965a7ec6402bfd995a981e48832eb398c23604f02969e8',
+  'atlases/golpear/ferramenta.png': '48e59e4a35a03ddd789cf22411141bb9fd399f6dd49387a1531bb28a59f9902b',
+  'atlases/golpear/ferramenta_tras.png': '50ebf9055571c3379a673aee03e63cab33c9f38117503160d4812916d13ffd49',
+  'atlases/golpear/gorro.png': '924bf16a9bbe158af052a591e4c4200987df071c0960979e2590bdb5f93bd437',
+  'atlases/golpear/tunica.png': 'a786d7c96859c9a18976dbaf0c7978e67b8f232ba368d3c59927db12584a4fa5',
+  'atlases/parado/calca_botas.png': '579cfe3ecf196ffcd0feddc36565a71320548dd8a43347b87de886c0e0873ec6',
+  'atlases/parado/corpo.png': 'eac470ee922be4c1fbd08e6f2110aee972948a4d31f48dd4cbd6c8ff6a3e32e0',
+  'atlases/parado/gorro.png': 'e3d337ad102f33e7e0314927fe813ad233998b707d8093cec3d4aac9617d00c1',
+  'atlases/parado/tunica.png': 'd319d483e690feccef1e53af6a75553e1cf91872ecb599a7b32b1c834278b060',
+  'reference/andar-composta.png': '9325f7906a0f1f9b4d2f97e67eaf82f3e5644031ef2b161c690ec12f1d5c3375',
+  'reference/golpear-composta.png': 'ae3bb51a5a06765d00c88cd882dea84e6f5f778f3fbe10f5107527d8bae87309',
+  'reference/parado-composta.png': '7a4baee617172ccb3779de24eb7c5403035d936774cbc38df579525a70deeee9',
+};
 
 async function ihdr(file) {
   const handle = await open(file, 'r');
@@ -28,14 +59,17 @@ test('o manifest do paper doll segue o contrato visual do jogo', () => {
   assert.deepEqual(parsed.facings, ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest']);
   assert.equal(parsed.layout, 'direction-rows-frames-horizontal');
   assert.deepEqual(Object.fromEntries(Object.entries(parsed.animations).map(([k, v]) => [k, [v.frameCount, v.frameDurationMs]])),
-    { parado: [4, 250], andar: [8, 100], golpear: [8, 90] });
+    { parado: [4, 250], andar: [8, 100], golpear: [8, 90],
+      ...Object.fromEntries(Object.entries(NEW_ANIMATIONS).map(([name, [ms]]) => [name, [8, ms]])) });
+  assert.deepEqual(Object.keys(parsed.animations), [...PAPERDOLL_ANIMATION_NAMES]);
+  assert.deepEqual(parsed.animations.andar.runFrameDurationMs, 70, 'andar mantém o ritmo da corrida antiga');
   assert.equal(Object.isFrozen(parsed), true);
   assert.deepEqual(parsed.source.facingSourceCodes, {
     south: 'S', southeast: 'SE', east: 'L', northeast: 'NE', north: 'N', northwest: 'NO', west: 'O', southwest: 'SO',
   });
   for (const facing of PAPERDOLL_FACINGS) assert.deepEqual(parsed.layerOrder[facing], DRAW_ORDER);
   assert.equal(parsed.verification.compositePixelDifference, 0);
-  assert.equal(parsed.verification.framesChecked, 160);
+  assert.equal(parsed.verification.framesChecked, 736, '(4 + 8 + 8 + 9 x 8) quadros x 8 direções');
 });
 
 test('o validador recusa manifests fora do contrato', () => {
@@ -77,9 +111,55 @@ test('todo atlas é PNG RGBA de 8 bits com as dimensões do manifest', async () 
     }
     assert.deepEqual(Object.keys(spec.atlases).sort(), Object.keys(manifest.layers).filter(name => !spec.emptyLayers.includes(name)).sort());
   }
-  assert.equal(count, 18);
+  assert.equal(count, 63, '51 atlas + 12 compostas');
   assert.deepEqual(manifest.animations.parado.emptyLayers.sort(), ['ferramenta', 'ferramenta_frente', 'ferramenta_tras']);
   assert.deepEqual(manifest.animations.golpear.emptyLayers, []);
+  for (const name of Object.keys(NEW_ANIMATIONS)) {
+    assert.deepEqual(manifest.animations[name].emptyLayers.sort(), ['ferramenta', 'ferramenta_frente', 'ferramenta_tras'], `${name} sem ferramenta`);
+    assert.deepEqual(Object.keys(manifest.animations[name].atlases), ['corpo', 'calca_botas', 'tunica', 'gorro'], name);
+  }
+});
+
+test('as nove animações novas têm 8 quadros, layout em linhas por direção, duração, laço e quadro final como combinado', () => {
+  const parsed = parsePaperdollManifest(manifest);
+  assert.equal(parsed.layout, 'direction-rows-frames-horizontal');
+  for (const [name, [ms, loop, hold]] of Object.entries(NEW_ANIMATIONS)) {
+    const spec = parsed.animations[name];
+    assert.equal(spec.frameCount, 8, name);
+    assert.equal(spec.frameDurationMs, ms, name);
+    assert.equal(spec.loop, loop, `${name}.loop`);
+    assert.equal(spec.holdFinalFrame === true, hold, `${name}.holdFinalFrame`);
+    assert.deepEqual(spec.atlasSize, { width: 768, height: 768 }, name);
+    assert.equal(spec.runFrameDurationMs, undefined, name);
+  }
+  assert.deepEqual(
+    Object.fromEntries(['parado', 'andar', 'golpear'].map(name => [name, parsed.animations[name].loop])),
+    { parado: true, andar: true, golpear: false },
+  );
+});
+
+test('parado, andar e golpear continuam idênticos byte a byte aos atlas aprovados na rodada A7', async () => {
+  for (const [rel, expected] of Object.entries(A7_SHA256)) {
+    const hash = createHash('sha256').update(await readFile(path.join(PAPERDOLL_DIR, rel))).digest('hex');
+    assert.equal(hash, expected, `${rel} mudou`);
+  }
+});
+
+test('as âncoras da mão das animações novas cobrem 8 direções x 8 quadros (inclui acenar S e SE)', () => {
+  for (const name of Object.keys(NEW_ANIMATIONS)) {
+    for (const facing of PAPERDOLL_FACINGS) assert.equal(manifest.sockets.hand.anchors[name][facing].length, 8, `${name} ${facing}`);
+  }
+});
+
+test('memória decodificada por animação: 4,5 MiB o parado, 13,5 MiB o golpear e 9 MiB cada animação nova', () => {
+  const MIB = 1024 * 1024;
+  assert.equal(paperdollAnimationBytes(manifest, 'parado'), 4.5 * MIB);
+  assert.equal(paperdollAnimationBytes(manifest, 'andar'), 9 * MIB);
+  assert.equal(paperdollAnimationBytes(manifest, 'golpear'), 13.5 * MIB);
+  for (const name of Object.keys(NEW_ANIMATIONS)) assert.equal(paperdollAnimationBytes(manifest, name), 9 * MIB, name);
+  assert.equal(paperdollAnimationBytes(manifest, 'inexistente'), 0);
+  const total = PAPERDOLL_ANIMATION_NAMES.reduce((sum, name) => sum + paperdollAnimationBytes(manifest, name), 0);
+  assert.equal(total, 108 * MIB, 'tudo carregado de uma vez: 108 MiB, por isso os atlas têm LRU');
 });
 
 test('o codec PNG faz ida e volta sem perder pixels', () => {
@@ -112,7 +192,7 @@ test('a soma das camadas na ordem do manifest reproduz a composta em todos os qu
       }
     }
   }
-  assert.equal(frames, 160);
+  assert.equal(frames, 736);
   assert.equal(difference, 0);
 });
 

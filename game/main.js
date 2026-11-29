@@ -7045,7 +7045,7 @@ function drawWildlife(animal,time,highlight=false) {
   if(!definition||animal.sheltered)return;
   const spritePoint=isDungeonScene()?point(animal.x,animal.y,camera,0):point(animal.x,animal.y);
   if(monsterSprites.has(animal.speciesId))drawSoftShadow(spritePoint.x,spritePoint.y+1,definition.size[0]*spriteScale*.13,definition.size[1]*spriteScale*.035,.08,.32);
-  if(monsterSprites.draw(ctx,{...animal,hp:animal.health}, {px:spritePoint.x,py:spritePoint.y,scale:spriteScale*.25*(Number.isFinite(animal.scale)?animal.scale:1),time:Date.now()/1000,reducedMotion}))return;
+  if(monsterSprites.draw(ctx,{...animal,hp:animal.health}, {px:spritePoint.x,py:spritePoint.y,scale:spriteScale*.25*(Number.isFinite(animal.scale)?animal.scale:1),time:Date.now(),reducedMotion}))return;
   const p=spritePoint,[width,standingHeight]=definition.size;
   const height=animal.state==='dormindo'?Math.round(standingHeight*.6):standingHeight;
   const colors=definition.colors,form=definition.form;

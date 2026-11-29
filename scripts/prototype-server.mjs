@@ -70,7 +70,7 @@ import {
   WILDLIFE_BY_ID, WILDLIFE_ZONE_SIZE, WILDLIFE_POPULATION_LIMIT, createWildlifeForZone, stepWildlifePopulation, wildlifeCollisionBodies,
 } from '../game/wildlife.mjs';
 import { huntWildlifeTarget } from '../game/wildlife-hunt.mjs';
-import { DUNGEON_SPECIES_BY_ID, dungeonWildlifeDefinition, planDungeonSpawns, scaleSpecies } from '../game/dungeon-bestiary.mjs';
+import { DUNGEON_SPECIES_BY_ID, dungeonWildlifeDefinition, planDungeonSpawns, planRespawn, scaleSpecies } from '../game/dungeon-bestiary.mjs';
 for (const id of DUNGEON_SPECIES_BY_ID.keys()) WILDLIFE_BY_ID.set(id, dungeonWildlifeDefinition(id));
 import { villageActorsFor } from '../game/village-npcs.mjs';
 import { restoreAmbientFires } from '../game/ambient-fires.mjs';
@@ -666,6 +666,7 @@ export function createPrototypeServer({
   const dungeonRegistry = createDungeonRegistry({ now: () => Date.now() });
   // Chefe da arena de cada instância (nível 1): vivo até cair. Quem acertou é contribuinte (pode abrir o baú).
   const dungeonBossByDimension = new Map();
+  const dungeonSpawnState = new Map();
   const ensureDungeonBoss = (dimensionId, level) => {
     if (dungeonBossByDimension.has(dimensionId)) return;
     const { boss } = dungeonLevel(level);
@@ -676,8 +677,9 @@ export function createPrototypeServer({
   const ensureDungeonWildlife = (dimensionId, level) => {
     const population = wildlifeFor(dimensionId);
     if (population.size) return;
-    if (level !== 1) return;
     const plan = planDungeonSpawns(dungeonLevel(level));
+    if (!plan.ok) return;
+    dungeonSpawnState.set(dimensionId, { plan, lastRespawnAt:new Map(), lastDeathAt:new Map(), rotation:new Map() });
     for (let index = 0; index < plan.initial.length; index++) {
       const spawn = plan.initial[index], definition = DUNGEON_SPECIES_BY_ID.get(spawn.species);
       if (!definition) continue;
@@ -685,7 +687,7 @@ export function createPrototypeServer({
       population.set(id, { id, speciesId:spawn.species, dimensionId, x:spawn.x+.5, y:spawn.y+.5,
         vx:0, vy:0, health:scaled.health, ageDays:1, lifeStage:'adulto', state:'explorando',
         thinkAt:now()+1000, wakeRadius:scaled.wakeRadius, leash:scaled.leash, targetX:spawn.x+.5, targetY:spawn.y+.5, shelterX:spawn.x+.5, shelterY:spawn.y+.5,
-        shelterId:id, sheltered:false, hunger:10, thirst:10, energy:80, groupId:`dungeon:${dimensionId}:${spawn.roomId}:${spawn.species}`,
+        shelterId:id, sheltered:false, hunger:10, thirst:10, energy:80, dungeonRoomId:spawn.roomId, groupId:`dungeon:${dimensionId}:${spawn.roomId}:${spawn.species}`,
         sex:'macho', randomSeed:index+1, randomState:index+1, provokedUntil:0, provokedBy:null });
     }
   };
@@ -716,6 +718,10 @@ export function createPrototypeServer({
   };
   // Só para testes (opção testHooks): posiciona o jogador na grade e lê o que o servidor guardou dele.
   const testingHooks = {
+    enterDungeon(playerId) {
+      const player = [...peers.values()].find(entry => entry.id === playerId);
+      return Boolean(player && player.location === 'clearing' && (player.dimensionId || 'surface') === 'surface' && enterDungeon(player));
+    },
     placeNearLairMouth(playerId) {
       const player = [...peers.values()].find(entry => entry.id === playerId);
       if (!player || player.location !== 'clearing' || (player.dimensionId || 'surface') !== 'surface') return false;
@@ -750,9 +756,17 @@ export function createPrototypeServer({
       animal.x = player.position.x + 1.1; animal.y = player.position.y + .7;
       animal.animationStartedAt = now(); animal.thinkAt=now()+60_000; animal.vx = state === 'walking' ? .65 : 0; animal.vy = 0;
       animal.state = state === 'idle' ? 'dormindo' : state === 'walking' ? 'explorando' : state === 'attacking' ? 'atacando' : 'morto';
-      if (state === 'dying') { animal.health = 0; animal.diedAt = now(); animal.removeAt = now() + 30_000; }
+      if (state === 'dying') { animal.health = 0; animal.diedAt = now(); animal.removeAt = now() + 800; }
       else { animal.health = Math.max(1, animal.health); delete animal.diedAt; delete animal.removeAt; }
       animal.attackAt = state === 'attacking' ? now() : null;
+      broadcast(false);
+      return true;
+    },
+    removeDungeonMonsters(playerId) {
+      const player = [...peers.values()].find(entry => entry.id === playerId);
+      if (!player || !isDungeonDimensionId(player.dimensionId)) return false;
+      const population=wildlifeFor(player.dimensionId);
+      for(const [id,animal] of population)if(animal.dungeonRoomId||animal.dungeonBoss)population.delete(id);
       broadcast(false);
       return true;
     },
@@ -2775,7 +2789,7 @@ export function createPrototypeServer({
         const damage = combatTechnique
           ? ability.damage + weaponDamage + attributeAttackBonus(player.inventory.attributes,player.inventory.learnedAbilities)
           : ability.damage + attributeSpellDamageBonus(player.inventory.attributes);
-        const result = await huntWildlifeTarget({ player, animal, population, now:now(), persist:persistPlayer, onHit:recordWildlifeHit, deathRetentionMs:800,
+        const result = await huntWildlifeTarget({ player, animal, population, now:now(), persist:persistPlayer, onHit:recordWildlifeHit, deathRetentionMs:isDungeonDimensionId(player.dimensionId||'')?800:0,
           rangeOverride:ability.range, damageOverride:damage, weaponOverride:combatTechnique?null:'spell',
           hasClearPath:(from,to,definition)=>hasClearInteractionPath(from,to,{targetRadius:definition.stats.radius,
             fires:[...firesFor(player.dimensionId||'surface').values()],ignoreWildlife:animal.id}), });
@@ -4758,6 +4772,8 @@ export function createPrototypeServer({
         const startedAt=performance.now();
         try{return callback(...args);}finally{wildlifeProfile[`${field}Ms`]+=performance.now()-startedAt;}
       };
+      const dungeonStateBeforeStep=isDungeonDimensionId(dimensionId)?dungeonSpawnState.get(dimensionId):null;
+      if(dungeonStateBeforeStep)for(const animal of population.values())if(animal.dungeonRoomId&&animal.diedAt&&!dungeonStateBeforeStep.lastDeathAt.has(animal.dungeonRoomId))dungeonStateBeforeStep.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
       const events=stepWildlifePopulation(population,{dimensionId,players:dimensionPlayers.filter(candidate=>!isPlayerDowned(candidate,wildlifeNow)),now:wildlifeNow,
         deltaSeconds:wildlifeDelta,night:day.night>.48,hours:day.hours,worldSize:WORLD_SIZE,playerRadius:PLAYER_RADIUS,
         canOccupy:timedWildlifeQuery('canOccupy',(position,radius)=>wildlifeOutsideVillage(position,dimensionId)&&canOccupy(position,radius)),
@@ -4792,6 +4808,35 @@ export function createPrototypeServer({
           }
           return nearest;
         }),populationLimit:WILDLIFE_POPULATION_LIMIT,profile:wildlifeProfile});
+      if (isDungeonDimensionId(dimensionId)) {
+        const state = dungeonSpawnState.get(dimensionId);
+        if (state) {
+          const dungeonPlayers = dimensionPlayers.filter(candidate=>!isPlayerDowned(candidate,wildlifeNow));
+          const alive = [...population.values()].filter(animal=>animal.dungeonRoomId&&!animal.diedAt);
+          let aliveInInstance=alive.length;
+          for (const animal of population.values()) if (animal.dungeonRoomId && animal.diedAt && !state.lastDeathAt.has(animal.dungeonRoomId)) state.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
+          for (const spawner of state.plan.spawners) {
+            const roomAlive=alive.filter(animal=>animal.dungeonRoomId===spawner.roomId), roomDeath=state.lastDeathAt.get(spawner.roomId)??null;
+            const rotation=state.rotation.get(spawner.roomId)||0;
+            const respawn=planRespawn({spawner,aliveInRoom:roomAlive.length,aliveInInstance,
+              players:dungeonPlayers.map(player=>({x:player.position.x,y:player.position.y})),
+              occupied:new Set([...population.values()].map(animal=>`${Math.floor(animal.x)},${Math.floor(animal.y)}`)),
+              now:wildlifeNow,lastRespawnAt:state.lastRespawnAt.get(spawner.roomId)??null,lastRoomDeathAt:roomDeath,rotation});
+            if(!respawn.ok)continue;
+            for(let index=0;index<respawn.points.length;index++){
+              const point=respawn.points[index],definition=DUNGEON_SPECIES_BY_ID.get(respawn.species),scaled=scaleSpecies(definition,parseDungeonDimensionId(dimensionId).level);
+              const id=`dungeon:${dimensionId}:${spawner.roomId}:r${rotation}:${index}`;
+              population.set(id,{id,speciesId:respawn.species,dimensionId,x:point.x+.5,y:point.y+.5,vx:0,vy:0,health:scaled.health,
+                ageDays:1,lifeStage:'adulto',state:'explorando',thinkAt:wildlifeNow+1000,wakeRadius:scaled.wakeRadius,leash:scaled.leash,
+                targetX:point.x+.5,targetY:point.y+.5,shelterX:point.x+.5,shelterY:point.y+.5,shelterId:id,sheltered:false,
+                hunger:10,thirst:10,energy:80,dungeonRoomId:spawner.roomId,groupId:`dungeon:${dimensionId}:${spawner.roomId}:${respawn.species}`,
+                sex:'macho',randomSeed:rotation+index+1,randomState:rotation+index+1,provokedUntil:0,provokedBy:null});
+            }
+            aliveInInstance+=respawn.size;
+            state.lastRespawnAt.set(spawner.roomId,wildlifeNow);state.lastDeathAt.delete(spawner.roomId);state.rotation.set(spawner.roomId,rotation+1);
+          }
+        }
+      }
       const wildlifeStepDurationMs=performance.now()-wildlifeStepStartedAt;
       wildlifeStepMs+=wildlifeStepDurationMs;wildlifeStepMaxMs=Math.max(wildlifeStepMaxMs,wildlifeStepDurationMs);wildlifeStepCount++;
       for(const event of events)if(event.type==='player-attacked'||event.type==='player-evaded'){
@@ -4851,6 +4896,7 @@ export function createPrototypeServer({
 
   return {
     server: httpServer,
+    setDungeonMonsterState: testingHooks.setDungeonMonsterState,
     ...(testHooks ? { testing: testingHooks } : {}),
     async listen() {
       await Promise.all([storage.ready(), coordination.ready()]);

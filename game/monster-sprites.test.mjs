@@ -79,6 +79,8 @@ test('animation selection uses state, movement threshold, elapsed frames, and de
   assert.equal(ctx.calls.at(-1)[1], 0);
   draw({ state: 'morto', diedAt: 0 }, 500);
   assert.equal(ctx.calls.at(-1)[1], 192);
+  draw({ state: 'morto', diedAt: 1_700_000_000_000 }, 1_700_000_000_500);
+  assert.equal(ctx.calls.at(-1)[1], 192, 'death animation advances from the millisecond diedAt timestamp');
 });
 
 test('non-looping clips clamp by elapsed time and scale stays integer', async () => {

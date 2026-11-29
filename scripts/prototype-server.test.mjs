@@ -88,6 +88,12 @@ const testIdentity = async token => token === 'test-session-token' ? {
   profile: { id: 'e04d06d9-b215-4d08-b4b9-894dd63477cc', displayName: 'Viajante', guest: true, inventory: { wood: 0, stone: 0, berries: 0 } },
 } : null;
 
+test('the dungeon monster state control is exposed without enabling test hooks', async t => {
+  const room = createTestServer(t, { testHooks: false, ambientCampfire: false });
+  assert.equal(typeof room.setDungeonMonsterState, 'function');
+  assert.equal(room.testing, undefined);
+});
+
 function openTestPlayer(address, token = 'test-session-token') {
   return new WebSocket(`ws://127.0.0.1:${address.port}/room`, {
     headers: { origin: TEST_ORIGIN, cookie: `clareira_session=${token}` },

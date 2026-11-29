@@ -3,31 +3,49 @@
 // renderizados pelo Blender (art-source/character-paperdoll/build-blender.py).
 //
 // Uso:
-//   node scripts/build-paperdoll-atlases.mjs --frames <pasta com os PNG> \
-//        --out game/art/avatar-frames/character-paperdoll-v1 [--anchors <mao_anchors.json>]
+//   node scripts/build-paperdoll-atlases.mjs --frames <A7> --frames <B1> \
+//        --out game/art/avatar-frames/character-paperdoll-v1 [--anchors <json>]...
 //
-// Entrada: <anim>_<direcao>_<quadro>_<passagem>.png (anim parado/andar/golpear,
+// `--frames` e `--anchors` podem se repetir: cada animação é lida da primeira pasta que a
+// contém (uma animação em duas pastas é erro). Sem `--anchors`, usa os dois JSON de
+// art-source/character-paperdoll (A7 e B1).
+//
+// Entrada: <anim>_<direcao>_<quadro>_<passagem>.png (anim parado, andar, golpear, correr,
+// acenar, andar_acenando, dancar, pular, sentar_chao, sentar_cadeira, agachar, agachar_andar;
 // direcao S,SE,L,NE,N,NO,O,SO, passagens corpo, calca_botas, tunica, gorro,
 // ferramenta, ferramenta_frente, ferramenta_tras, composta).
 // Saída: um atlas por (animação x camada) no layout 'direction-rows-frames-horizontal'
 // (linhas = 8 direções do jogo, colunas = quadros), atlas de referência 'composta'
 // e manifest.json. Sem dependências: PNG por zlib em scripts/png-codec.mjs.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePng, encodePng } from './png-codec.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ANCHOR_DEFAULTS = ['art-source/character-paperdoll/mao_anchors.json', 'art-source/character-paperdoll/mao_anchors_b1.json'];
 
 const CELL = 96;
 const PIVOT = { x: 48, y: 84, anchor: 'sole-center' };
 // Ordem do jogo (AVATAR_SPRITE_SPEC.facings) e os códigos do Blender (S,SE,L,NE,N,NO,O,SO).
 const FACINGS = ['south', 'southeast', 'east', 'northeast', 'north', 'northwest', 'west', 'southwest'];
 const SOURCE_CODES = ['S', 'SE', 'L', 'NE', 'N', 'NO', 'O', 'SO'];
+// Ordem = ordem no manifest. As três primeiras vêm da rodada A7 (aprovada, atlas já no jogo);
+// as nove seguintes vêm da rodada B1 (oito quadros, ferramenta vazia). `holdFinalFrame`: o último
+// quadro é a pose final estável (a animação não volta ao primeiro).
 const ANIMATIONS = {
-  parado: { frameCount: 4, frameDurationMs: 250 },
-  andar: { frameCount: 8, frameDurationMs: 100, runFrameDurationMs: 70 },
-  golpear: { frameCount: 8, frameDurationMs: 90 },
+  parado: { frameCount: 4, frameDurationMs: 250, loop: true },
+  andar: { frameCount: 8, frameDurationMs: 100, runFrameDurationMs: 70, loop: true },
+  golpear: { frameCount: 8, frameDurationMs: 90, loop: false },
+  correr: { frameCount: 8, frameDurationMs: 100, loop: true },
+  acenar: { frameCount: 8, frameDurationMs: 110, loop: true },
+  andar_acenando: { frameCount: 8, frameDurationMs: 100, loop: true },
+  dancar: { frameCount: 8, frameDurationMs: 115, loop: true },
+  pular: { frameCount: 8, frameDurationMs: 110, loop: false },
+  sentar_chao: { frameCount: 8, frameDurationMs: 120, loop: false, holdFinalFrame: true },
+  sentar_cadeira: { frameCount: 8, frameDurationMs: 120, loop: false, holdFinalFrame: true },
+  agachar: { frameCount: 8, frameDurationMs: 110, loop: false, holdFinalFrame: true },
+  agachar_andar: { frameCount: 8, frameDurationMs: 105, loop: true },
 };
 // Ordem de desenho do Blender (mao_anchors.json): ferramenta atrás, corpo, calça e botas,
 // túnica, gorro, ferramenta na frente. A soma nesta ordem reproduz a 'composta' com 0 px de diferença.
@@ -76,7 +94,8 @@ const RAMPS = {
 RAMPS.ferramenta_frente = RAMPS.ferramenta;
 RAMPS.ferramenta_tras = RAMPS.ferramenta;
 
-function parseArgs(argv) {
+const REPEATABLE = new Set(['frames', 'anchors']);
+function parseArgs(argv, repeatable = new Set()) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -84,13 +103,25 @@ function parseArgs(argv) {
     const key = arg.slice(2);
     const value = argv[++i];
     if (value === undefined || value.startsWith('--')) throw new Error(`--${key} precisa de um valor.`);
-    args[key] = value;
+    if (repeatable.has(key)) (args[key] ??= []).push(value);
+    else args[key] = value;
   }
   return args;
 }
 
 const hex = (r, g, b) => `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
 const frameName = (anim, code, frame, pass) => `${anim}_${code}_${String(frame).padStart(2, '0')}_${pass}.png`;
+
+async function findFramesDir(dirs, anim) {
+  const probe = frameName(anim, SOURCE_CODES[0], 0, 'composta');
+  const found = [];
+  for (const dir of dirs) {
+    try { await access(path.join(dir, probe)); found.push(dir); } catch { /* não está nesta pasta */ }
+  }
+  if (found.length === 0) throw new Error(`Animação ${anim}: ${probe} não existe em nenhuma das pastas de --frames (${dirs.join(', ')}).`);
+  if (found.length > 1) throw new Error(`Animação ${anim} aparece em mais de uma pasta de --frames: ${found.join(', ')}.`);
+  return found[0];
+}
 
 async function readFrame(dir, anim, code, frame, pass) {
   const file = path.join(dir, frameName(anim, code, frame, pass));
@@ -115,15 +146,24 @@ function isEmpty(data) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
-  if (!args.frames || !args.out) {
-    throw new Error('Faltam argumentos. Uso: build-paperdoll-atlases.mjs --frames <pasta com os PNG do Blender> --out <pasta> [--anchors <json>]. '
-      + 'Com npm: npm run art:paperdoll:build -- --frames <pasta>. Os quadros vêm do Blender (veja art-source/character-paperdoll/README.md).');
+  const args = parseArgs(process.argv.slice(2), REPEATABLE);
+  if (!args.frames?.length || !args.out) {
+    throw new Error('Faltam argumentos. Uso: build-paperdoll-atlases.mjs --frames <pasta A7> --frames <pasta B1> --out <pasta> [--anchors <json>]... '
+      + 'Com npm: npm run art:paperdoll:build -- --frames <A7> --frames <B1>. Os quadros vêm do Blender (veja art-source/character-paperdoll/README.md).');
   }
-  const framesDir = path.resolve(args.frames);
+  const framesDirs = args.frames.map(dir => path.resolve(dir));
   const outDir = path.resolve(args.out);
-  const anchorsFile = path.resolve(args.anchors || path.join(root, 'art-source/character-paperdoll/mao_anchors.json'));
-  const anchors = JSON.parse(await readFile(anchorsFile, 'utf8'));
+  const anchorFiles = (args.anchors?.length ? args.anchors : ANCHOR_DEFAULTS).map(file => path.resolve(root, file));
+  const anchors = { anims: {} };
+  for (const file of anchorFiles) {
+    const part = JSON.parse(await readFile(file, 'utf8'));
+    for (const [anim, directions] of Object.entries(part.anims || {})) {
+      if (anchors.anims[anim]) throw new Error(`${file}: a animação ${anim} já veio de outro arquivo de âncoras.`);
+      anchors.anims[anim] = directions;
+    }
+  }
+  const framesDirFor = {};
+  for (const anim of Object.keys(ANIMATIONS)) framesDirFor[anim] = await findFramesDir(framesDirs, anim);
 
   const atlases = {}; // anim -> layer|composta -> Uint8ClampedArray
   const presentColors = {}; // camada -> Set de #rrggbb
@@ -140,7 +180,7 @@ async function main() {
       for (let frame = 0; frame < frameCount; frame++) {
         const cells = {};
         for (const name of [...LAYER_NAMES, 'composta']) {
-          cells[name] = await readFrame(framesDir, anim, SOURCE_CODES[row], frame, name);
+          cells[name] = await readFrame(framesDirFor[anim], anim, SOURCE_CODES[row], frame, name);
           blit(set[name], width, cells[name], frame, row);
         }
         // Cada cor de cada camada precisa existir exatamente numa rampa (ou ser contorno).
@@ -222,7 +262,8 @@ async function main() {
       frameCount: spec.frameCount,
       frameDurationMs: spec.frameDurationMs,
       ...(spec.runFrameDurationMs ? { runFrameDurationMs: spec.runFrameDurationMs } : {}),
-      loop: anim !== 'golpear',
+      loop: spec.loop,
+      ...(spec.holdFinalFrame ? { holdFinalFrame: true } : {}),
       atlasSize: { width, height },
       atlases: atlasPaths,
       emptyLayers,
@@ -260,7 +301,8 @@ async function main() {
     status: 'owner-review-pending',
     source: {
       renderer: 'art-source/character-paperdoll/build-blender.py',
-      handAnchors: 'art-source/character-paperdoll/mao_anchors.json',
+      rendererB1: 'art-source/character-paperdoll/build-blender-b1.py',
+      handAnchors: ['art-source/character-paperdoll/mao_anchors.json', 'art-source/character-paperdoll/mao_anchors_b1.json'],
       build: 'npm run art:paperdoll:build',
       facingSourceCodes: Object.fromEntries(FACINGS.map((facing, index) => [facing, SOURCE_CODES[index]])),
     },

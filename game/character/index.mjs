@@ -2,7 +2,7 @@
 export {
   PAPERDOLL_ASSET_URL, PAPERDOLL_CELL, PAPERDOLL_FACINGS, PAPERDOLL_LAYOUT, PAPERDOLL_PIVOT,
   loadPaperdollManifest, paperdollAtlasUrl, paperdollCellOrigin, paperdollHandSocket,
-  paperdollLayersFor, parsePaperdollManifest, validatePaperdollManifest,
+  PAPERDOLL_ANIMATION_NAMES, paperdollAnimationBytes, paperdollLayersFor, parsePaperdollManifest, validatePaperdollManifest,
 } from './paperdoll-manifest.mjs';
 export {
   PAPERDOLL_ACTIONS, PAPERDOLL_UNSUPPORTED_ACTIONS, paperdollDirection, selectPaperdollFrame,

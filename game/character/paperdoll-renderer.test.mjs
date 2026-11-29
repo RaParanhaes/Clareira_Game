@@ -5,8 +5,8 @@ import path from 'node:path';
 import { decodePng } from '../../scripts/png-codec.mjs';
 import { DEFAULT_APPEARANCE } from '../appearance.mjs';
 import { selectPaperdollFrame } from './paperdoll-frames.mjs';
-import { loadPaperdollManifest, parsePaperdollManifest } from './paperdoll-manifest.mjs';
-import { createPaperdollRenderer } from './paperdoll-renderer.mjs';
+import { PAPERDOLL_ANIMATION_NAMES, loadPaperdollManifest, paperdollAnimationBytes, parsePaperdollManifest } from './paperdoll-manifest.mjs';
+import { PAPERDOLL_CACHE_LIMITS, createPaperdollRenderer } from './paperdoll-renderer.mjs';
 import { buildMapping, recolorRGBA } from './recolor.mjs';
 import * as api from './index.mjs';
 import {
@@ -15,6 +15,8 @@ import {
 
 const manifest = parsePaperdollManifest(readManifestSync());
 const select = input => selectPaperdollFrame(manifest, input);
+const CORE = ['parado', 'andar', 'golpear'];
+const MIB = 1024 * 1024;
 const TOOL_ORDER = ['ferramenta_tras', 'corpo', 'calca_botas', 'tunica', 'gorro', 'ferramenta_frente'];
 
 function setup(options = {}) {
@@ -35,7 +37,7 @@ async function composite(anim) {
 
 test('o quadro composto com a aparência padrão é idêntico à composta aprovada', async () => {
   const { renderer } = setup();
-  await renderer.preload(DEFAULT_APPEARANCE);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE });
   let checked = 0;
   for (const [action, frames] of [['idle', [0, 3]], ['walk', [0, 5]], ['chop', [0, 4, 7]]]) {
     for (const direction of [0, 3, 6]) {
@@ -52,9 +54,33 @@ test('o quadro composto com a aparência padrão é idêntico à composta aprova
   assert.equal(checked, 21);
 });
 
+test('com a aparência padrão, as nove animações novas também reproduzem a composta aprovada (uma por vez, memória limitada)', async () => {
+  const { renderer } = setup({ limits: { maxAtlasBytes: 18 * MIB } });
+  const actions = {
+    correr: 'run', acenar: 'wave', andar_acenando: 'walk-wave', dancar: 'dance', pular: 'jump',
+    sentar_chao: 'sit-ground', sentar_cadeira: 'sit-chair', agachar: 'crouch', agachar_andar: 'crouch-walk',
+  };
+  let checked = 0;
+  for (const [anim, action] of Object.entries(actions)) {
+    await renderer.preload(DEFAULT_APPEARANCE, { anims: [anim] });
+    for (const direction of [0, 5]) {
+      for (const frame of [0, 7]) {
+        const selection = { ...select({ action, facing: direction }), frame };
+        assert.equal(selection.anim, anim);
+        const canvas = renderer.composeFrame(DEFAULT_APPEARANCE, selection);
+        assert.ok(canvas, `${anim} ${direction} ${frame}`);
+        assert.deepEqual([...canvas.data], [...cellOf(await composite(anim), direction, frame)], `${anim} direção ${direction} quadro ${frame}`);
+        checked++;
+      }
+    }
+  }
+  assert.equal(checked, 36);
+  assert.ok(renderer.stats().imageBytes <= 18 * MIB);
+});
+
 test('as camadas são desenhadas na ordem do manifest (ferramenta atrás, ..., ferramenta na frente)', async () => {
   const { renderer } = setup();
-  await renderer.preload(DEFAULT_APPEARANCE);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE });
   const drawn = selection => renderer.composeFrame(DEFAULT_APPEARANCE, selection).log
     .filter(line => line.startsWith('drawImage')).map(line => path.basename(line.split(' ')[1], '.png'));
   assert.deepEqual(drawn(select({ action: 'chop', facing: 'east', progress: .3 })), TOOL_ORDER);
@@ -67,7 +93,7 @@ test('as camadas são desenhadas na ordem do manifest (ferramenta atrás, ..., f
 test('trocar túnica e pele recolore só os pixels dessas rampas e o resto fica como na arte', async () => {
   const { renderer } = setup();
   const appearance = { ...DEFAULT_APPEARANCE, coat: 0, skin: 2 };
-  await renderer.preload(appearance);
+  await renderer.preload(appearance, { anims: CORE });
   const selection = { ...select({ action: 'walk', facing: 'southeast' }), frame: 3 };
   const canvas = renderer.composeFrame(appearance, selection);
   const original = renderer.composeFrame(DEFAULT_APPEARANCE, selection);
@@ -167,7 +193,7 @@ test('draw devolve false sem desenhar: não suportado, sem contexto ou ainda car
   const { renderer, calls, createCanvas } = setup();
   const target = createCanvas(200, 200);
   const context = target.getContext('2d');
-  assert.equal(renderer.draw(context, 100, 100, DEFAULT_APPEARANCE, select({ action: 'jump' })), false);
+  assert.equal(renderer.draw(context, 100, 100, DEFAULT_APPEARANCE, select({ action: 'jump-wave' })), false);
   assert.equal(renderer.draw(null, 100, 100, DEFAULT_APPEARANCE, select({ action: 'idle' })), false);
   assert.equal(renderer.draw(context, 100, 100, DEFAULT_APPEARANCE, undefined), false);
   assert.equal(calls.length, 0, 'nada pedido para ação sem arte');
@@ -190,23 +216,23 @@ test('preload carrega cada atlas desenhável uma vez e relata falhas, com nova t
   const failUrl = `${PAPERDOLL_BASE_URL}atlases/andar/gorro.png`;
   const failing = new Set([failUrl]);
   const { renderer, calls } = setup({ failing, now: () => clock });
-  const result = await renderer.preload(DEFAULT_APPEARANCE);
+  const result = await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE });
   assert.deepEqual(result, { loaded: 13, failed: 1 }, '4 + 4 + 6 desenháveis; a ferramenta inteira não é desenhada');
   assert.equal(calls.filter(url => url.endsWith('ferramenta.png')).length, 0);
-  await renderer.preload(DEFAULT_APPEARANCE);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE });
   assert.equal(calls.length, 14, 'sem nova tentativa antes do prazo');
   assert.equal(renderer.isReady('andar'), false);
   assert.equal(renderer.draw(createFakeCanvasFactory().createCanvas(99, 99).getContext('2d'), 50, 50, DEFAULT_APPEARANCE, select({ action: 'walk' })), false);
   failing.clear();
   clock += 5001;
-  assert.deepEqual(await renderer.preload(DEFAULT_APPEARANCE), { loaded: 14, failed: 0 });
+  assert.deepEqual(await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE }), { loaded: 14, failed: 0 });
   assert.equal(calls.length, 15);
   assert.equal(renderer.isReady('andar'), true);
 });
 
 test('stats informa o consumo estimado e clear() esvazia os caches', async () => {
   const { renderer } = setup();
-  await renderer.preload(DEFAULT_APPEARANCE);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: CORE });
   const stats = renderer.stats();
   assert.equal(stats.loadedImages, 14);
   assert.equal(stats.imageBytes, (4 * 384 * 768 + 4 * 768 * 768 + 6 * 768 * 768) * 4);
@@ -215,6 +241,96 @@ test('stats informa o consumo estimado e clear() esvazia os caches', async () =>
   assert.equal(renderer.stats().frames, 1);
   renderer.clear();
   assert.deepEqual([renderer.stats().frames, renderer.stats().recoloredCells], [0, 0]);
+});
+
+const ready = (renderer, anims) => Object.fromEntries(anims.map(anim => [anim, renderer.isReady(anim)]));
+
+test('atlas em grupos por animação: LRU descarta a animação ociosa há mais tempo e nunca as fixadas', async () => {
+  // parado + andar (13,5 MiB) fixos; cabem mais quatro animações de 9 MiB (36 MiB) dentro de 54 MiB.
+  const { renderer } = setup({ limits: { maxAtlasBytes: 54 * MIB } });
+  await renderer.preload(DEFAULT_APPEARANCE);
+  assert.deepEqual(ready(renderer, ['parado', 'andar']), { parado: true, andar: true }, 'o padrão do preload são as fixadas');
+  for (const anim of ['correr', 'acenar', 'dancar', 'pular']) await renderer.preload(DEFAULT_APPEARANCE, { anims: [anim] });
+  assert.deepEqual(ready(renderer, ['correr', 'acenar', 'dancar', 'pular']), { correr: true, acenar: true, dancar: true, pular: true });
+  assert.equal(renderer.stats().imageBytes, 49.5 * MIB);
+  assert.equal(renderer.stats().evictedAnimations, 0);
+  // usar `correr` (desenho) a torna a mais recente; `acenar` fica sendo a ociosa há mais tempo.
+  const target = createFakeCanvasFactory().createCanvas(200, 200);
+  assert.equal(renderer.draw(target.getContext('2d'), 100, 100, DEFAULT_APPEARANCE, select({ action: 'run', phase: 1 })), true);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['sentar_chao'] });
+  assert.deepEqual(ready(renderer, ['parado', 'andar', 'correr', 'acenar', 'dancar', 'pular', 'sentar_chao']),
+    { parado: true, andar: true, correr: true, acenar: false, dancar: true, pular: true, sentar_chao: true });
+  assert.equal(renderer.stats().evictedAnimations, 1);
+  assert.equal(renderer.stats().imageBytes, 49.5 * MIB, 'volta a 13,5 + 4 x 9 MiB: dentro do limite');
+  assert.deepEqual(renderer.warmAnimations().map(item => item.anim), ['sentar_chao', 'correr', 'pular', 'dancar', 'andar', 'parado']);
+});
+
+test('uma animação descartada volta a carregar no próximo desenho (e o chamador usa o desenho antigo enquanto isso)', async () => {
+  const { renderer, calls } = setup({ limits: { maxAtlasBytes: 27 * MIB } }); // fixas 13,5 + uma de 9
+  await renderer.preload(DEFAULT_APPEARANCE);
+  const context = createFakeCanvasFactory().createCanvas(200, 200).getContext('2d');
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['correr'] });
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['acenar'] });
+  assert.deepEqual(ready(renderer, ['correr', 'acenar']), { correr: false, acenar: true });
+  const before = calls.length;
+  assert.equal(renderer.draw(context, 100, 100, DEFAULT_APPEARANCE, select({ action: 'run', phase: 0 })), false, 'recarregando');
+  assert.equal(calls.length - before, 4, 'pediu de novo os 4 atlas de correr');
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['correr'] });
+  assert.equal(renderer.draw(context, 100, 100, DEFAULT_APPEARANCE, select({ action: 'run', phase: 0 })), true);
+  assert.deepEqual(ready(renderer, ['correr', 'acenar']), { correr: true, acenar: false });
+  assert.equal(ready(renderer, ['parado']).parado && ready(renderer, ['andar']).andar, true, 'fixadas intactas');
+});
+
+test('descartar uma animação também descarta os quadros compostos e as células recoloridas dela', async () => {
+  const { renderer } = setup({ limits: { maxAtlasBytes: 27 * MIB } });
+  const appearance = { ...DEFAULT_APPEARANCE, coat: 0, skin: 2 };
+  await renderer.preload(appearance);
+  await renderer.preload(appearance, { anims: ['dancar'] });
+  const dance = select({ action: 'dance', facing: 'east', frame: 2 });
+  assert.ok(renderer.composeFrame(appearance, dance));
+  const walk = select({ action: 'walk', facing: 'east', phase: 1 });
+  assert.ok(renderer.composeFrame(appearance, walk));
+  const framesWithDance = renderer.stats().frames;
+  assert.equal(framesWithDance, 2);
+  await renderer.preload(appearance, { anims: ['pular'] });
+  assert.equal(renderer.isReady('dancar'), false);
+  assert.equal(renderer.stats().frames, 1, 'só o quadro de andar sobrou');
+  assert.equal(renderer.composeFrame(appearance, dance), null, 'sem atlas, sem quadro em cache');
+  assert.ok(renderer.composeFrame(appearance, walk), 'andar (fixa) continua desenhando');
+});
+
+test('pedir todas as animações de uma vez fica dentro do limite padrão e mantém parado e andar', async () => {
+  const { renderer } = setup();
+  assert.equal(PAPERDOLL_CACHE_LIMITS.maxAtlasBytes, 54 * MIB);
+  assert.deepEqual([...PAPERDOLL_CACHE_LIMITS.pinnedAnims], ['parado', 'andar']);
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['parado', 'andar', ...PAPERDOLL_ANIMATION_NAMES.slice(2)] });
+  const stats = renderer.stats();
+  assert.ok(stats.imageBytes <= 54 * MIB, `atlas decodificados: ${stats.imageBytes / MIB} MiB`);
+  assert.ok(stats.evictedAnimations >= 5, 'sem o limite seriam 108 MiB');
+  assert.deepEqual(ready(renderer, ['parado', 'andar']), { parado: true, andar: true });
+  assert.equal(stats.warmAnimations, renderer.warmAnimations().length);
+});
+
+test('warmAnimations informa a memória decodificada de cada animação quente, igual ao manifest', async () => {
+  const { renderer } = setup();
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['parado', 'andar', 'golpear', 'sentar_chao'] });
+  const bytes = Object.fromEntries(renderer.warmAnimations().map(item => [item.anim, item.bytes]));
+  assert.deepEqual(bytes, {
+    parado: 4.5 * MIB, andar: 9 * MIB, golpear: 13.5 * MIB, sentar_chao: 9 * MIB,
+  });
+  for (const [anim, size] of Object.entries(bytes)) assert.equal(size, paperdollAnimationBytes(manifest, anim), anim);
+  assert.deepEqual(renderer.warmAnimations().filter(item => item.pinned).map(item => item.anim).sort(), ['andar', 'parado']);
+});
+
+test('as fixadas nunca saem, mesmo acima do limite; limite e fixadas são configuráveis', async () => {
+  const { renderer } = setup({ limits: { maxAtlasBytes: 1 * MIB, pinnedAnims: ['parado'] } });
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['parado'] });
+  assert.equal(renderer.isReady('parado'), true, 'acima do limite e fixada: fica');
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['andar'] });
+  assert.equal(renderer.isReady('andar'), true, 'a animação que acabou de chegar não se descarta sozinha');
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['correr'] });
+  assert.deepEqual(ready(renderer, ['parado', 'andar', 'correr']), { parado: true, andar: false, correr: true });
+  assert.deepEqual(renderer.stats().limits.pinnedAnims, ['parado']);
 });
 
 test('o renderizador exige manifest, loadImage e createCanvas', () => {

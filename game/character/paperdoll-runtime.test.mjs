@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { DEFAULT_APPEARANCE } from '../appearance.mjs';
 import { parsePaperdollManifest } from './paperdoll-manifest.mjs';
@@ -89,19 +90,91 @@ test('o pé fica no pivô: a última linha pintada fica junto da linha do chão 
   assert.ok(lowest >= 118 && lowest <= 132, `última linha pintada em ${lowest}`);
 });
 
-test('ação sem arte devolve false para o chamador usar o desenho antigo', async () => {
-  const { runtime, ctx } = setup();
+test('ação sem arte devolve false para o chamador usar o desenho antigo, sem pedir atlas', async () => {
+  const { runtime, ctx, calls } = setup();
   await runtime.preload(DEFAULT_APPEARANCE);
-  for (const action of ['sit-ground', 'sit-chair', 'jump', 'dance', 'wave', 'crouch', 'crouch-walk', 'walk-wave', 'desconhecida']) {
+  const before = calls.length;
+  for (const action of ['jump-wave', 'sit-ground-wave', 'sit-chair-wave', 'desconhecida']) {
     assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, { action, facing: 'south' }), false, action);
   }
+  assert.equal(calls.length, before, 'nenhum atlas pedido');
 });
 
-test('andar não desenha até os atlas de andar estarem prontos; depois desenha as 8 direções', async () => {
+test('as animações novas carregam sob demanda: no primeiro quadro seguram o parado, depois desenham a própria arte', async () => {
+  const { runtime, ctx, calls, target } = setup();
+  await runtime.preload(DEFAULT_APPEARANCE);
+  const before = calls.length;
+  const cases = [
+    ['run', 'correr', { phase: 1 }], ['wave', 'acenar', { frame: 3 }], ['walk-wave', 'andar_acenando', { phase: 2 }],
+    ['dance', 'dancar', { frame: 5 }], ['jump', 'pular', { transition: 'jump-takeoff', transitionProgress: 0.5 }],
+    ['sit-ground', 'sentar_chao', {}], ['sit-chair', 'sentar_cadeira', {}], ['crouch', 'agachar', {}], ['crouch-walk', 'agachar_andar', { phase: 1 }],
+  ];
+  for (const [action, anim, extra] of cases) {
+    const info = { action, facing: 'southeast', ...extra };
+    target.data.fill(0);
+    assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), true, `${action}: segura o parado enquanto os atlas decodificam`);
+    assert.equal(runtime.getRenderer().isReady(anim), false, `${action}: ainda sem atlas`);
+    assert.ok(target.data.some((value, index) => index % 4 === 3 && value > 0), `${action}: o parado foi pintado`);
+    await runtime.preload(DEFAULT_APPEARANCE, { anims: [anim] });
+    target.data.fill(0);
+    assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), true, `${action}: pronto`);
+    assert.ok(target.data.some((value, index) => index % 4 === 3 && value > 0), `${action}: pintou pixels`);
+  }
+  assert.ok(calls.length > before);
+  assert.ok(runtime.stats().imageBytes <= 54 * 1024 * 1024, 'dentro do limite de atlas');
+  assert.ok(runtime.stats().evictedAnimations >= 1, 'nove animações novas não cabem juntas');
+});
+
+test('animação descartada pelo LRU é pedida de novo no próximo desenho', async () => {
+  const MIB = 1024 * 1024;
+  const calls = [];
+  const { createCanvas } = createFakeCanvasFactory();
+  const runtime = createPaperdollRuntime({
+    enabled: true,
+    loadManifest: async () => ({ manifest, baseUrl: PAPERDOLL_BASE_URL }),
+    loadImage: createDiskImageLoader({ calls }),
+    createCanvas,
+    now: () => 1000,
+    limits: { maxAtlasBytes: 27 * MIB },
+    onError: () => {},
+  });
+  const ctx = createFakeCanvasFactory().createCanvas(160, 160).getContext('2d');
+  await runtime.preload(DEFAULT_APPEARANCE);
+  const run = { action: 'run', facing: 'east', phase: 1 };
+  const wave = { action: 'wave', facing: 'east', frame: 2 };
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'segura o parado');
+  await runtime.preload(DEFAULT_APPEARANCE, { anims: ['correr'] });
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true);
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, wave), true, 'segura o parado');
+  await runtime.preload(DEFAULT_APPEARANCE, { anims: ['acenar'] });
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, wave), true);
+  const before = calls.filter(url => url.includes('/correr/')).length;
+  assert.equal(runtime.getRenderer().isReady('correr'), false, 'correr saiu para caber acenar');
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'recarrega; enquanto isso segura o parado, sem voltar ao desenho antigo');
+  assert.equal(runtime.getRenderer().isReady('correr'), false);
+  await runtime.preload(DEFAULT_APPEARANCE, { anims: ['correr'] }); // junta-se à carga já em andamento
+  assert.equal(calls.filter(url => url.includes('/correr/')).length - before, 4, 'pediu os 4 atlas de novo, uma vez');
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true);
+  assert.equal(runtime.getRenderer().isReady('parado') && runtime.getRenderer().isReady('andar'), true);
+});
+
+test('o estado do jogo passa quadro, transição, altura e tempo do gesto para a seleção', () => {
+  const input = mapGameStateToPaperdollInput({
+    action: 'jump', facing: 'north', frame: 3, transition: 'jump-land', transitionProgress: 0.4, z: 0.2, vz: -1, elapsedMs: 250, nowMs: 9,
+  });
+  assert.deepEqual(input, {
+    action: 'jump', facing: 'north', phase: undefined, nowMs: 9, moving: false, running: false, reducedMotion: false,
+    frame: 3, transition: 'jump-land', transitionProgress: 0.4, z: 0.2, vz: -1, elapsedMs: 250,
+  });
+  assert.equal(Object.hasOwn(mapGameStateToPaperdollInput({ action: 'idle' }), 'frame'), false);
+});
+
+test('andar segura o parado até os atlas de andar estarem prontos; depois desenha as 8 direções', async () => {
   const { runtime, ctx } = setup();
   await runtime.preload(DEFAULT_APPEARANCE, { anims: ['parado'] });
   const info = { action: 'walk', facing: 'east', phase: 0.5, moving: true };
-  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), false);
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), true, 'segura o parado');
+  assert.equal(runtime.getRenderer().isReady('andar'), false);
   await runtime.preload(DEFAULT_APPEARANCE, { anims: ['andar'] });
   for (const facing of manifest.facings) assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, { ...info, facing }), true, facing);
 });
@@ -180,5 +253,66 @@ test('preload padrão carrega parado E andar (sem troca de estilo no primeiro pa
   assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, { action: 'idle', facing: 'south' }), true);
   for (const facing of manifest.facings) {
     assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, { action: 'walk', facing, phase: 0.3, moving: true }), true, `andar ${facing}`);
+  }
+});
+
+test('se a carga dos atlas da ação falha, não segura o parado: devolve false para o desenho antigo', async () => {
+  let clock = 1000;
+  const calls = [];
+  const failing = new Set();
+  const { createCanvas } = createFakeCanvasFactory();
+  const runtime = createPaperdollRuntime({
+    enabled: true,
+    loadManifest: async () => ({ manifest, baseUrl: PAPERDOLL_BASE_URL }),
+    loadImage: createDiskImageLoader({ calls, failing }),
+    createCanvas,
+    now: () => clock,
+    prefetch: null,
+    onError: () => {},
+  });
+  const ctx = createFakeCanvasFactory().createCanvas(160, 160).getContext('2d');
+  await runtime.preload(DEFAULT_APPEARANCE);
+  for (const name of Object.keys(manifest.animations.pular.atlases)) failing.add(`${PAPERDOLL_BASE_URL}atlases/pular/${name}.png`);
+  const jump = { action: 'jump', facing: 'east', frame: 2 };
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, jump), true, 'durante a carga segura o parado');
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, jump), false, 'carga falhou: desenho antigo');
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, { action: 'idle', facing: 'east' }), true, 'o resto segue no paper doll');
+});
+
+test('aquece o cache HTTP uma só vez, depois do primeiro desenho, com os atlas das animações não fixas', async () => {
+  const batches = [];
+  const { createCanvas } = createFakeCanvasFactory();
+  const runtime = createPaperdollRuntime({
+    enabled: true,
+    loadManifest: async () => ({ manifest, baseUrl: PAPERDOLL_BASE_URL }),
+    loadImage: createDiskImageLoader({ calls: [] }),
+    createCanvas,
+    now: () => 1000,
+    prefetch: urls => { batches.push(urls); return Promise.resolve(); },
+    onError: () => {},
+  });
+  const ctx = createFakeCanvasFactory().createCanvas(160, 160).getContext('2d');
+  const info = { action: 'idle', facing: 'south' };
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), false);
+  assert.equal(batches.length, 0, 'nada antes do primeiro desenho');
+  await runtime.preload(DEFAULT_APPEARANCE);
+  assert.equal(batches.length, 0, 'o preload não aquece');
+  for (let i = 0; i < 5; i++) assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, info), true);
+  assert.equal(batches.length, 1, 'uma só vez');
+  const urls = batches[0];
+  assert.ok(urls.length > 0 && urls.every(url => url.startsWith(PAPERDOLL_BASE_URL) && url.endsWith('.png')));
+  assert.ok(urls.some(url => url.includes('/pular/')) && urls.some(url => url.includes('/golpear/')));
+  assert.ok(urls.every(url => !url.includes('/parado/') && !url.includes('/andar/')), 'parado e andar já estão quentes');
+});
+
+test('game/main.js entrega ao runtime o quadro, a transição, a altura e a velocidade vertical que o jogo já calcula', () => {
+  const source = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+  const line = source.split('\n').find(text => text.includes('const paperdollInfo='));
+  assert.ok(line, 'main.js monta paperdollInfo');
+  for (const piece of ['isPaperdollEnabled()?', 'action:selected.action', 'frame:selected.frame', 'transition:motionState.transition',
+    'transitionProgress:motionState.transitionProgress', 'z:position.z', 'vz:position.vz??player.vz', ':null;']) {
+    assert.ok(line.includes(piece), `paperdollInfo contém ${piece}`);
   }
 });

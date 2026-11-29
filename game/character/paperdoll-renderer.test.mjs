@@ -189,6 +189,37 @@ test('draw: usa o pivô (48, 84) x escala, sem suavização, e devolve true', as
   assert.deepEqual(frac.data, target.data);
 });
 
+test('draw: postProcess altera só a cópia desenhada (luz) e auras rodam antes e depois do corpo, só quando ele é desenhado', async () => {
+  const { renderer, createCanvas } = setup();
+  const selection = select({ action: 'idle', facing: 'south' });
+  const order = [];
+  const hooks = { beforeBody: () => order.push('antes'), afterBody: () => order.push('depois') };
+  const target = createCanvas(300, 300);
+  assert.equal(renderer.draw(target.getContext('2d'), 150, 200, DEFAULT_APPEARANCE, selection, hooks), false, 'ainda carregando');
+  assert.deepEqual(order, [], 'sem corpo, sem aura');
+  await renderer.preload(DEFAULT_APPEARANCE, { anims: ['parado'] });
+  const before = renderer.composeFrame(DEFAULT_APPEARANCE, selection).data.slice();
+  const postProcess = (ctx, width, height) => {
+    assert.equal(width, 96); assert.equal(height, 96);
+    const image = ctx.getImageData(0, 0, width, height);
+    for (let i = 0; i < image.data.length; i += 4) if (image.data[i + 3]) image.data[i] = 255;
+    ctx.putImageData(image, 0, 0);
+  };
+  const lit = createCanvas(300, 300);
+  const context = lit.getContext('2d');
+  const drawImage = context.drawImage;
+  context.drawImage = (...args) => { order.push('corpo'); return drawImage.apply(context, args); };
+  assert.equal(renderer.draw(context, 150, 200, DEFAULT_APPEARANCE, selection, { ...hooks, postProcess }), true);
+  assert.deepEqual(order, ['antes', 'corpo', 'depois']);
+  const cell = cellOf(await composite('parado'), 0, 0);
+  const at = ((200 - 84 + 60) * 300 + 150 - 48 + 40) * 4;
+  assert.equal(cell[(60 * 96 + 40) * 4 + 3], 255, 'pixel opaco na arte');
+  assert.equal(lit.data[at], 255, 'luz aplicada ao desenho');
+  assert.equal(lit.data[at + 1], cell[(60 * 96 + 40) * 4 + 1]);
+  assert.deepEqual(renderer.composeFrame(DEFAULT_APPEARANCE, selection).data, before, 'o quadro do cache não muda');
+  assert.equal(lit.data[(10 * 300 + 10) * 4 + 3], 0, 'margem transparente segue transparente');
+});
+
 test('draw devolve false sem desenhar: não suportado, sem contexto ou ainda carregando; e dispara a carga', async () => {
   const { renderer, calls, createCanvas } = setup();
   const target = createCanvas(200, 200);

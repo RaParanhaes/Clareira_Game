@@ -7,6 +7,7 @@
 import { PAPERDOLL_ASSET_URL, loadPaperdollManifest, paperdollAtlasUrl } from './paperdoll-manifest.mjs';
 import { selectPaperdollFrame } from './paperdoll-frames.mjs';
 import { createPaperdollRenderer } from './paperdoll-renderer.mjs';
+import { applyAvatarSurfaceLight } from '../avatar-surface-light.mjs';
 
 export const PAPERDOLL_FLAG_KEY = 'clareira.avatar';
 export const PAPERDOLL_FLAG_VALUE = 'paperdoll';
@@ -180,7 +181,14 @@ export function createPaperdollRuntime({
       preload(appearance, { anims: [selection.anim] })
         .then(result => requested.set(selection.anim, result?.failed ? now() + retryMs : 0), () => requested.set(selection.anim, now() + retryMs));
     }
-    const options = { scale: info.scale ?? 1, omit: info.omit };
+    const surfaceLight = Array.isArray(info.surfaceLight) && info.surfaceLight.length ? info.surfaceLight : null;
+    const options = {
+      scale: info.scale ?? 1,
+      omit: info.omit,
+      postProcess: surfaceLight ? (ctx, width, height) => applyAvatarSurfaceLight(ctx, width, height, surfaceLight) : null,
+      beforeBody: typeof info.beforeBody === 'function' ? info.beforeBody : null,
+      afterBody: typeof info.afterBody === 'function' ? info.afterBody : null,
+    };
     if (renderer.draw(context, x, y, appearance, selection, options)) { warmNetwork(); return true; }
     // Os atlas desta animação ainda decodificam (primeira vez da ação, ou descartados pelo LRU): no meio do gesto o
     // personagem segura o parado do próprio paper doll (sempre quente) em vez de pular para o desenho antigo. Se a carga

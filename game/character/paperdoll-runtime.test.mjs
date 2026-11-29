@@ -307,12 +307,14 @@ test('aquece o cache HTTP uma só vez, depois do primeiro desenho, com os atlas 
   assert.ok(urls.every(url => !url.includes('/parado/') && !url.includes('/andar/')), 'parado e andar já estão quentes');
 });
 
-test('game/main.js entrega ao runtime o quadro, a transição, a altura e a velocidade vertical que o jogo já calcula', () => {
+test('game/main.js entrega ao runtime o quadro, a transição, a altura, a velocidade vertical, a luz e as auras que o jogo já calcula', () => {
   const source = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
   const line = source.split('\n').find(text => text.includes('const paperdollInfo='));
   assert.ok(line, 'main.js monta paperdollInfo');
   for (const piece of ['isPaperdollEnabled()?', 'action:selected.action', 'frame:selected.frame', 'transition:motionState.transition',
-    'transitionProgress:motionState.transitionProgress', 'z:position.z', 'vz:position.vz??player.vz', ':null;']) {
+    'transitionProgress:motionState.transitionProgress', 'z:position.z', 'vz:position.vz??player.vz', 'surfaceLight,',
+    "beforeBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-back']",
+    "afterBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front']", ':null;']) {
     assert.ok(line.includes(piece), `paperdollInfo contém ${piece}`);
   }
 });

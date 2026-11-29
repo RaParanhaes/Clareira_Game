@@ -100,6 +100,27 @@ test('the dungeon monster state control is available through enabled test hooks'
   assert.equal(typeof room.testing?.setDungeonMonsterState, 'function');
 });
 
+test('collecting a dungeon instance lets its initial monsters spawn again when recreated', async t => {
+  const room = createTestServer(t, { testHooks: true, ambientCampfire: false, port: 0, allowedOrigin: TEST_ORIGIN,
+    resolveSession: testIdentity });
+  const address = await room.listen();
+  const player = openTestPlayer(address);
+  t.after(() => player.terminate());
+  await new Promise(resolve => player.once('open', resolve));
+  const ready = await waitFor(player, message => message.type === 'state' && message.players.length === 1, 2500, 'player state');
+  const playerId = ready.players[0].id;
+  assert.equal(room.testing.enterDungeon(playerId), true);
+  const firstDimensionId = room.testing.playerState(playerId).dimensionId;
+  const initialCount = room.testing.dungeonMonsterCount(firstDimensionId);
+  assert.ok(initialCount > 0, 'the new instance has its initial monsters');
+  assert.equal(room.testing.leaveDungeon(playerId), true);
+  room.testing.collectDungeonInstances();
+  assert.equal(room.testing.enterDungeon(playerId), true);
+  const recreatedDimensionId = room.testing.playerState(playerId).dimensionId;
+  assert.equal(recreatedDimensionId, firstDimensionId);
+  assert.equal(room.testing.dungeonMonsterCount(recreatedDimensionId), initialCount);
+});
+
 function openTestPlayer(address, token = 'test-session-token') {
   return new WebSocket(`ws://127.0.0.1:${address.port}/room`, {
     headers: { origin: TEST_ORIGIN, cookie: `clareira_session=${token}` },

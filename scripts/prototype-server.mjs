@@ -678,7 +678,6 @@ export function createPrototypeServer({
     const population = wildlifeFor(dimensionId);
     if (dungeonSpawnState.has(dimensionId)) return;
     const plan = planDungeonSpawns(dungeonLevel(level));
-    if (!plan.ok) return;
     dungeonSpawnState.set(dimensionId, { plan, lastRespawnAt:new Map(), lastDeathAt:new Map(), rotation:new Map() });
     for (let index = 0; index < plan.initial.length; index++) {
       const spawn = plan.initial[index], definition = DUNGEON_SPECIES_BY_ID.get(spawn.species);
@@ -721,6 +720,10 @@ export function createPrototypeServer({
     enterDungeon(playerId) {
       const player = [...peers.values()].find(entry => entry.id === playerId);
       return Boolean(player && player.location === 'clearing' && (player.dimensionId || 'surface') === 'surface' && enterDungeon(player));
+    },
+    leaveDungeon(playerId) {
+      const player = [...peers.values()].find(entry => entry.id === playerId);
+      return Boolean(player && leaveDungeon(player));
     },
     placeNearLairMouth(playerId) {
       const player = [...peers.values()].find(entry => entry.id === playerId);
@@ -781,6 +784,22 @@ export function createPrototypeServer({
       const instance = dungeonRegistry.get(dimensionId);
       return instance ? [...instance.players] : null;
     },
+    collectDungeonInstances() {
+      for (const dimensionId of dungeonRegistry.ids()) {
+        const instance = dungeonRegistry.get(dimensionId);
+        if (instance && instance.players.size === 0) instance.emptySince = Date.now() - 30_001;
+      }
+      for (const dimensionId of dungeonRegistry.collect()) {
+        doorCatalogsByDimension.delete(dimensionId);
+        wildlifeByDimension.delete(dimensionId);
+        firesByDimension.delete(dimensionId);
+        dungeonBossByDimension.delete(dimensionId);
+        dungeonSpawnState.delete(dimensionId);
+      }
+    },
+    dungeonMonsterCount(dimensionId) {
+      return [...(wildlifeByDimension.get(dimensionId)?.values() || [])].filter(animal => animal.id.startsWith(`dungeon:${dimensionId}:`) && !animal.diedAt).length;
+    },
   };
   // A porta é a frente da boca: a rocha da entrada impede chegar a menos de ~1 tile do centro, o gatilho é 0,9.
   const LAIR_MOUTH_DOOR = { id: 'lair:ninho', name: 'Covil do Ninho', x: LAIRS.ninho.mouth.x, y: LAIRS.ninho.mouth.y + 1.4 };
@@ -839,6 +858,7 @@ export function createPrototypeServer({
       wildlifeByDimension.delete(dimensionId);
       firesByDimension.delete(dimensionId);
       dungeonBossByDimension.delete(dimensionId);
+      dungeonSpawnState.delete(dimensionId);
     }
   }, 5000);
   dungeonCollectTimer.unref?.();

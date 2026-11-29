@@ -70,7 +70,7 @@ import {
   WILDLIFE_BY_ID, WILDLIFE_ZONE_SIZE, WILDLIFE_POPULATION_LIMIT, createWildlifeForZone, stepWildlifePopulation, wildlifeCollisionBodies,
 } from '../game/wildlife.mjs';
 import { huntWildlifeTarget } from '../game/wildlife-hunt.mjs';
-import { DUNGEON_SPECIES_BY_ID, dungeonWildlifeDefinition, planDungeonSpawns, planRespawn, scaleSpecies } from '../game/dungeon-bestiary.mjs';
+import { DUNGEON_RULES, DUNGEON_SPECIES_BY_ID, dungeonWildlifeDefinition, planDungeonSpawns, planRespawn, scaleSpecies } from '../game/dungeon-bestiary.mjs';
 for (const id of DUNGEON_SPECIES_BY_ID.keys()) WILDLIFE_BY_ID.set(id, dungeonWildlifeDefinition(id));
 import { villageActorsFor } from '../game/village-npcs.mjs';
 import { restoreAmbientFires } from '../game/ambient-fires.mjs';
@@ -676,7 +676,7 @@ export function createPrototypeServer({
   };
   const ensureDungeonWildlife = (dimensionId, level) => {
     const population = wildlifeFor(dimensionId);
-    if (population.size) return;
+    if (dungeonSpawnState.has(dimensionId)) return;
     const plan = planDungeonSpawns(dungeonLevel(level));
     if (!plan.ok) return;
     dungeonSpawnState.set(dimensionId, { plan, lastRespawnAt:new Map(), lastDeathAt:new Map(), rotation:new Map() });
@@ -4773,7 +4773,7 @@ export function createPrototypeServer({
         try{return callback(...args);}finally{wildlifeProfile[`${field}Ms`]+=performance.now()-startedAt;}
       };
       const dungeonStateBeforeStep=isDungeonDimensionId(dimensionId)?dungeonSpawnState.get(dimensionId):null;
-      if(dungeonStateBeforeStep)for(const animal of population.values())if(animal.dungeonRoomId&&animal.diedAt&&!dungeonStateBeforeStep.lastDeathAt.has(animal.dungeonRoomId))dungeonStateBeforeStep.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
+      if(dungeonStateBeforeStep)for(const animal of population.values())if(animal.dungeonRoomId&&animal.diedAt&&(dungeonStateBeforeStep.lastDeathAt.get(animal.dungeonRoomId)||0)<animal.diedAt)dungeonStateBeforeStep.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
       const events=stepWildlifePopulation(population,{dimensionId,players:dimensionPlayers.filter(candidate=>!isPlayerDowned(candidate,wildlifeNow)),now:wildlifeNow,
         deltaSeconds:wildlifeDelta,night:day.night>.48,hours:day.hours,worldSize:WORLD_SIZE,playerRadius:PLAYER_RADIUS,
         canOccupy:timedWildlifeQuery('canOccupy',(position,radius)=>wildlifeOutsideVillage(position,dimensionId)&&canOccupy(position,radius)),
@@ -4814,12 +4814,13 @@ export function createPrototypeServer({
           const dungeonPlayers = dimensionPlayers.filter(candidate=>!isPlayerDowned(candidate,wildlifeNow));
           const alive = [...population.values()].filter(animal=>animal.dungeonRoomId&&!animal.diedAt);
           let aliveInInstance=alive.length;
-          for (const animal of population.values()) if (animal.dungeonRoomId && animal.diedAt && !state.lastDeathAt.has(animal.dungeonRoomId)) state.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
+          for (const animal of population.values()) if (animal.dungeonRoomId && animal.diedAt && (state.lastDeathAt.get(animal.dungeonRoomId)||0)<animal.diedAt) state.lastDeathAt.set(animal.dungeonRoomId,animal.diedAt);
           for (const spawner of state.plan.spawners) {
             const roomAlive=alive.filter(animal=>animal.dungeonRoomId===spawner.roomId), roomDeath=state.lastDeathAt.get(spawner.roomId)??null;
             const rotation=state.rotation.get(spawner.roomId)||0;
             const respawn=planRespawn({spawner,aliveInRoom:roomAlive.length,aliveInInstance,
               players:dungeonPlayers.map(player=>({x:player.position.x,y:player.position.y})),
+              playerClearanceTiles:Math.max(DUNGEON_RULES.playerClearanceTiles,...dungeonPlayers.map(player=>viewportAoiRadius(player.viewportWidth||480,player.viewportHeight||300))),
               occupied:new Set([...population.values()].map(animal=>`${Math.floor(animal.x)},${Math.floor(animal.y)}`)),
               now:wildlifeNow,lastRespawnAt:state.lastRespawnAt.get(spawner.roomId)??null,lastRoomDeathAt:roomDeath,rotation});
             if(!respawn.ok)continue;
@@ -4896,7 +4897,6 @@ export function createPrototypeServer({
 
   return {
     server: httpServer,
-    setDungeonMonsterState: testingHooks.setDungeonMonsterState,
     ...(testHooks ? { testing: testingHooks } : {}),
     async listen() {
       await Promise.all([storage.ready(), coordination.ready()]);

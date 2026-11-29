@@ -156,6 +156,9 @@ test('bandos inteiros reaparecem em pontos livres longe dos jogadores', () => {
   const bear = planRespawn({ spawner: roomSpawner(['caveBear']), aliveInRoom: 3, players: far, now: 10 * MIN });
   assert.equal(bear.ok, true);
   assert.equal(bear.size, 1);
+  const viewportSafe = planRespawn({ spawner: roomSpawner(['caveBear']), players: [{ x: 130, y: 50 }],
+    playerClearanceTiles: 40, now: 10 * MIN });
+  assert.equal(viewportSafe.reason, 'jogador-perto', 'desktop and mobile viewport clearance prevents visible respawns');
 });
 
 test('drops permanecem fixos e sem moeda', () => {

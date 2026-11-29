@@ -211,6 +211,7 @@ export function planDungeonSpawns(dungeon) {
 export function planRespawn({
   spawner, aliveInRoom = 0, aliveInInstance = 0, players = [], occupied = new Set(),
   now, lastRespawnAt = null, lastRoomDeathAt = null, rotation = 0,
+  playerClearanceTiles = DUNGEON_RULES.playerClearanceTiles,
 }) {
   const reject = reason => ({ ok: false, reason });
   if (!spawner || !Array.isArray(spawner.species) || spawner.species.length === 0) return reject('sem-especies');
@@ -225,7 +226,7 @@ export function planRespawn({
   if (size > slots) return reject('sem-vaga-grupo');
   const free = spawner.spawnPoints.filter(p => !occupied.has(`${p.x},${p.y}`));
   if (free.length === 0) return reject('sem-ponto-livre');
-  const clear = free.filter(p => players.every(pl => Math.hypot(pl.x - p.x, pl.y - p.y) >= DUNGEON_RULES.playerClearanceTiles));
+  const clear = free.filter(p => players.every(pl => Math.hypot(pl.x - p.x, pl.y - p.y) >= playerClearanceTiles));
   if (clear.length === 0) return reject('jogador-perto');
   if (clear.length < size) return reject('sem-vaga-grupo');
   // O grupo nasce junto: o ponto âncora e os pontos livres mais próximos dele.

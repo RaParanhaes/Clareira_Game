@@ -88,10 +88,16 @@ const testIdentity = async token => token === 'test-session-token' ? {
   profile: { id: 'e04d06d9-b215-4d08-b4b9-894dd63477cc', displayName: 'Viajante', guest: true, inventory: { wood: 0, stone: 0, berries: 0 } },
 } : null;
 
-test('the dungeon monster state control is exposed without enabling test hooks', async t => {
+test('the dungeon monster state control stays private unless test hooks are enabled', async t => {
   const room = createTestServer(t, { testHooks: false, ambientCampfire: false });
-  assert.equal(typeof room.setDungeonMonsterState, 'function');
+  assert.equal(room.setDungeonMonsterState, undefined);
   assert.equal(room.testing, undefined);
+});
+
+test('the dungeon monster state control is available through enabled test hooks', async t => {
+  const room = createTestServer(t, { testHooks: true, ambientCampfire: false });
+  assert.equal(room.setDungeonMonsterState, undefined);
+  assert.equal(typeof room.testing?.setDungeonMonsterState, 'function');
 });
 
 function openTestPlayer(address, token = 'test-session-token') {

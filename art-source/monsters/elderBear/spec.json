@@ -1,0 +1,195 @@
+{
+ "especie": "caveBear",
+ "familia": "urso",
+ "cell": 96,
+ "pivo": [
+  48,
+  78.0
+ ],
+ "dirs": "8",
+ "direcoes": [
+  "S",
+  "SE",
+  "L",
+  "NE",
+  "N",
+  "NO",
+  "O",
+  "SO"
+ ],
+ "escala": 0.95,
+ "altura_m": 1.31,
+ "camadas": [
+  "sombra_meia",
+  "sombra",
+  "corpo",
+  "olhos"
+ ],
+ "escala_fisica": {
+  "ppu_por_metro_96": 43.915583775317494,
+  "ppu_tile": 43.915583775317494,
+  "origem_y": 78.0
+ },
+ "anims": {
+  "parado": {
+   "frames": 4,
+   "fps": 4,
+   "loop": true
+  },
+  "andar": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "atacar": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false,
+   "golpe_quadro": 2
+  },
+  "morrer": {
+   "frames": 6,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "paleta": [
+  [
+   18,
+   14,
+   14
+  ],
+  [
+   20,
+   16,
+   16
+  ],
+  [
+   30,
+   19,
+   17
+  ],
+  [
+   38,
+   30,
+   28
+  ],
+  [
+   44,
+   34,
+   30
+  ],
+  [
+   46,
+   40,
+   36
+  ],
+  [
+   56,
+   36,
+   26
+  ],
+  [
+   56,
+   40,
+   33
+  ],
+  [
+   64,
+   56,
+   50
+  ],
+  [
+   74,
+   46,
+   30
+  ],
+  [
+   76,
+   48,
+   32
+  ],
+  [
+   76,
+   108,
+   52
+  ],
+  [
+   96,
+   62,
+   40
+  ],
+  [
+   96,
+   86,
+   76
+  ],
+  [
+   100,
+   64,
+   40
+  ],
+  [
+   108,
+   140,
+   74
+  ],
+  [
+   124,
+   82,
+   52
+  ],
+  [
+   138,
+   98,
+   64
+  ],
+  [
+   164,
+   120,
+   80
+  ],
+  [
+   190,
+   112,
+   25
+  ],
+  [
+   192,
+   158,
+   116
+  ],
+  [
+   206,
+   188,
+   150
+  ],
+  [
+   216,
+   172,
+   122
+  ],
+  [
+   226,
+   155,
+   42
+  ],
+  [
+   226,
+   194,
+   148
+  ],
+  [
+   244,
+   232,
+   204
+  ],
+  [
+   255,
+   252,
+   236
+  ]
+ ],
+ "paleta_max": 48,
+ "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
+}

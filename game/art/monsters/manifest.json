@@ -155,7 +155,7 @@
      "golpe_quadro": 2
     },
     "atacar2": {
-     "frames": 6,
+     "frames": 8,
      "fps": 12,
      "loop": false,
      "golpe_quadro": 4

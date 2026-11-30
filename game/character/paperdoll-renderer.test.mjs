@@ -312,21 +312,24 @@ test('uma animação descartada volta a carregar no próximo desenho (e o chamad
   assert.equal(ready(renderer, ['parado']).parado && ready(renderer, ['andar']).andar, true, 'fixadas intactas');
 });
 
-test('descartar uma animação também descarta os quadros compostos e as células recoloridas dela', async () => {
-  const { renderer } = setup({ limits: { maxAtlasBytes: 27 * MIB } });
+test('descartar o atlas de uma animação mantém os quadros já montados (desenham sem recarregar); quadro novo pede o atlas', async () => {
+  const { renderer, calls } = setup({ limits: { maxAtlasBytes: 27 * MIB } });
   const appearance = { ...DEFAULT_APPEARANCE, coat: 0, skin: 2 };
   await renderer.preload(appearance);
   await renderer.preload(appearance, { anims: ['dancar'] });
   const dance = select({ action: 'dance', facing: 'east', frame: 2 });
-  assert.ok(renderer.composeFrame(appearance, dance));
+  const composed = renderer.composeFrame(appearance, dance);
+  assert.ok(composed);
   const walk = select({ action: 'walk', facing: 'east', phase: 1 });
   assert.ok(renderer.composeFrame(appearance, walk));
-  const framesWithDance = renderer.stats().frames;
-  assert.equal(framesWithDance, 2);
+  assert.equal(renderer.stats().frames, 2);
   await renderer.preload(appearance, { anims: ['pular'] });
-  assert.equal(renderer.isReady('dancar'), false);
-  assert.equal(renderer.stats().frames, 1, 'só o quadro de andar sobrou');
-  assert.equal(renderer.composeFrame(appearance, dance), null, 'sem atlas, sem quadro em cache');
+  assert.equal(renderer.isReady('dancar'), false, 'o atlas de dançar saiu');
+  assert.equal(renderer.stats().frames, 2, 'os quadros montados ficaram');
+  const loadsBefore = calls.length;
+  assert.equal(renderer.composeFrame(appearance, dance), composed, 'quadro já montado volta do cache, sem atlas');
+  assert.equal(calls.length, loadsBefore, 'sem recarregar o atlas');
+  assert.equal(renderer.composeFrame(appearance, { ...dance, frame: 5 }), null, 'quadro nunca montado precisa do atlas');
   assert.ok(renderer.composeFrame(appearance, walk), 'andar (fixa) continua desenhando');
 });
 

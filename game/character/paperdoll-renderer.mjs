@@ -24,7 +24,7 @@ import { appearanceRecolorKey, buildMapping, isIdentityMapping, mappingKey, reco
 const MIB = 1024 * 1024;
 export const PAPERDOLL_CACHE_LIMITS = Object.freeze({
   maxFrames: 256,
-  maxRecoloredCells: 192,
+  maxRecoloredCells: 384,
   maxMappingSets: 256,
   maxAtlasBytes: 54 * MIB,
   pinnedAnims: Object.freeze(['parado', 'andar']),
@@ -91,9 +91,9 @@ export function createPaperdollRenderer({
   }
 
   function evictAnimation(anim) {
+    // Só o atlas sai. Quadros e células já montados ficam (têm LRU própria e desenham sem o atlas): assim quem
+    // alterna entre mais gestos do que cabem não remonta tudo nem cai no parado a cada troca.
     for (const [url, entry] of images) if (entry.anim === anim && entry.state === 'ready') images.delete(url);
-    frames.deleteWhere(keyHasAnim(anim));
-    recolored.deleteWhere(keyHasAnim(anim));
     lastUse.delete(anim);
     counters.evictedAnimations++;
   }

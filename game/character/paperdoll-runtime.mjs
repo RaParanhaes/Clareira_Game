@@ -173,14 +173,6 @@ export function createPaperdollRuntime({
     }
     const selection = selectPaperdollFrame(renderer.manifest, mapGameStateToPaperdollInput({ nowMs: now(), ...info }));
     if (!selection.supported) return false;
-    // O primeiro quadro (ou o primeiro depois de a animação ser descartada) pede os atlas; enquanto
-    // decodificam, draw devolve false e o jogo usa o antigo.
-    // Falha de carga espera `retryMs` antes de nova tentativa; descarte por LRU (sem falha) recarrega já.
-    if (!renderer.isReady(selection.anim) && now() >= (requested.get(selection.anim) ?? 0)) {
-      requested.set(selection.anim, Infinity);
-      preload(appearance, { anims: [selection.anim] })
-        .then(result => requested.set(selection.anim, result?.failed ? now() + retryMs : 0), () => requested.set(selection.anim, now() + retryMs));
-    }
     const surfaceLight = Array.isArray(info.surfaceLight) && info.surfaceLight.length ? info.surfaceLight : null;
     const options = {
       scale: info.scale ?? 1,
@@ -190,6 +182,14 @@ export function createPaperdollRuntime({
       afterBody: typeof info.afterBody === 'function' ? info.afterBody : null,
     };
     if (renderer.draw(context, x, y, appearance, selection, options)) { warmNetwork(); return true; }
+    // Falta o quadro e o atlas não está pronto (primeira vez da ação, ou atlas descartado pelo LRU e este quadro
+    // nunca montado): pede os atlas. Quadro já montado desenha sem atlas, então não recarrega à toa.
+    // Falha de carga espera `retryMs` antes de nova tentativa; descarte por LRU (sem falha) recarrega já.
+    if (!renderer.isReady(selection.anim) && now() >= (requested.get(selection.anim) ?? 0)) {
+      requested.set(selection.anim, Infinity);
+      preload(appearance, { anims: [selection.anim] })
+        .then(result => requested.set(selection.anim, result?.failed ? now() + retryMs : 0), () => requested.set(selection.anim, now() + retryMs));
+    }
     // Os atlas desta animação ainda decodificam (primeira vez da ação, ou descartados pelo LRU): no meio do gesto o
     // personagem segura o parado do próprio paper doll (sempre quente) em vez de pular para o desenho antigo. Se a carga
     // falhou (espera de nova tentativa), devolve false e o jogo usa o desenho antigo.

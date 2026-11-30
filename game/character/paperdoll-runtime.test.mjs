@@ -125,7 +125,7 @@ test('as animações novas carregam sob demanda: no primeiro quadro seguram o pa
   assert.ok(runtime.stats().evictedAnimations >= 1, 'nove animações novas não cabem juntas');
 });
 
-test('animação descartada pelo LRU é pedida de novo no próximo desenho', async () => {
+test('animação descartada pelo LRU: quadro já montado desenha do cache; quadro novo pede o atlas de novo', async () => {
   const MIB = 1024 * 1024;
   const calls = [];
   const { createCanvas } = createFakeCanvasFactory();
@@ -150,11 +150,15 @@ test('animação descartada pelo LRU é pedida de novo no próximo desenho', asy
   assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, wave), true);
   const before = calls.filter(url => url.includes('/correr/')).length;
   assert.equal(runtime.getRenderer().isReady('correr'), false, 'correr saiu para caber acenar');
-  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'recarrega; enquanto isso segura o parado, sem voltar ao desenho antigo');
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'quadro já montado desenha do cache');
+  assert.equal(calls.filter(url => url.includes('/correr/')).length, before, 'sem recarregar o atlas por um quadro já montado');
+  const runOther = { ...run, phase: 5 };
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, runOther), true, 'quadro novo recarrega; enquanto isso segura o parado, sem voltar ao desenho antigo');
+  assert.ok(calls.filter(url => url.includes('/correr/')).length > before, 'o quadro novo pediu o atlas');
   assert.equal(runtime.getRenderer().isReady('correr'), false);
   await runtime.preload(DEFAULT_APPEARANCE, { anims: ['correr'] }); // junta-se à carga já em andamento
   assert.equal(calls.filter(url => url.includes('/correr/')).length - before, 4, 'pediu os 4 atlas de novo, uma vez');
-  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true);
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, runOther), true);
   assert.equal(runtime.getRenderer().isReady('parado') && runtime.getRenderer().isReady('andar'), true);
 });
 

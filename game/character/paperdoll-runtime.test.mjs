@@ -12,20 +12,22 @@ const manifest = parsePaperdollManifest(readManifestSync());
 const storageWith = value => ({ getItem: key => (key === 'clareira.avatar' ? value : null) });
 const throwingStorage = { getItem() { throw new Error('bloqueado'); } };
 
-test('a flag liga por ?avatar=paperdoll e por localStorage, e ?avatar=classic desliga', () => {
+test('ligado por padrão; ?avatar=classic e localStorage classic desligam; a URL vence o armazenamento', () => {
+  assert.equal(readPaperdollFlag({}), true);
+  assert.equal(readPaperdollFlag({ search: '' }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=paperdoll' }), true);
-  assert.equal(readPaperdollFlag({ search: '?x=1&avatar=paperdoll' }), true);
+  assert.equal(readPaperdollFlag({ search: '?x=1&avatar=classic' }), false);
+  assert.equal(readPaperdollFlag({ search: '', storage: storageWith('classic') }), false);
   assert.equal(readPaperdollFlag({ search: '', storage: storageWith('paperdoll') }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=classic', storage: storageWith('paperdoll') }), false);
   assert.equal(readPaperdollFlag({ search: '?avatar=paperdoll', storage: storageWith('classic') }), true);
 });
 
-test('sem flag, valor desconhecido ou armazenamento que lança: desligada', () => {
-  assert.equal(readPaperdollFlag({}), false);
-  assert.equal(readPaperdollFlag({ search: '?avatar=outro' }), false);
+test('valor desconhecido, sem armazenamento ou armazenamento que lança: fica o padrão (ligado)', () => {
+  assert.equal(readPaperdollFlag({ search: '?avatar=outro' }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=outro', storage: storageWith('classic') }), false);
-  assert.equal(readPaperdollFlag({ search: '', storage: throwingStorage }), false);
-  assert.equal(readPaperdollFlag({ search: '', storage: null }), false);
+  assert.equal(readPaperdollFlag({ search: '', storage: throwingStorage }), true);
+  assert.equal(readPaperdollFlag({ search: '', storage: null }), true);
 });
 
 test('o mapeamento leva o estado do jogo à entrada de selectPaperdollFrame', () => {

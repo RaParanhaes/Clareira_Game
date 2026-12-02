@@ -4,7 +4,7 @@
  "cell": 192,
  "pivo": [
   96,
-  148
+  148.0
  ],
  "dirs": "8",
  "direcoes": [
@@ -18,7 +18,7 @@
   "SO"
  ],
  "escala": 0.95,
- "altura_m": 2.1,
+ "altura_m": 2.36,
  "camadas": [
   "sombra_meia",
   "sombra",
@@ -76,14 +76,24 @@
    17
   ],
   [
-   34,
-   27,
-   25
+   31,
+   25,
+   23
   ],
   [
    38,
    30,
    28
+  ],
+  [
+   40,
+   29,
+   25
+  ],
+  [
+   43,
+   31,
+   27
   ],
   [
    44,
@@ -96,14 +106,9 @@
    36
   ],
   [
-   48,
+   52,
    34,
-   29
-  ],
-  [
-   53,
-   39,
-   34
+   27
   ],
   [
    56,
@@ -111,19 +116,29 @@
    33
   ],
   [
+   56,
+   40,
+   34
+  ],
+  [
+   57,
+   37,
+   30
+  ],
+  [
    64,
    56,
    50
   ],
   [
-   65,
-   43,
-   34
-  ],
-  [
    69,
    49,
-   41
+   39
+  ],
+  [
+   73,
+   50,
+   40
   ],
   [
    76,
@@ -131,8 +146,18 @@
    52
   ],
   [
+   84,
+   62,
+   49
+  ],
+  [
    86,
    59,
+   45
+  ],
+  [
+   91,
+   61,
    47
   ],
   [
@@ -141,9 +166,14 @@
    76
   ],
   [
-   106,
-   109,
-   106
+   104,
+   75,
+   57
+  ],
+  [
+   105,
+   72,
+   53
   ],
   [
    108,
@@ -151,64 +181,44 @@
    74
   ],
   [
-   112,
-   101,
-   88
+   124,
+   91,
+   68
   ],
   [
-   119,
-   123,
-   124
-  ],
-  [
-   126,
-   126,
-   120
-  ],
-  [
-   137,
-   120,
-   100
-  ],
-  [
-   143,
-   144,
-   142
-  ],
-  [
-   146,
-   141,
+   128,
+   132,
    132
   ],
   [
-   151,
-   158,
-   157
+   129,
+   80,
+   32
   ],
   [
-   155,
+   153,
+   154,
+   152
+  ],
+  [
+   157,
+   105,
+   42
+  ],
+  [
+   159,
    108,
-   75
+   69
   ],
   [
-   166,
-   164,
-   158
-  ],
-  [
-   177,
-   169,
-   153
+   178,
+   176,
+   169
   ],
   [
    185,
-   189,
-   185
-  ],
-  [
-   188,
-   181,
-   166
+   163,
+   131
   ],
   [
    190,
@@ -216,14 +226,14 @@
    25
   ],
   [
-   191,
-   139,
-   91
+   195,
+   180,
+   147
   ],
   [
-   204,
-   190,
-   169
+   197,
+   143,
+   89
   ],
   [
    206,
@@ -231,19 +241,29 @@
    150
   ],
   [
-   216,
-   172,
-   122
+   209,
+   190,
+   158
   ],
   [
-   221,
-   209,
-   187
+   218,
+   157,
+   93
   ],
   [
    226,
    155,
    42
+  ],
+  [
+   230,
+   216,
+   186
+  ],
+  [
+   236,
+   184,
+   116
   ],
   [
    244,
@@ -257,5 +277,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1,6x; marrom-escuro envelhecido com grisalho prateado nas costas, no focinho e no peito; cogumelos e musgo discretos, cicatriz, olho leitoso e duas presas pequenas; atacar2 usa duas poses de recuo e as seis poses quadrupedes de ataque do caveBear com impacto avancado."
+ "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
 }

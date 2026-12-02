@@ -44,11 +44,12 @@ ESCALA_JOGO = 0.95
 MATS = {
     "sombra_meia": dict(r=[(96, 86, 76)], layer="sombra_meia", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "sombra": dict(r=[(64, 56, 50), (46, 40, 36)], layer="sombra", w=1.0, dith=0.0, bias=0.0, ao=0.0),
-    "pelo_escuro": dict(r=[(96, 62, 40), (74, 46, 30), (56, 36, 26)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.5),
-    "pelo": dict(r=[(124, 82, 52), (100, 64, 40), (76, 48, 32)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.4),
-    "pelo_claro": dict(r=[(164, 120, 80), (138, 98, 64)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
+    "pelo_escuro": dict(r=[(88, 56, 36), (68, 43, 30), (48, 33, 26)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.5),
+    "pelo": dict(r=[(132, 88, 55), (108, 69, 43), (82, 53, 35)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.4),
+    "pelo_claro": dict(r=[(176, 137, 98), (151, 112, 76), (126, 90, 61)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.2),
+    "mecha": dict(r=[(70, 44, 29), (54, 36, 27)], layer="olhos", w=1.0, dith=0.02, bias=0.0, ao=0.2),
     "olho_ambar": dict(r=[(226, 155, 42), (190, 112, 25)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),
-    "rim": dict(r=[(216, 172, 122)], layer="corpo", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+    "rim": dict(r=[(236, 184, 116), (218, 157, 93)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "focinho": dict(r=[(226, 194, 148), (192, 158, 116)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
     "musgo": dict(r=[(108, 140, 74), (76, 108, 52)], layer="corpo", w=1.2, dith=0.02, bias=0.0, ao=0.6),
     "garra": dict(r=[(244, 232, 204), (206, 188, 150)], layer="olhos", w=1.5, dith=0.0, bias=0.0, ao=0.1),
@@ -57,7 +58,7 @@ MATS = {
     "nariz": dict(r=[(38, 30, 28), (18, 14, 14)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
 }
 CAMADAS = ["sombra_meia", "sombra", "corpo", "olhos"]                     # ordem de baixo para cima
-ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS, sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho"),
+ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS, sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim"),
                    origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y))
 
 
@@ -199,6 +200,31 @@ add("barriga", "corpo", "pelo_claro", 8, elipsoide((0.0, 0.12, 0.62), 0.27, 0.43
 add("cauda", "corpo", "pelo_claro", 1, elipsoide((0.0, 0.70, 0.76), 0.065, 0.065, 0.065, 1))
 add("luz_ombro", "corpo", "rim", 9, elipsoide((-0.12, -0.20, 1.12), 0.07, 0.22, 0.02, 1))
 
+# Mechas de um pixel acompanham o dorso; geometry is part of the normal pass.
+for i, x in enumerate((-0.16, -0.10, -0.035, 0.035, 0.10, 0.16)):
+    add("mecha_dorso%d" % i, "corpo", "mecha", 2,
+        tubo_afinado((x, -0.02, 1.18), (x + 0.05, 0.18, 1.16), 0.012, 0.008, 5))
+
+# Small pointed tufts break the outline at the nape, shoulders and hindquarters.
+for i, (a, b) in enumerate((
+    ((-0.12, -0.46, 1.20), (-0.14, -0.50, 1.28)),
+    ((0.12, -0.46, 1.20), (0.14, -0.50, 1.28)),
+    ((-0.31, -0.26, 1.02), (-0.40, -0.28, 1.08)),
+    ((0.31, -0.26, 1.02), (0.40, -0.28, 1.08)),
+    ((-0.25, 0.55, 0.85), (-0.38, 0.61, 0.91)),
+    ((0.25, 0.55, 0.85), (0.38, 0.61, 0.91)),
+)):
+    add("tufo_corpo%d" % i, "corpo", "pelo_escuro", 9,
+        tubo_afinado(a, b, 0.045, 0.005, 5))
+
+# Warm rim accents trace the top of the shoulder and nape without changing the pose.
+for i, (x, y, z, rx, ry) in enumerate((
+    (-0.23, -0.37, 1.205, 0.018, 0.13), (0.23, -0.37, 1.205, 0.018, 0.13),
+    (-0.12, -0.50, 1.29, 0.015, 0.07), (0.12, -0.50, 1.29, 0.015, 0.07),
+)):
+    add("rim_topo%d" % i, "corpo", "rim", 9,
+        elipsoide((x, y, z), rx, ry, 0.009, 1))
+
 # tufo de musgo: 3 bolinhas irregulares no alto da corcunda (nao um bloco)
 add("musgo0", "corpo", "musgo", 7, elipsoide((-0.10, -0.10, 1.13), 0.050, 0.055, 0.040, 1))
 add("musgo1", "corpo", "musgo", 7, elipsoide((0.02, -0.18, 1.17), 0.040, 0.045, 0.034, 1))
@@ -235,6 +261,10 @@ for k, pe in enumerate(PERNAS):
         elipsoide((hx, tornozelo_y, 0.15), 0.078, 0.10, 0.10, 2),
     )
     add("perna%d" % k, "corpo", "pelo", grp, coxa, "perna", perna=k)
+    if pe["dianteira"]:
+        add("tufo_cotovelo%d" % k, "corpo", "pelo_escuro", grp,
+            tubo_afinado((hx, joelho_y - 0.015, 0.42), (hx, joelho_y - 0.060, 0.49), 0.032, 0.004, 5),
+            "perna", perna=k)
     px, py = hx, tornozelo_y - 0.045
     # Pata baixa, comprida no eixo frontal (-Y), em pelo marrom contínuo.
     add("pata%d" % k, "corpo", "pelo", grp, juntar(
@@ -473,7 +503,7 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
                       **({"golpe_quadro": GOLPE_QUADRO[a]} if a in GOLPE_QUADRO else {})} for a in ANIMS},
         "paleta": sorted([list(c) for c in ESTILO.paleta]),
         "paleta_max": PP.PALETA_MAX,
-        "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas "
+        "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas "
                 "(sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido.",
     }
     with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as fh:

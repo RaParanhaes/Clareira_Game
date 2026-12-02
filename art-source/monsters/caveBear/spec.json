@@ -85,9 +85,14 @@
    36
   ],
   [
-   56,
-   36,
+   48,
+   33,
    26
+  ],
+  [
+   54,
+   36,
+   27
   ],
   [
    56,
@@ -100,14 +105,14 @@
    50
   ],
   [
-   74,
-   46,
+   68,
+   43,
    30
   ],
   [
-   76,
-   48,
-   32
+   70,
+   44,
+   29
   ],
   [
    76,
@@ -115,9 +120,14 @@
    52
   ],
   [
-   96,
-   62,
-   40
+   82,
+   53,
+   35
+  ],
+  [
+   88,
+   56,
+   36
   ],
   [
    96,
@@ -125,9 +135,9 @@
    76
   ],
   [
-   100,
-   64,
-   40
+   108,
+   69,
+   43
   ],
   [
    108,
@@ -135,19 +145,24 @@
    74
   ],
   [
-   124,
-   82,
-   52
+   126,
+   90,
+   61
   ],
   [
-   138,
-   98,
-   64
+   132,
+   88,
+   55
   ],
   [
-   164,
-   120,
-   80
+   151,
+   112,
+   76
+  ],
+  [
+   176,
+   137,
+   98
   ],
   [
    190,
@@ -165,9 +180,9 @@
    150
   ],
   [
-   216,
-   172,
-   122
+   218,
+   157,
+   93
   ],
   [
    226,
@@ -178,6 +193,11 @@
    226,
    194,
    148
+  ],
+  [
+   236,
+   184,
+   116
   ],
   [
    244,
@@ -191,5 +211,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
+ "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
 }

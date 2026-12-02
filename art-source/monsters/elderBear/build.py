@@ -16,14 +16,69 @@ SOURCE = open(BASE, encoding="utf-8").read()
 SOURCE = SOURCE.replace('ESPECIE = "caveBear"', 'ESPECIE = "elderBear"')
 SOURCE = SOURCE.replace('TILE = int(os.environ.get("TILE", "96"))', 'TILE = int(os.environ.get("TILE", "192"))')
 SOURCE = SOURCE.replace('ORIGEM_Y = 78.0', 'ORIGEM_Y = 148.0')
-SOURCE = SOURCE.replace('"altura_m": 1.31', '"altura_m": 2.10')
+SOURCE = SOURCE.replace('"altura_m": 1.31', '"altura_m": 2.36')
 SOURCE = SOURCE.replace('origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y))', 'origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y), ppu=PP.PPU_REF_96)')
 
-palette_hook = '''\n# elderBear palette: same authored surfaces and geometry as caveBear v3.\nMATS.update({\n+    "pelo_escuro": dict(r=[(65, 43, 34), (48, 34, 29), (34, 27, 25)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.5),\n+    "pelo": dict(r=[(86, 59, 47), (69, 49, 41), (53, 39, 34)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.4),\n+    "pelo_claro": dict(r=[(137, 120, 100), (112, 101, 88)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),\n+    "focinho": dict(r=[(146, 141, 132), (126, 126, 120), (106, 109, 106)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),\n+    "prata": dict(r=[(166, 164, 158), (143, 144, 142), (119, 123, 124)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.15),\n+    "cicatriz": dict(r=[(204, 190, 169), (177, 169, 153)], layer="corpo", w=1.0, dith=0.0, bias=0.0, ao=0.0),\n+    "cogumelo": dict(r=[(191, 139, 91), (155, 108, 75)], layer="corpo", w=1.0, dith=0.01, bias=0.0, ao=0.1),\n+    "olho_leitoso": dict(r=[(185, 189, 185), (151, 158, 157)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),\n+    "presa": dict(r=[(221, 209, 187), (188, 181, 166)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),\n+})\n'''.replace('+', '')
+palette_hook = """
+# elderBear palette: same authored surfaces and geometry as caveBear v4.
+MATS.update({
+    "pelo_escuro": dict(r=[(57, 37, 30), (43, 31, 27), (31, 25, 23)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.5),
+    "pelo": dict(r=[(91, 61, 47), (73, 50, 40), (56, 40, 34)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.4),
+    "pelo_claro": dict(r=[(124, 91, 68), (104, 75, 57), (84, 62, 49)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.2),
+    "focinho": dict(r=[(105, 72, 53), (86, 59, 45), (69, 49, 39)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.2),
+    "mecha": dict(r=[(52, 34, 27), (40, 29, 25)], layer="olhos", w=1.0, dith=0.02, bias=0.0, ao=0.2),
+    "prata": dict(r=[(178, 176, 169), (153, 154, 152), (128, 132, 132)], layer="olhos", w=1.0, dith=0.05, bias=0.0, ao=0.15),
+    "cicatriz": dict(r=[(209, 190, 158), (185, 163, 131)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+    "cogumelo": dict(r=[(197, 143, 89), (159, 108, 69)], layer="corpo", w=1.0, dith=0.01, bias=0.0, ao=0.1),
+    "runa": dict(r=[(157, 105, 42), (129, 80, 32)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+    "presa": dict(r=[(230, 216, 186), (195, 180, 147)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+})
+""".strip()
 needle = 'CAMADAS = ["sombra_meia", "sombra", "corpo", "olhos"]'
-SOURCE = SOURCE.replace(needle, palette_hook + needle, 1)
+SOURCE = SOURCE.replace(needle, palette_hook + "\n" + needle, 1)
+SOURCE = SOURCE.replace('sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim")', 'sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim", "prata", "cicatriz", "runa")')
 
-props_hook = '''\n+# Subtle props are attached to the original body/head groups and do not alter its silhouette.\n+for i, (x, y, z) in enumerate(((-0.05, -0.25, 1.32), (0.04, -0.14, 1.29), (-0.04, 0.02, 1.20), (0.035, 0.18, 1.13))):\n+    add("grisalho_dorso%d" % i, "corpo", "prata", 1, elipsoide((x, y, z), 0.025, 0.035, 0.012, 1))\n+for i, (x, z) in enumerate(((-0.13, 0.77), (0.0, 0.70), (0.13, 0.77))):\n+    add("grisalho_peito%d" % i, "corpo", "prata", 8, elipsoide((x, -0.55, z), 0.035, 0.022, 0.045, 1))\n+for i, (x, y, z, r) in enumerate(((-0.17, -0.25, 1.31, 0.028), (-0.05, -0.13, 1.30, 0.025), (0.08, 0.01, 1.22, 0.027), (0.17, 0.17, 1.14, 0.024))):\n+    add("cogumelo_haste%d" % i, "corpo", "cogumelo", 8, elipsoide((x, y, z + r * 0.2), r * 0.20, r * 0.20, r * 0.48, 1))\n+    add("cogumelo_chapeu%d" % i, "corpo", "cogumelo", 8, elipsoide((x, y, z + r * 0.65), r * 0.62, r * 0.60, r * 0.24, 1))\n+add("cicatriz_focinho", "corpo", "cicatriz", 8, elipsoide((0.065, -0.94, 1.035), 0.010, 0.013, 0.045, 1), "cabeca")\n+for lado in (-1, 1):\n+    add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0), elipsoide((lado * 0.075, -0.885, 0.935), 0.022, 0.025, 0.045, 1), "cabeca")\n+    if lado < 0:\n+        next(p for p in PARTES if p["nome"] == "olho_ambar_-1")["mat"] = "olho_leitoso"\n+\n+'''.replace('\n+', '\n')
+props_hook = """
+# Thick shoulder/neck mantle; body-linked so every approved animation keeps its pose.
+add("juba_centro", "corpo", "pelo_escuro", 8, elipsoide((0.0, -0.36, 0.99), 0.30, 0.20, 0.27, 2))
+for i, (x, z) in enumerate(((-0.28, 0.95), (-0.23, 1.12), (0.23, 1.12), (0.28, 0.95), (-0.16, 1.25), (0.16, 1.25))):
+    add("juba_tufo%d" % i, "corpo", "pelo", 8,
+        tubo_afinado((x, -0.35, z), (x * 1.12, -0.39, z + 0.065), 0.065, 0.008, 6))
+
+# Silver locks are separated strands across the upper back, never a pale muzzle/chest patch.
+for i, (x, y, z) in enumerate(((-0.04, -0.25, 1.13), (0.04, -0.17, 1.19), (-0.04, -0.09, 1.23), (0.04, -0.01, 1.25), (-0.04, 0.07, 1.22), (0.04, 0.15, 1.18))):
+    add("grisalho_dorso%d" % i, "corpo", "prata", 1,
+        elipsoide((x, y, z), 0.055, 0.010, 0.008, 1))
+
+# Four larger mushrooms remain attached to the original hump.
+for i, (x, y, z, r) in enumerate(((-0.18, 0.10, 1.12, 0.027), (-0.06, 0.14, 1.15, 0.027), (0.06, 0.14, 1.15, 0.027), (0.18, 0.10, 1.12, 0.027))):
+    add("cogumelo_haste%d" % i, "corpo", "cogumelo", 8,
+        elipsoide((x, y, z + r * 0.08), r * 0.18, r * 0.18, r * 0.20, 1))
+    add("cogumelo_chapeu%d" % i, "corpo", "cogumelo", 8,
+        elipsoide((x, y, z + r * 0.22), r * 0.72, r * 0.68, r * 0.24, 1))
+
+# Moss clumps sit on top of the larger hump.
+for i, (x, y, z, r) in enumerate(((-0.14, -0.06, 1.20, 0.047), (0.0, 0.03, 1.24, 0.050), (0.13, 0.11, 1.20, 0.043))):
+    add("musgo_anciao%d" % i, "corpo", "musgo", 8,
+        elipsoide((x, y, z), r, r * 0.85, r * 0.35, 1))
+
+# Three readable pale cuts across the left shoulder.
+for i in range(3):
+    add("cicatriz_ombro%d" % i, "corpo", "cicatriz", 10 + i,
+        tubo_afinado((-0.31 + i * 0.045, -0.31, 1.01 - i * 0.035), (-0.25 + i * 0.045, -0.34, 1.07 - i * 0.035), 0.012, 0.009, 5))
+
+# Three embedded amber runestones, matte palette colors only (no emission).
+for i, (x, y, z) in enumerate(((-0.14, 0.18, 1.14), (0.00, 0.21, 1.16), (0.14, 0.18, 1.14))):
+    add("runa_dorso%d" % i, "corpo", "runa", 11,
+        elipsoide((x, y, z), 0.048, 0.050, 0.036, 0))
+
+for i, (x, z) in enumerate(((-0.105, 1.045), (0.105, 1.045), (-0.10, 0.985), (0.10, 0.985))):
+    add("grisalho_focinho%d" % i, "corpo", "prata", 8 + i,
+        elipsoide((x, -0.90, z), 0.009, 0.012, 0.018, 1), "cabeca")
+for lado in (-1, 1):
+    add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0), elipsoide((lado * 0.075, -0.885, 0.935), 0.022, 0.025, 0.045, 1), "cabeca")
+
+"""
 pose_needle = '# ------------------------------------------------------------------ poses (locais; base no z = 0)'
 SOURCE = SOURCE.replace(pose_needle, props_hook + pose_needle, 1)
 
@@ -53,11 +108,11 @@ SOURCE = SOURCE.replace('''    if anim == "atacar" and p["dianteira"]:
         return ANGULO_PATA_ATAQUE[f] if p["H"][0] > 0 else ANGULO_PATA_ATAQUE[f] * 0.6
     return 0.0'''.replace('+', ''))
 
-# Uniform 1.6x belongs to one Blender root, so the caveBear mesh and rig remain
+# Uniform 1.8x belongs to one Blender root, so the caveBear mesh and rig remain
 # untouched. The same root scales the contact shadow exactly once.
-root_hook = '''\nRAIZ_URSO = bpy.data.objects.new("elderBear_root_scale_1_6", None)\ncoll.objects.link(RAIZ_URSO)\nRAIZ_URSO.scale = (1.6, 1.6, 1.6)\nfor ob in PARTS:\n    ob.parent = RAIZ_URSO\n'''
+root_hook = '''\nRAIZ_URSO = bpy.data.objects.new("elderBear_root_scale_1_8", None)\ncoll.objects.link(RAIZ_URSO)\nRAIZ_URSO.scale = (1.8, 1.8, 1.8)\nfor ob in PARTS:\n    ob.parent = RAIZ_URSO\n'''
 SOURCE = SOURCE.replace('# ------------------------------------------------------------------ camera: escala fisica, pe no pivo', root_hook + '\n# ------------------------------------------------------------------ camera: escala fisica, pe no pivo', 1)
-SOURCE = SOURCE.replace('pontos.append(tuple(M @ Vector((x, y, z))))', 'pontos.append(tuple((M @ Vector((x, y, z))) * 1.6))')
+SOURCE = SOURCE.replace('pontos.append(tuple(M @ Vector((x, y, z))))', 'pontos.append(tuple((M @ Vector((x, y, z))) * 1.8))')
 SOURCE = SOURCE.replace('ob.matrix_world = Matrix.Rotation(yaw, 4, "Z") @ M', 'ob.matrix_basis = Matrix.Rotation(yaw, 4, "Z") @ M')
 SOURCE = SOURCE.replace('''    nf, fps, loop = ANIMS[anim]
     linhas = []'''.replace('+', ''), '''    nf, fps, loop = ANIMS[anim]
@@ -72,10 +127,10 @@ SOURCE = SOURCE.replace('''    for p in PARTES:
     for p in PARTES:
         if p["tipo"] == "fixo":'''.replace('+', ''))
 SOURCE = SOURCE.replace('''    "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas "
-                "(sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido.",'''.replace('+', ''), '''    "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1.6; paleta envelhecida grisalha, pequenos props; atacar2 = 2 quadros de recuo + poses do ataque quadrupede do caveBear com impacto reforcado.",'''.replace('+', ''))
+                "(sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido.",'''.replace('+', ''), '''    "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1.8; pelo escuro, juba, mechas prateadas, runas âmbar, cicatrizes e garras longas; atacar2 = 2 quadros de recuo + poses do ataque quadrupede do caveBear com impacto reforcado.",'''.replace('+', ''))
 
 # Fail loudly if upstream caveBear changes the hook points this adapter relies on.
-for required in ("elderBear_root_scale_1_6", "grisalho_dorso", "atacar2", "cogumelo_haste"):
+for required in ("elderBear_root_scale_1_8", "grisalho_dorso", "atacar2", "runa_dorso", "juba_centro"):
     if required not in SOURCE:
         raise RuntimeError("hook do elderBear ausente: " + required)
 exec(compile(SOURCE, BASE + " [elderBear adapter]", "exec"), {"__name__": "__main__", "__file__": os.path.join(REPO, "art-source", "monsters", "elderBear", "build.py")})

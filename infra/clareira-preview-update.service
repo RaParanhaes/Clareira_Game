@@ -1,0 +1,6 @@
+[Unit]
+Description=Atualiza o preview Clareira quando o main do GitHub avança
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/clareira-preview-update.sh

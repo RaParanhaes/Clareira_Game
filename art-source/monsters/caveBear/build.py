@@ -30,14 +30,15 @@ LIB = os.path.join(REPO, "art-source", "monsters", "_lib")
 sys.path.insert(0, LIB)
 import pixel_pipeline as PP  # noqa: E402
 
-ESPECIE = "caveBear"
-TILE = int(os.environ.get("TILE", "96"))
+VARIANTE = os.environ.get("MONSTER_VARIANT", "caveBear")
+ESPECIE = VARIANTE
+TILE = int(os.environ.get("TILE", "192" if VARIANTE == "elderBear" else "96"))
 OUTDIR = os.environ["OUTDIR"]
 os.makedirs(OUTDIR, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = os.environ.get("TAG", "run")
 DIRS = PP.GAME_DIRS                        # S, SE, L, NE, N, NO, O, SO: 8 renders, sem espelho
-ORIGEM_Y = 78.0                            # patas no chao na linha 78: a pegada larga (1,9 m) desce ate ~94 sem cortar
+ORIGEM_Y = float(os.environ.get("ORIGEM_Y", "148" if VARIANTE == "elderBear" else "78"))
 ESCALA_JOGO = 0.95
 
 # ------------------------------------------------------------------ paleta por material (tons claro -> escuro)
@@ -56,9 +57,25 @@ MATS = {
     "brilho": dict(r=[(255, 252, 236)], layer="olhos", w=3.0, dith=0.0, bias=0.0, ao=0.0),
     "nariz": dict(r=[(38, 30, 28), (18, 14, 14)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
 }
+if VARIANTE == "elderBear":
+    # Configuração explícita da variante aprovada: focinho marrom, pedra âmbar, sem musgo/cogumelo.
+    MATS.update({
+        "pelo_escuro": dict(r=[(57, 37, 30), (43, 31, 27), (31, 25, 23)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.5),
+        "pelo": dict(r=[(91, 61, 47), (73, 50, 40), (56, 40, 34)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.4),
+        "pelo_claro": dict(r=[(124, 91, 68), (104, 75, 57), (84, 62, 49)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.2),
+        "focinho": dict(r=[(105, 72, 53), (86, 59, 45), (69, 49, 39)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.2),
+        "mecha": dict(r=[(52, 34, 27), (40, 29, 25)], layer="olhos", w=1.0, dith=0.02, bias=0.0, ao=0.2),
+        "prata": dict(r=[(178, 176, 169), (153, 154, 152), (128, 132, 132)], layer="olhos", w=1.0, dith=0.05, bias=0.0, ao=0.15),
+        "cicatriz": dict(r=[(209, 190, 158), (185, 163, 131)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+        "runa": dict(r=[(157, 105, 42), (129, 80, 32)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+        "presa": dict(r=[(230, 216, 186), (195, 180, 147)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+    })
 CAMADAS = ["sombra_meia", "sombra", "corpo", "olhos"]                     # ordem de baixo para cima
-ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS, sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim"),
-                   origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y))
+ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS,
+                   sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim") +
+                             (("prata", "cicatriz", "runa") if VARIANTE == "elderBear" else ()),
+                   origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y),
+                   ppu=PP.PPU_REF_96 if VARIANTE == "elderBear" else None)
 
 
 # ------------------------------------------------------------------ formas (malhas puras: (verts, faces))
@@ -157,6 +174,35 @@ def tubo_afinado(a, b, ra, rb, lados=8):
     return orientar(verts, faces)
 
 
+def tubo_eliptico(a, b, raios_a, raios_b, lados=12):
+    """Seção elíptica com 3 anéis de transição e pontas fechadas, sem tubo cilíndrico uniforme."""
+    a, b = np.array(a, np.float64), np.array(b, np.float64)
+    w = (b - a) / np.linalg.norm(b - a)
+    ref = np.array([0, 0, 1.0]) if abs(w[2]) < 0.9 else np.array([1.0, 0, 0])
+    u = np.cross(w, ref); u /= np.linalg.norm(u)
+    v = np.cross(w, u)
+    verts, faces = [], []
+    # Os anéis 0/1/2/3 atravessam a articulação com afunilamento suave.
+    for t in (0.0, 0.22, 0.78, 1.0):
+        center = a * (1.0 - t) + b * t
+        ra = raios_a[0] * (1.0 - t) + raios_b[0] * t
+        rb = raios_a[1] * (1.0 - t) + raios_b[1] * t
+        for j in range(lados):
+            ang = 2 * math.pi * j / lados
+            verts.append(tuple(center + ra * math.cos(ang) * u + rb * math.sin(ang) * v))
+    verts.extend((tuple(a), tuple(b)))
+    for ring in range(3):
+        for j in range(lados):
+            j2 = (j + 1) % lados
+            faces.append((ring*lados+j, ring*lados+j2, (ring+1)*lados+j2, (ring+1)*lados+j))
+    ca, cb = 4*lados, 4*lados+1
+    for j in range(lados):
+        j2 = (j + 1) % lados
+        faces.append((ca, j2, j))
+        faces.append((cb, 3*lados+j, 3*lados+j2))
+    return orientar(verts, faces)
+
+
 def juntar(*malhas):
     verts, faces = [], []
     for vs, fs in malhas:
@@ -179,8 +225,8 @@ PERNAS = [
 PIVO_PESCOCO = (0.0, -0.30, 0.90)
 
 
-def add(nome, layer, mat, grp, malha, tipo="corpo", perna=None):
-    PARTES.append(dict(nome=nome, layer=layer, mat=mat, grp=grp, malha=malha, tipo=tipo, perna=perna))
+def add(nome, layer, mat, grp, malha, tipo="corpo", perna=None, segmento=None):
+    PARTES.append(dict(nome=nome, layer=layer, mat=mat, grp=grp, malha=malha, tipo=tipo, perna=perna, segmento=segmento))
 
 
 add("sombra_meia", "sombra_meia", "sombra_meia", 30, elipsoide((0.0, 0.0, 0.001), 0.42, 0.66, 0.001, 1), "fixo")
@@ -241,32 +287,47 @@ for lado in (-1, 1):
     add("brilho_%s" % lado, "olhos", "brilho", 25 + (lado > 0),
         elipsoide((x - 0.008, -0.752, 1.171), 0.007, 0.006, 0.007, 0), "cabeca")
 
-# Pernas em cápsulas com joelho/cotovelo deslocado: volumes arredondados e flexionados.
+# Pernas em segmentos independentes: seção elíptica, junta integrada e patas plantígradas.
 for k, pe in enumerate(PERNAS):
     hx, hy, hz = pe["H"]
     grp = 10 + k
-    joelho_y = hy + (0.06 if pe["dianteira"] else -0.10)
+    joelho_y = hy + (0.08 if pe["dianteira"] else -0.12)
+    joelho_z = 0.44 if pe["dianteira"] else 0.43
     tornozelo_y = hy - 0.07
-    coxa = juntar(
-        elipsoide((hx, hy + (0.035 if pe["dianteira"] else -0.03), 0.54), 0.145 if pe["dianteira"] else 0.17, 0.18, 0.23, 2),
-        tubo_afinado((hx, hy, hz), (hx, joelho_y, 0.42), 0.135, 0.095, 10),
-        elipsoide((hx, joelho_y, 0.40), 0.105, 0.115, 0.12, 2),
-        tubo_afinado((hx, joelho_y, 0.40), (hx, tornozelo_y, 0.14), 0.095, 0.072, 10),
-        elipsoide((hx, tornozelo_y, 0.15), 0.078, 0.10, 0.10, 2),
-    )
-    add("perna%d" % k, "corpo", "pelo", grp, coxa, "perna", perna=k)
-    if pe["dianteira"]:
-        add("tufo_cotovelo%d" % k, "corpo", "pelo_escuro", grp,
-            tubo_afinado((hx, joelho_y - 0.015, 0.42), (hx, joelho_y - 0.060, 0.49), 0.032, 0.004, 5),
-            "perna", perna=k)
-    px, py = hx, tornozelo_y - 0.045
-    # Pata baixa, comprida no eixo frontal (-Y), em pelo marrom contínuo.
-    add("pata%d" % k, "corpo", "pelo", grp, juntar(
-        elipsoide((px, py, 0.073), 0.115, 0.19, 0.070, 2),
-        elipsoide((px, py - 0.105, 0.060), 0.112, 0.095, 0.052, 2)), "perna", perna=k)
+    tornozelo_z = 0.14
+    pe.update(K=(hx, joelho_y, joelho_z), A=(hx, tornozelo_y, tornozelo_z))
+    coxa = juntar(elipsoide((hx, hy + (0.02 if pe["dianteira"] else -0.03), 0.57),
+                            0.135 if pe["dianteira"] else 0.15, 0.17, 0.22, 2),
+                  tubo_eliptico(pe["H"], pe["K"], (0.14 if pe["dianteira"] else 0.15, 0.13), (0.10, 0.085)))
+    add("coxa%d" % k, "corpo", "pelo", grp, coxa, "perna", perna=k, segmento="coxa")
+    canela = juntar(tubo_eliptico(pe["K"], pe["A"], (0.10, 0.085), (0.08, 0.07)),
+                     elipsoide(pe["K"], 0.092, 0.085, 0.095, 1))
+    add("canela%d" % k, "corpo", "pelo", grp, canela, "perna", perna=k, segmento="canela")
+    px, py = hx, tornozelo_y - 0.02
+    # 23 x 32 x 12 cm no espaço físico; sola horizontal e calcanhar integral.
+    pata = juntar(elipsoide((px, py, 0.061), 0.115, 0.16, 0.061, 2),
+                  elipsoide((px, py + 0.075, 0.058), 0.105, 0.085, 0.058, 2))
+    add("pata%d" % k, "corpo", "pelo", grp, pata, "perna", perna=k, segmento="pata")
     for j, dx in enumerate((-0.058, -0.019, 0.019, 0.058)):
         add("garra%d_%d" % (k, j), "olhos", "garra", 20 + j,
-            elipsoide((px + dx, py - 0.18, 0.035), 0.014, 0.031, 0.016, 1), "perna", perna=k)
+            elipsoide((px + dx, py - 0.16, 0.031), 0.014, 0.031, 0.016, 1), "perna", perna=k, segmento="pata")
+
+if VARIANTE == "elderBear":
+    # Juba curta e fina na axila; acessórios ficam presos à superfície do dorso e à cabeça.
+    add("juba_centro", "corpo", "pelo_escuro", 8, elipsoide((0.0, -0.36, 0.99), 0.27, 0.16, 0.22, 2))
+    for i, (x, z) in enumerate(((-0.24, 0.97), (-0.19, 1.12), (0.19, 1.12), (0.24, 0.97), (-0.13, 1.22), (0.13, 1.22))):
+        add("juba_tufo%d" % i, "corpo", "pelo", 8,
+            tubo_afinado((x, -0.35, z), (x * 1.10, -0.39, z + 0.06), 0.052, 0.006, 6))
+    for i, (x, y, z) in enumerate(((-0.04, -0.25, 1.13), (0.04, -0.17, 1.19), (-0.04, -0.09, 1.23), (0.04, -0.01, 1.25), (-0.04, 0.07, 1.22), (0.04, 0.15, 1.18))):
+        add("grisalho_dorso%d" % i, "corpo", "prata", 1, elipsoide((x, y, z), 0.055, 0.010, 0.008, 1))
+    for i in range(3):
+        add("cicatriz_ombro%d" % i, "corpo", "cicatriz", 10 + i,
+            tubo_afinado((-0.31 + i * 0.045, -0.31, 1.01 - i * 0.035), (-0.25 + i * 0.045, -0.34, 1.07 - i * 0.035), 0.012, 0.009, 5))
+    for i, (x, y, z) in enumerate(((-0.14, 0.18, 1.14), (0.00, 0.21, 1.16), (0.14, 0.18, 1.14))):
+        add("pedra_ambar%d" % i, "corpo", "runa", 11, elipsoide((x, y, z), 0.048, 0.050, 0.036, 0))
+    for lado in (-1, 1):
+        add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0),
+            elipsoide((lado * 0.075, -0.885, 0.935), 0.022, 0.025, 0.045, 1), "cabeca")
 
 
 # ------------------------------------------------------------------ poses (locais; base no z = 0)
@@ -282,49 +343,112 @@ def Ry_em(a, p):
     return T(p) @ Matrix.Rotation(a, 4, "Y") @ T((-p[0], -p[1], -p[2]))
 
 
-ANIMS = {"parado": (4, 4, True), "andar": (6, 10, True), "atacar": (6, 12, False), "morrer": (6, 10, False)}
+ANIMS = {"parado": (8, 4 if VARIANTE == "caveBear" else 3, True),
+         "andar": (8, 8 if VARIANTE == "caveBear" else 6, True),
+         "atacar": (9, 12 if VARIANTE == "caveBear" else 10, False),
+         **({"atacar2": (12, 12, False)} if VARIANTE == "elderBear" else {}),
+         "morrer": (10 if VARIANTE == "caveBear" else 12, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 2}
-AMP_PASSO = 0.30                                                  # rad, amplitude da passada
-ANGULO_PATA_ATAQUE = [0.0, 0.55, -0.85, -0.45, -0.15, 0.0]        # rad, pata dianteira: ergue, golpeia, recolhe
-CABECA_ATAQUE = [-0.10, -0.20, 0.38, 0.22, 0.08, 0.0]             # rad, cabeca: recua, abaixa no golpe
-AVANCO_ATAQUE = [0.0, -0.02, -0.07, -0.04, -0.01, 0.0]            # m, tronco avanca para -Y
-TOMBAR_MORTE = [0.0, 0.35, 0.80, 1.20, 1.45, 1.57]                # rad, tomba de lado (giro em torno de Y)
-CABECA_MORTE = [0.0, 0.10, 0.25, 0.40, 0.50, 0.60]                # rad, cabeca cai
-PIVO_MORTE = (0.0, 0.0, 0.55)
+GOLPE_QUADRO = {"atacar": 4, **({"atacar2": 7} if VARIANTE == "elderBear" else {})}
+TOMBAR_MORTE = ([0.0, 0.04, 0.12, 0.25, 0.44, 0.78, 1.22, 1.536, 1.536, 1.536] if VARIANTE == "caveBear" else
+                [0.0, 0.04, 0.10, 0.20, 0.35, 0.58, 0.88, 1.20, 1.536, 1.536, 1.536, 1.536])
+CABECA_MORTE = ([0.0, 0.02, 0.05, 0.12, 0.22, 0.35, 0.49, 0.55, 0.57, 0.57] if VARIANTE == "caveBear" else
+                [0.0, 0.02, 0.05, 0.10, 0.18, 0.28, 0.40, 0.50, 0.55, 0.58, 0.60, 0.60])
+PIVO_MORTE = (0.0, 0.03, 0.56)
 
 
 def corpo_T(anim, f):
     if anim == "parado":
-        return T((0, 0, [0.0, 0.008, 0.012, 0.006][f]))
+        q = 2 * math.pi * f / 8
+        amp = 0.012 if VARIANTE == "caveBear" else 0.008
+        bob = 0.008 if VARIANTE == "caveBear" else 0.0056
+        s = 1.0 + amp * math.sin(q)
+        return Matrix.Diagonal(Vector((s, s, 1.0, 1.0))) @ T((0, 0, bob * math.sin(q)))
     if anim == "andar":
-        # Alterna carga entre lados; o tronco acompanha a passada com leve balanço e compressão.
-        phase = 2 * math.pi * f / 6
-        return T((0.018 * math.sin(phase), 0, 0.018 + 0.022 * (1 - math.cos(2 * phase)) / 2)) @ Ry_em(0.035 * math.sin(phase), (0, 0.05, 0.78))
+        z = [0, -0.01, -0.02, 0, 0, -0.01, -0.02, 0][f]
+        phase = 2 * math.pi * f / 8
+        roll = 3 if VARIANTE == "caveBear" else 2
+        return T((0.0, 0.0, z)) @ Ry_em(math.radians(roll) * math.sin(phase), (0, 0.05, 0.78))
     if anim == "atacar":
-        return T((0, AVANCO_ATAQUE[f], 0))
+        back = [0, 0.03, 0.06, 0.025, -0.099, -0.07, -0.03, 0.0, 0.0][f]
+        down = [0, 0, -0.04, -0.02, 0.0, -0.01, 0, 0, 0][f]
+        pitch = [0, 0.015, 0.035, 0.02, -0.12, -0.07, -0.03, 0, 0][f]
+        return T((0, back, down)) @ Ry_em(pitch, (0, -0.1, 0.8))
+    if anim == "atacar2":
+        back = [0, 0.025, 0.05, 0.078, 0.078, 0.04, -0.08, -0.155, -0.10, -0.05, -0.02, 0][f]
+        down = [0, -0.01, -0.025, -0.055, -0.055, -0.04, 0, -0.03, -0.06, -0.03, 0, 0][f]
+        tilt = [0, 0, 0, -0.04, 0.10, 0.12, 0.08, -0.18, -0.10, -0.05, 0, 0][f]
+        return T((0, back, down)) @ Ry_em(tilt, (0, -0.1, 0.8))
     return Matrix.Identity(4)
 
 
 def cabeca_rx(anim, f):
     if anim == "parado":
-        return [0.0, 0.03, 0.05, 0.02][f]
+        return math.radians(0.7) * math.sin(2 * math.pi * (f - 2) / 8)
     if anim == "andar":
-        return 0.03 * math.sin(2 * math.pi * f / 6)
+        atraso = 2 if VARIANTE == "elderBear" else 1
+        amp = 2 if VARIANTE == "caveBear" else 0.5
+        return math.radians(amp) * math.sin(2 * math.pi * (f - atraso) / 8)
     if anim == "atacar":
-        return CABECA_ATAQUE[f]
+        return [0, -0.03, -0.14, -0.10, 0.17, 0.10, 0.04, 0, 0][f]
+    if anim == "atacar2":
+        return [0, -0.02, -0.05, -0.12, -0.10, -0.07, 0.10, 0.28, 0.16, 0.08, 0.02, 0][f]
     return CABECA_MORTE[f]
 
 
-def perna_rx(p, anim, f):
+def ik_angulo(p, dy, dz):
+    """IK planar de dois segmentos no plano YZ; devolve ângulos de coxa e canela."""
+    hx, hy, hz = p["H"]
+    l1 = (Vector(p["K"]) - Vector(p["H"])).length
+    l2 = (Vector(p["A"]) - Vector(p["K"])).length
+    y, z = dy, dz
+    d = max(0.03, min(l1 + l2 - 0.002, math.hypot(y, z)))
+    alpha = math.atan2(y, -z)
+    a = math.acos(max(-1.0, min(1.0, (l1*l1 + d*d - l2*l2) / (2*l1*d))))
+    knee = math.acos(max(-1.0, min(1.0, (l1*l1 + l2*l2 - d*d) / (2*l1*l2))))
+    theta1 = alpha - a
+    theta2 = theta1 + (math.pi - knee)
+    return theta1, theta2 - theta1
+
+
+def alvo_pata(p, anim, f):
+    """Alvo local do tornozelo. A passada segue apoios de seis quadros e arcos de retorno."""
+    ankle = p["A"]
     if anim == "andar":
-        phase = 2 * math.pi * f / 6 + p["fase"]
-        # O cosseno antecipa/recolhe o pé em relação ao arco de balanço; evita que
-        # contato inicial (0) e apoio oposto (3) caiam na mesma pose amostrada.
-        return AMP_PASSO * math.sin(phase) + 0.08 * math.cos(phase) + 0.06 * math.sin(2 * phase)
-    if anim == "atacar" and p["dianteira"]:
-        return ANGULO_PATA_ATAQUE[f] if p["H"][0] > 0 else ANGULO_PATA_ATAQUE[f] * 0.6
-    return 0.0
+        # ordem TE, DE, TD, DD: 2, 0, 3, 1; cada perna voa por dois quadros.
+        inicio = {2: 1, 0: 7, 3: 3, 1: 5}[PERNAS.index(p)]
+        fase = (f - inicio) % 8
+        if fase in (0, 1):
+            t = fase / 2.0
+        stride = 0.24 if VARIANTE == "elderBear" else 0.18
+        y = stride - 2 * stride * t
+            z = (0.08 if p["dianteira"] else 0.07) * math.sin(math.pi * t)
+        else:
+            t = (fase - 2) / 6.0
+            y = -0.18 + 0.36 * t
+            z = 0.0
+        return y, z
+    if anim == "atacar" and p["dianteira"] and p["H"][0] > 0:
+        return [(0,0),(0.03,0),(0.12,0.25),(0.03,0.30),(-0.35,0.12),(-0.25,0.08),(-0.10,0.05),(0,0),(0,0)][f]
+    if anim == "atacar" and p["dianteira"] and p["H"][0] < 0:
+        return [(-0.0,0),(-0.03,0),(-0.03,0),(-0.02,0),(-0.01,0),(-0.01,0),(0,0),(0,0),(0,0)][f]
+    if anim == "atacar2" and p["dianteira"]:
+        # Recuo e duplo golpe; distâncias em unidades-base antes da raiz 1.8 do elderBear.
+        return [(0,0),(0.025,0),(0.05,0),(0.078,0),(0.078,0.133),(0.06,0.133),(-0.13,0.04),(-0.16,0.0),(-0.10,0),(-0.05,0),(0,0),(0,0)][f]
+    return 0.0, 0.0
+
+
+def angulos_perna(p, anim, f):
+    if anim in ("andar", "atacar", "atacar2"):
+        fy, fz = alvo_pata(p, anim, f)
+        hx, hy, hz = p["H"]
+        ax, ay, az = p["A"]
+        # Alvo de tornozelo em relação ao quadril. Para pernas de apoio, compensa o recuo do tronco.
+        if anim in ("atacar", "atacar2"):
+            torso = corpo_T(anim, f).translation.y
+            fy -= torso
+        return ik_angulo(p, (ay + fy) - hy, (az + fz) - hz)
+    return 0.0, 0.0
 
 
 def matrizes(anim, f):
@@ -336,12 +460,24 @@ def matrizes(anim, f):
         if p["tipo"] == "fixo":
             mats.append(Matrix.Identity(4))
         elif p["tipo"] == "corpo":
-            mats.append(G @ corpo)
+            squash = (Matrix.Diagonal(Vector((1.0, 0.95, 1.0, 1.0)))
+                      if anim == "morrer" and VARIANTE == "elderBear" and f in (8, 9) else Matrix.Identity(4))
+            mats.append(G @ corpo @ squash)
         elif p["tipo"] == "cabeca":
             mats.append(G @ corpo @ Rx_em(cabeca_rx(anim, f), PIVO_PESCOCO))
         else:
             pe = PERNAS[p["perna"]]
-            mats.append(G @ corpo @ Rx_em(perna_rx(pe, anim, f), pe["H"]))
+            a1, a2 = angulos_perna(pe, anim, f)
+            coxa = Rx_em(a1, pe["H"])
+            canela = coxa @ Rx_em(a2, pe["K"])
+            pivo_pata = canela @ Rx_em(-(a1 + a2), pe["A"])
+            if p.get("segmento") == "coxa":
+                limb = coxa
+            elif p.get("segmento") == "canela":
+                limb = canela
+            else:
+                limb = pivo_pata
+            mats.append(G @ corpo @ limb)
     if anim == "morrer":
         zs = []
         for p, M in zip(PARTES, mats):
@@ -416,13 +552,24 @@ for p in PARTES:
     ob["layer"], ob["only"], ob["grp"] = p["layer"], "", p["grp"]
     PARTS.append(ob)
 
+RAIZ_URSO = None
+if VARIANTE == "elderBear":
+    RAIZ_URSO = bpy.data.objects.new("elderBear_root_scale_1_8", None)
+    coll.objects.link(RAIZ_URSO)
+    RAIZ_URSO.scale = (1.8, 1.8, 1.8)
+    for ob in PARTS:
+        ob.parent = RAIZ_URSO
+
 # ------------------------------------------------------------------ camera: escala fisica, pe no pivo
 pontos = []
 for anim, (nf, _, _) in ANIMS.items():
     for f in range(nf):
         for p, M in zip(PARTES, matrizes(anim, f)):
             for x, y, z in p["malha"][0]:
-                pontos.append(tuple(M @ Vector((x, y, z))))
+                v = M @ Vector((x, y, z))
+                if VARIANTE == "elderBear":
+                    v *= 1.8
+                pontos.append(tuple(v))
 pontos = np.array(pontos, np.float64)
 PIPE = PP.Pipeline(ESTILO, PARTS, os.path.join(OUTDIR, "_tmp_%s_%s.png" % (ESPECIE, TAG)))
 PIPE.camera_iso(pontos)                                # confere que a silhueta cabe na celula (altura)
@@ -433,11 +580,20 @@ PIPE.modo = "livre"
 def checar_largura(pts):
     """Largura: em todas as 8 direcoes de giro, a silhueta tem de caber na celula (sem corte horizontal)."""
     worst = 0.0
+    detalle = None
     for k in range(8):
         Rk = np.array(Matrix.Rotation(k * math.pi / 4, 3, "Z"))
         q = pts @ Rk.T
         xs = PIPE.ppu * (q @ PIPE.right_np) + TILE / 2
-        worst = max(worst, float(xs.max() - TILE + 0.5), float(0.5 - xs.min()))
+        exceso = max(float(xs.max() - TILE + 0.5), float(0.5 - xs.min()))
+        if exceso > worst:
+            worst, detalle = exceso, (k, float(xs.min()), float(xs.max()))
+    print("ANCHO", detalle, flush=True)
+    if detalle:
+        k, _, _ = detalle
+        q = pts @ np.array(Matrix.Rotation(k * math.pi / 4, 3, "Z")).T
+        xs = PIPE.ppu * (q @ PIPE.right_np) + TILE / 2
+        print("PONTO_MIN", pts[int(xs.argmin())].tolist(), flush=True)
     if worst > 0.5:                                    # meio pixel de folga: borda sem anti-alias
         raise ValueError("silhueta corta na horizontal em %.2f px" % worst)
     print("LARGURA ok", flush=True)
@@ -471,7 +627,7 @@ for anim in ANIMS_EXEC:
         yaw = yaw_para(dname)
         for f in range(nf):
             for M, ob in zip(matrizes(anim, f), PARTS):
-                ob.matrix_world = Matrix.Rotation(yaw, 4, "Z") @ M
+                ob.matrix_basis = Matrix.Rotation(yaw, 4, "Z") @ M
             PIPE.set_attrs()
             partes = [PIPE.estagio(CAMADAS, camada)[0] for camada in CAMADAS]
             partes = [meia_tinta(r) if c == "sombra_meia" else r for c, r in zip(CAMADAS, partes)]
@@ -490,17 +646,18 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
         "dirs": "8",
         "direcoes": DIRS,
         "escala": ESCALA_JOGO,
-        "altura_m": 1.31,
+        "altura_m": 1.31 if VARIANTE == "caveBear" else 2.36,
         "camadas": CAMADAS,
         "escala_fisica": {"ppu_por_metro_96": PP.PPU_REF_96, "ppu_tile": PIPE.ppu, "origem_y": PIPE.origin_y},
         "anims": {a: {"frames": ANIMS[a][0], "fps": ANIMS[a][1], "loop": ANIMS[a][2],
                       **({"golpe_quadro": GOLPE_QUADRO[a]} if a in GOLPE_QUADRO else {})} for a in ANIMS},
         "paleta": sorted([list(c) for c in ESTILO.paleta]),
         "paleta_max": PP.PALETA_MAX,
-        "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas "
-                "(sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido.",
+        "nota": ("caveBear segmentado com patas plantigradas, IK planar, apoio de seis quadros e ataque com impacto no quadro 4; 8 direcoes renderizadas sem espelho."
+                 if VARIANTE == "caveBear" else
+                 "elderBear herda malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, pedras ambar, sem cogumelos ou musgo; atacar2 com impacto no quadro 7."),
     }
-    with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(REPO, "art-source", "monsters", ESPECIE, "spec.json"), "w", encoding="utf-8") as fh:
         json.dump(spec, fh, indent=1, ensure_ascii=False)
 tmp = PIPE.tmp
 if os.path.exists(tmp):

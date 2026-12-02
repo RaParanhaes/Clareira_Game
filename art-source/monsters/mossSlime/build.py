@@ -167,7 +167,7 @@ add("sombra_meia", "sombra_meia", "sombra_meia", 10, elipsoide((0.0, 0.0, 0.001)
 add("sombra", "sombra", "sombra", 8, elipsoide((0.0, 0.0, 0.004), 0.22, 0.15, 0.002, 1), "fixo")
 add("casca", "corpo", "gelatina", 1, gelatina())
 # nucleo: disco medio centralizado (um pouco acima do meio), na camada propria, com bordas tramadas
-add("nucleo", "nucleo", "nucleo", 6, elipsoide(sobre_superficie(math.radians(-90), 0.205, 0.004), 0.05, 0.012, 0.035, 1), "rosto")
+add("nucleo", "nucleo", "nucleo", 6, elipsoide(sobre_superficie(math.radians(-90), 0.205, 0.004), 0.05, 0.012, 0.035, 1), "nucleo")
 PEDRAS = [(math.radians(-30), 0.34, 0.030, "pedra_escura"), (math.radians(-160), 0.22, 0.026, "pedra_escura"),
           (math.radians(-45), 0.10, 0.024, "pedra_escura")]
 for i, (th, z, r, mat) in enumerate(PEDRAS):
@@ -227,26 +227,29 @@ def escala(sz):
 
 
 def pose(anim, f):
-    if anim == "parado":                      # pulsar: inspira e expira, base fixa
-        return escala([1.00, 1.05, 1.00, 0.96][f])
-    if anim == "andar":                       # esticar e saltar: agacha, estica, sobe, cai
-        sz = [0.85, 1.15, 1.10, 0.85, 1.08, 0.97][f]
-        hop = [0.0, 0.03, 0.06, 0.0, 0.02, 0.0][f]
-        return Matrix.Translation(Vector((0, 0, hop))) @ escala(sz)
-    if anim == "atacar":                      # bote: recua, avanca (golpe no quadro 2), recolhe
-        sz = [0.80, 1.20, 1.10, 1.00][f]
-        y = [0.02, -0.10, -0.16, -0.04][f]
-        return Matrix.Translation(Vector((0, y, 0))) @ escala(sz)
-    if anim == "morrer":                      # derreter: achata e alarga ate virar poca
-        sz = [1.00, 0.82, 0.60, 0.42, 0.28, 0.16][f]
-        alarga = [1.00, 1.12, 1.28, 1.45, 1.60, 1.80][f]
-        return Matrix.Diagonal(Vector((alarga, alarga, sz, 1)))
+    if anim == "parado":                      # oito batidas suaves; base e sombra ficam ancoradas
+        sz = 1.0 + 0.02 * math.sin(2 * math.pi * f / 8)
+        return escala(sz)
+    if anim == "andar":                       # um salto por ciclo, compressao, arco, pouso e recuperacao
+        sz = [1.00, 0.80, 1.20, 1.10, 1.00, 1.12, 0.72, 0.90][f]
+        hop = [0, 0, 0.02, 0.07, 0.10, 0.06, 0, 0][f]
+        lean = [0, -4, 8, 10, 6, 12, 4, 0][f]
+        return Matrix.Translation(Vector((0, 0, hop))) @ Matrix.Rotation(math.radians(lean), 4, "X") @ escala(sz)
+    if anim == "atacar":                      # antecipa, alonga no impacto q4, comprime no contato
+        sz = [1.00, 0.84, 0.70, 1.10, 1.25, 0.65, 0.85, 1.05, 1.00][f]
+        y = [0, 0.02, 0.04, -0.08, -0.18, -0.08, -0.02, 0, 0][f]
+        z = [0, 0, 0, 0.02, 0.05, 0, 0, 0, 0][f]
+        lean = [0, 0, 0, 12, 20, 8, 3, 0, 0][f]
+        return Matrix.Translation(Vector((0, y, z))) @ Matrix.Rotation(math.radians(lean), 4, "X") @ escala(sz)
+    if anim == "morrer":                      # corpo coeso que espalha em poça baixa, com núcleo afundado
+        sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
+        return Matrix.Diagonal(Vector((1 / math.sqrt(sz), 1 / math.sqrt(sz), sz, 1)))
     raise ValueError(anim)
 
 
-ANIMS = {"parado": (4, 4, True), "andar": (6, 10, True), "atacar": (4, 12, False), "morrer": (6, 10, False)}
+ANIMS = {"parado": (8, 4, True), "andar": (8, 10, True), "atacar": (9, 12, False), "morrer": (10, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 2}
+GOLPE_QUADRO = {"atacar": 4}
 
 # ------------------------------------------------------------------ camera: escala fisica, pe no pivo
 pontos = []
@@ -288,10 +291,17 @@ def pousar(M_local, yaw, grupo):
             ob.matrix_world = M
 
 
-def pousar_todos(M_local, yaw):
+def pousar_todos(M_local, yaw, anim, f):
     pousar(M_local, yaw, "corpo")
     pousar(M_local, yaw, "rosto")
     pousar(M_local, yaw, "fixo")
+    nf = ANIMS[anim][0]
+    nucleo = pose(anim, (f - 1) % nf)
+    deslocamento = nucleo.translation - M_local.translation
+    if deslocamento.length > 0.02:
+        deslocamento.length = 0.02
+    nucleo.translation = M_local.translation + deslocamento
+    pousar(nucleo, yaw, "nucleo")
 
 
 def borda_tramada(rgba):
@@ -319,7 +329,7 @@ for anim in ANIMS_EXEC:
     for dname in DIRS:
         cels = []
         for f in range(nf):
-            pousar_todos(pose(anim, f), yaw_para(dname))
+            pousar_todos(pose(anim, f), yaw_para(dname), anim, f)
             PIPE.set_attrs()
             partes = [PIPE.estagio(CAMADAS, camada)[0] for camada in CAMADAS]
             partes = [meia_tinta(r) if c == "sombra_meia" else borda_tramada(r) if c == "nucleo" else r

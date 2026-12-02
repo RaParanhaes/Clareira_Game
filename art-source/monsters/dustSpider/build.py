@@ -98,28 +98,32 @@ def elipsoide(c, rx, ry, rz, sub=1):
     return orientar([(c[0] + x * rx, c[1] + y * ry, c[2] + z * rz) for x, y, z in v], f)
 
 
-def tubo(a, b, r, lados=6):
-    """Cilindro de raio r entre os pontos a e b, com tampas (corpo de perna)."""
+def tubo(a, b, r, lados=12, r_b=None):
+    """Segmento afunilado, com anéis elípticos e junta curta sobreposta."""
     a, b = np.array(a, np.float64), np.array(b, np.float64)
+    r_b = r if r_b is None else r_b
     w = (b - a) / np.linalg.norm(b - a)
     ref = np.array([0, 0, 1.0]) if abs(w[2]) < 0.9 else np.array([1.0, 0, 0])
     u = np.cross(w, ref)
     u /= np.linalg.norm(u)
     v = np.cross(w, u)
     verts = []
-    for ponta in (a, b):
+    for t, ponta, raio in ((0.0, a, r), (0.35, a * 0.65 + b * 0.35, r * 0.74 + r_b * 0.26),
+                           (0.70, a * 0.30 + b * 0.70, r * 0.30 + r_b * 0.70), (1.0, b, r_b)):
         for j in range(lados):
             t = 2 * math.pi * j / lados
-            verts.append(tuple(ponta + r * (math.cos(t) * u + math.sin(t) * v)))
-    verts.append(tuple(a))
-    verts.append(tuple(b))
+            verts.append(tuple(ponta + raio * (math.cos(t) * u + math.sin(t) * v)))
+    verts.extend((tuple(a), tuple(b)))
     faces = []
-    ca, cb = 2 * lados, 2 * lados + 1
+    ca, cb = 4 * lados, 4 * lados + 1
+    for ring in range(3):
+        for j in range(lados):
+            j2 = (j + 1) % lados
+            faces.append((ring*lados+j, ring*lados+j2, (ring+1)*lados+j2, (ring+1)*lados+j))
     for j in range(lados):
         j2 = (j + 1) % lados
-        faces.append((j, j2, lados + j2, lados + j))
         faces.append((ca, j2, j))
-        faces.append((cb, lados + j, lados + j2))
+        faces.append((cb, 3*lados+j, 3*lados+j2))
     return orientar(verts, faces)
 
 
@@ -137,8 +141,8 @@ PARTES = []          # dicts: nome, layer, mat, grp, malha, tipo ("fixo" | "corp
 PERNAS = []          # 8 pivos: attach A, lado (-1/+1), fase (0 ou pi), dianteira (bool)
 
 
-def add(nome, layer, mat, grp, malha, tipo="corpo", perna=None):
-    PARTES.append(dict(nome=nome, layer=layer, mat=mat, grp=grp, malha=malha, tipo=tipo, perna=perna))
+def add(nome, layer, mat, grp, malha, tipo="corpo", perna=None, segmento=None):
+    PARTES.append(dict(nome=nome, layer=layer, mat=mat, grp=grp, malha=malha, tipo=tipo, perna=perna, segmento=segmento))
 
 
 # sombra de contato no chao (so gira com a direcao)
@@ -155,7 +159,7 @@ OLHOS = [((-0.030, -0.130, 0.118), 0.034), ((0.030, -0.130, 0.118), 0.034),
 for i, (c, r) in enumerate(OLHOS):
     add("olho%d" % i, "olhos", "olho", 4 + i, elipsoide(c, r, r, r, 1))
 
-# 8 patas: 4 de cada lado, cada uma com femur (A -> joelho) e tibia (joelho -> pe), no mesmo grupo
+# 8 patas articuladas: coxa, femur, tibia e tarso independentes; L1-L4/R1-R4 da frente para tras.
 ANCORAS = [-0.10, -0.07, -0.03, 0.00]                  # posicao em Y das 4 insercoes no cefalotorax
 ESPALHO = [-0.13, -0.05, 0.04, 0.12]                  # deslocamento em Y do pe em relacao a insercao
 k = 0
@@ -163,11 +167,18 @@ for lado in (-1, 1):
     for i in range(4):
         ya, sp = ANCORAS[i], ESPALHO[i]
         A = (lado * 0.050, ya, 0.100)
-        J = (lado * 0.20, ya + 0.5 * sp, 0.13)
+        C = (lado * 0.080, ya + 0.015, 0.100)
+        J = (lado * 0.17, ya + 0.5 * sp, 0.11)
+        TARS = (lado * 0.26, ya + 0.92 * sp, 0.045)
         P = (lado * 0.29, ya + 1.15 * sp, 0.012)
-        malha = juntar(tubo(A, J, 0.024), tubo(J, P, 0.019), elipsoide(J, 0.027, 0.027, 0.027, 0))
-        PERNAS.append(dict(A=A, lado=lado, fase=0.0 if (i + (lado > 0)) % 2 == 0 else math.pi, dianteira=i < 2))
-        add("perna%d" % k, "corpo", "perna", 10 + k, malha, "perna", perna=k)
+        PERNAS.append(dict(A=A, C=C, J=J, T=TARS, P=P, lado=lado, dianteira=i < 2,
+                           grupo="A" if (lado == -1 and i in (0, 2)) or (lado == 1 and i in (1, 3)) else "B"))
+        segmentos = (("coxa", A, C, 0.022, 0.018), ("femur", C, J, 0.022, 0.016),
+                     ("tibia", J, TARS, 0.016, 0.008), ("tarso", TARS, P, 0.008, 0.006))
+        for nome, a, b, ra, rb in segmentos:
+            malha = tubo(a, b, ra, 12, rb)
+            add("perna%d_%s" % (k, nome), "corpo", "perna", 10 + k, malha, "perna", perna=k, segmento=nome)
+        add("junta%d" % k, "corpo", "perna", 10 + k, elipsoide(J, 0.020, 0.020, 0.020, 0), "perna", perna=k, segmento="tibia")
         k += 1
 
 # ------------------------------------------------------------------ poses (locais; base no z = 0)
@@ -187,41 +198,41 @@ def Ry_em(a, p):
     return T(p) @ Matrix.Rotation(a, 4, "Y") @ T((-p[0], -p[1], -p[2]))
 
 
-ANIMS = {"parado": (4, 4, True), "andar": (6, 10, True), "atacar": (4, 12, False), "morrer": (6, 10, False)}
+ANIMS = {"parado": (8, 4, True), "andar": (8, 12, True), "atacar": (8, 12, False), "morrer": (10, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 2}
-AMP_PASSO = 0.30                                       # rad, amplitude da passada
-ABRIR_ATAQUE = [0.0, 0.30, 0.50, 0.20]                # patas dianteiras abrem no bote (golpe no quadro 2)
-LUNGA_ATAQUE = [0.0, -0.02, -0.06, -0.03]             # m, corpo avanca para -Y
-FLEXAO_MORTE = [0.0, 0.25, 0.55, 0.85, 1.05, 1.15]    # rad, patas encolhem para dentro
-VIRAR_MORTE = [0.0, 0.5, 1.0, 1.6, 2.3, 3.0]          # rad, vira de costas em torno de X
+GOLPE_QUADRO = {"atacar": 4}
+FLEXAO_MORTE = [0.0, 0.35, 0.55, 0.75, 0.95, 1.10, 1.20, 1.22, 1.22, 1.22]
+VIRAR_MORTE = [0.0, 0.12, 0.30, 0.58, 0.88, 1.18, 1.42, 1.58, 1.658, 1.658]
 PIVO_MORTE = (0.0, 0.0, 0.09)
 
 
 def local_corpo(anim, f):
     if anim == "parado":
-        return Matrix.Diagonal(Vector((1.0, 1.0, [1.0, 1.04, 1.02, 0.98][f], 1.0)))
+        z = 1.0 + 0.005 * math.sin(2 * math.pi * f / 8)
+        return Matrix.Diagonal(Vector((1 / math.sqrt(z), 1 / math.sqrt(z), z, 1)))
     if anim == "andar":
-        return T((0, 0, [0.0, 0.008, 0.004, 0.0, 0.008, 0.004][f]))
+        return T((0, 0, [0.0, 0.002, 0.004, 0.0, 0.0, 0.002, 0.004, 0.0][f]))
     if anim == "atacar":
-        return T((0, LUNGA_ATAQUE[f], 0))
+        return T((0, [0.0, 0.01, 0.02, 0.0, -0.04, -0.07, -0.04, 0.0][f], [0,0,-0.01,0,0.015,0,0,0][f]))
     return Matrix.Identity(4)                          # morrer: so o giro global
 
 
 def angulo_perna(p, anim, f):
-    """Angulo de giro (em Z, em torno da insercao) de uma pata."""
-    lado = p["lado"]
-    if anim == "parado":
-        return lado * [0.0, 0.05, 0.0, -0.05][f]
+    """Giro limitado da coxa; a marcha em grupos evita abrir todas as patas juntas."""
     if anim == "andar":
-        return AMP_PASSO * math.sin(2 * math.pi * f / 6 + p["fase"])
-    if anim == "atacar":
-        return lado * ABRIR_ATAQUE[f] if p["dianteira"] else 0.0
-    return -lado * FLEXAO_MORTE[f]                     # morrer
+        swing = (f in (5, 6, 7)) if p["grupo"] == "A" else (f in (1, 2, 3))
+        k = (f - (5 if p["grupo"] == "A" else 1)) % 8
+        return math.radians(12) * (math.sin(math.pi * k / 3) if swing else math.cos(math.pi * f / 4))
+    if anim == "atacar" and p["dianteira"]:
+        vals = [0.12, 0.45, 0.61, 0.35, -0.45, -0.20, 0.0, 0.0]
+        return vals[f] * (1 if p["lado"] > 0 else 0.8)
+    if anim == "morrer":
+        return -p["lado"] * FLEXAO_MORTE[f]
+    return 0.0
 
 
 def global_morte(f):
-    return Rx_em(VIRAR_MORTE[f], PIVO_MORTE)
+    return Ry_em(VIRAR_MORTE[f], PIVO_MORTE)
 
 
 def matrizes(anim, f):
@@ -235,7 +246,33 @@ def matrizes(anim, f):
         elif p["tipo"] == "corpo":
             mats.append(G @ corpo)
         else:
-            L = corpo @ Rz_em(angulo_perna(PERNAS[p["perna"]], anim, f), PERNAS[p["perna"]]["A"])
+            leg = PERNAS[p["perna"]]
+            base = Rz_em(angulo_perna(leg, anim, f), leg["A"])
+            joint = (math.radians(25) if anim == "andar" and
+                     ((leg["grupo"] == "A" and f == 6) or (leg["grupo"] == "B" and f == 2)) else 0.0)
+            if anim == "atacar" and leg["dianteira"]:
+                joint += math.radians(35 if f <= 2 else -10 if f in (3, 4) else 0)
+            if anim == "morrer":
+                joint += FLEXAO_MORTE[f]
+            femur = base @ Rz_em(joint, leg["C"])
+            tibia = femur @ Rz_em(-joint * 0.62, leg["J"])
+            tarso = tibia @ Rz_em(-joint * 0.35, leg["T"])
+            lift = drift = 0.0
+            if anim == "andar":
+                lift_seq = ([0,0,0,0,0,0.015,0.03,0.015] if leg["grupo"] == "A" else
+                            [0,0.015,0.03,0.015,0,0,0,0])
+                lift = lift_seq[f]
+                drift = [0.03,0.02,0,-0.02,-0.03,-0.02,0,0.02][f]
+            elif anim == "atacar" and leg["dianteira"]:
+                lift = [0,0,0,0.015,0.015,0.008,0,0][f]
+            if p.get("segmento") in ("coxa", "femur"):
+                L = base if p["segmento"] == "coxa" else femur
+            elif p.get("segmento") == "tibia":
+                L = T((0, drift, lift)) @ tibia
+            else:
+                L = T((0, drift, lift)) @ tarso
+            if anim in ("andar", "atacar"):
+                L = T((0, -corpo.translation.y, -corpo.translation.z)) @ L
             mats.append(G @ L)
     if anim == "morrer":                               # encosta no chao: menor z das partes moveis vai a zero
         zs = []

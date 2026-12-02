@@ -17,24 +17,24 @@
    "escala": 0.25,
    "anims": {
     "parado": {
-     "frames": 4,
+     "frames": 8,
      "fps": 4,
      "loop": true
     },
     "andar": {
-     "frames": 6,
+     "frames": 8,
      "fps": 10,
      "loop": true
     },
     "atacar": {
-     "frames": 4,
+     "frames": 9,
      "fps": 12,
      "loop": false,
-     "golpe_quadro": 2
+     "golpe_quadro": 4
     },
     "morrer": {
-     "frames": 6,
-     "fps": 10,
+     "frames": 10,
+     "fps": 12,
      "loop": false
     }
    }

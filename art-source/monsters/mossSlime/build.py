@@ -243,7 +243,8 @@ def pose(anim, f):
         return Matrix.Translation(Vector((0, y, z))) @ Matrix.Rotation(math.radians(lean), 4, "X") @ escala(sz)
     if anim == "morrer":                      # corpo coeso que espalha em poça baixa, com núcleo afundado
         sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
-        return Matrix.Diagonal(Vector((1 / math.sqrt(sz), 1 / math.sqrt(sz), sz, 1)))
+        expansao = min(1 / math.sqrt(sz), 1.8)  # limite fisico para manter a base dentro da celula fixa
+        return Matrix.Diagonal(Vector((expansao, expansao, sz, 1)))
     raise ValueError(anim)
 
 
@@ -294,7 +295,12 @@ def pousar(M_local, yaw, grupo):
 def pousar_todos(M_local, yaw, anim, f):
     pousar(M_local, yaw, "corpo")
     pousar(M_local, yaw, "rosto")
-    pousar(M_local, yaw, "fixo")
+    sombra = M_local
+    if anim == "morrer":
+        sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
+        expansao = min(1 / math.sqrt(sz), 1.8)
+        sombra = Matrix.Diagonal(Vector((expansao, expansao, 1.0, 1.0)))
+    pousar(sombra, yaw, "fixo")
     nf = ANIMS[anim][0]
     nucleo = pose(anim, (f - 1) % nf)
     deslocamento = nucleo.translation - M_local.translation

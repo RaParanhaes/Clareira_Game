@@ -283,8 +283,8 @@ YAW_ROSTO = math.atan2(_v.x, -_v.y)
 def pousar(M_local, yaw, grupo):
     if grupo == "rosto":
         M = Matrix.Rotation(YAW_ROSTO, 4, "Z") @ M_local
-    elif grupo == "fixo":                       # sombra: so gira com a direcao, sem pose
-        M = Matrix.Rotation(yaw, 4, "Z")
+    elif grupo == "fixo":                       # sombra acompanha pouso, espalhando no contato
+        M = Matrix.Rotation(yaw, 4, "Z") @ M_local
     else:
         M = Matrix.Rotation(yaw, 4, "Z") @ M_local
     for ob in PARTS:
@@ -295,7 +295,14 @@ def pousar(M_local, yaw, grupo):
 def pousar_todos(M_local, yaw, anim, f):
     pousar(M_local, yaw, "corpo")
     pousar(M_local, yaw, "rosto")
-    sombra = M_local
+    sombra = Matrix.Identity(4)
+    if anim == "andar":
+        # A sombra abre suavemente no pouso e fecha enquanto o corpo sobe.
+        espalha = [1.00, 1.02, 1.08, 1.12, 1.04, 0.96, 0.94, 0.98][f]
+        sombra = Matrix.Diagonal(Vector((espalha, espalha, 1.0, 1.0)))
+    elif anim == "atacar":
+        espalha = [1.00, 0.98, 0.96, 1.02, 1.10, 1.14, 1.08, 1.02, 1.00][f]
+        sombra = Matrix.Diagonal(Vector((espalha, espalha, 1.0, 1.0)))
     if anim == "morrer":
         sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
         expansao = min(1 / math.sqrt(sz), 1.8)

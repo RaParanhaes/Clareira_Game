@@ -399,15 +399,15 @@ def alvo_pata(p, anim, f):
         # ordem TE, DE, TD, DD: 2, 0, 3, 1; cada perna voa por dois quadros.
         inicio = {2: 6, 0: 0, 3: 2, 1: 4}[PERNAS.index(p)]
         fase = (f - inicio) % 8
+        # 18 cm de cada lado; elderBear recebe 1.8x na raiz e percorre 86.4 cm/ciclo.
+        stride = 0.18
         if fase in (0, 1):
             t = fase / 2.0
-            stride = 0.24 if VARIANTE == "elderBear" else 0.18
-            y = -stride + 2 * stride * t
+            y = stride - 2 * stride * t
             z = (0.08 if p["dianteira"] else 0.07) * math.sin(math.pi * t)
         else:
             t = (fase - 2) / 6.0
-            stride = 0.24 if VARIANTE == "elderBear" else 0.18
-            y = stride - 2 * stride * t
+            y = -stride + 2 * stride * t
             z = 0.0
         return y, z
     if anim == "atacar" and p["dianteira"] and p["H"][0] > 0:

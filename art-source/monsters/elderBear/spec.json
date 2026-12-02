@@ -141,11 +141,6 @@
    40
   ],
   [
-   76,
-   108,
-   52
-  ],
-  [
    84,
    62,
    49
@@ -176,11 +171,6 @@
    53
   ],
   [
-   108,
-   140,
-   74
-  ],
-  [
    124,
    91,
    68
@@ -206,11 +196,6 @@
    42
   ],
   [
-   159,
-   108,
-   69
-  ],
-  [
    178,
    176,
    169
@@ -229,11 +214,6 @@
    195,
    180,
    147
-  ],
-  [
-   197,
-   143,
-   89
   ],
   [
    206,
@@ -277,5 +257,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas (sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido."
+ "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1.8; pelo escuro, juba, mechas prateadas, runas âmbar, cicatrizes e garras longas; atacar2 = 2 quadros de recuo  poses do ataque quadrupede do caveBear com impacto reforcado."
 }

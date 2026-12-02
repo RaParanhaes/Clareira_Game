@@ -1,6 +1,6 @@
 """Urso-da-caverna (caveBear), familia urso, fatia D5 do plano masmorra v2.
 
-Urso marrom-escuro, robusto, com focinho mais claro, garras visiveis e um pouco de musgo nos ombros.
+Urso marrom-escuro, robusto, com focinho mais claro e garras visiveis.
 Escala FISICA do personagem A7 (43,92 px/m na celula 96), sem autofit: ombro em ~1,0 m e cabeca em ~1,3 m
 (altura do peito do camponese, que tem ~1,75 m), comprimento ~1,9 m. Pivo na linha 78 (a pegada tem ~0,5 m
 de raio na projecao iso; na linha 84 a base cairia para 100 e cortaria a celula). Sem espelho: 8 direcoes renderizadas.
@@ -51,7 +51,6 @@ MATS = {
     "olho_ambar": dict(r=[(226, 155, 42), (190, 112, 25)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.0),
     "rim": dict(r=[(236, 184, 116), (218, 157, 93)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "focinho": dict(r=[(226, 194, 148), (192, 158, 116)], layer="corpo", w=1.0, dith=0.02, bias=0.0, ao=0.2),
-    "musgo": dict(r=[(108, 140, 74), (76, 108, 52)], layer="corpo", w=1.2, dith=0.02, bias=0.0, ao=0.6),
     "garra": dict(r=[(244, 232, 204), (206, 188, 150)], layer="olhos", w=1.5, dith=0.0, bias=0.0, ao=0.1),
     "olho": dict(r=[(44, 34, 30), (20, 16, 16)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
     "brilho": dict(r=[(255, 252, 236)], layer="olhos", w=3.0, dith=0.0, bias=0.0, ao=0.0),
@@ -224,11 +223,6 @@ for i, (x, y, z, rx, ry) in enumerate((
 )):
     add("rim_topo%d" % i, "corpo", "rim", 9,
         elipsoide((x, y, z), rx, ry, 0.009, 1))
-
-# tufo de musgo: 3 bolinhas irregulares no alto da corcunda (nao um bloco)
-add("musgo0", "corpo", "musgo", 7, elipsoide((-0.10, -0.10, 1.13), 0.050, 0.055, 0.040, 1))
-add("musgo1", "corpo", "musgo", 7, elipsoide((0.02, -0.18, 1.17), 0.040, 0.045, 0.034, 1))
-add("musgo2", "corpo", "musgo", 7, elipsoide((0.09, -0.07, 1.11), 0.032, 0.036, 0.028, 1))
 
 # pescoco, cranio com testa, orelhas redondas, focinho claro, olhos escuros com brilho de 1 px
 add("pescoco", "corpo", "pelo", 2, elipsoide((0.0, -0.40, 0.96), 0.20, 0.22, 0.20, 2), "cabeca")

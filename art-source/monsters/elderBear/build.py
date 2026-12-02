@@ -29,7 +29,6 @@ MATS.update({
     "mecha": dict(r=[(52, 34, 27), (40, 29, 25)], layer="olhos", w=1.0, dith=0.02, bias=0.0, ao=0.2),
     "prata": dict(r=[(178, 176, 169), (153, 154, 152), (128, 132, 132)], layer="olhos", w=1.0, dith=0.05, bias=0.0, ao=0.15),
     "cicatriz": dict(r=[(209, 190, 158), (185, 163, 131)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
-    "cogumelo": dict(r=[(197, 143, 89), (159, 108, 69)], layer="corpo", w=1.0, dith=0.01, bias=0.0, ao=0.1),
     "runa": dict(r=[(157, 105, 42), (129, 80, 32)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     "presa": dict(r=[(230, 216, 186), (195, 180, 147)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
 })
@@ -49,18 +48,6 @@ for i, (x, z) in enumerate(((-0.28, 0.95), (-0.23, 1.12), (0.23, 1.12), (0.28, 0
 for i, (x, y, z) in enumerate(((-0.04, -0.25, 1.13), (0.04, -0.17, 1.19), (-0.04, -0.09, 1.23), (0.04, -0.01, 1.25), (-0.04, 0.07, 1.22), (0.04, 0.15, 1.18))):
     add("grisalho_dorso%d" % i, "corpo", "prata", 1,
         elipsoide((x, y, z), 0.055, 0.010, 0.008, 1))
-
-# Four larger mushrooms remain attached to the original hump.
-for i, (x, y, z, r) in enumerate(((-0.18, 0.10, 1.12, 0.027), (-0.06, 0.14, 1.15, 0.027), (0.06, 0.14, 1.15, 0.027), (0.18, 0.10, 1.12, 0.027))):
-    add("cogumelo_haste%d" % i, "corpo", "cogumelo", 8,
-        elipsoide((x, y, z + r * 0.08), r * 0.18, r * 0.18, r * 0.20, 1))
-    add("cogumelo_chapeu%d" % i, "corpo", "cogumelo", 8,
-        elipsoide((x, y, z + r * 0.22), r * 0.72, r * 0.68, r * 0.24, 1))
-
-# Moss clumps sit on top of the larger hump.
-for i, (x, y, z, r) in enumerate(((-0.14, -0.06, 1.20, 0.047), (0.0, 0.03, 1.24, 0.050), (0.13, 0.11, 1.20, 0.043))):
-    add("musgo_anciao%d" % i, "corpo", "musgo", 8,
-        elipsoide((x, y, z), r, r * 0.85, r * 0.35, 1))
 
 # Three readable pale cuts across the left shoulder.
 for i in range(3):
@@ -126,7 +113,7 @@ SOURCE = SOURCE.replace('''    for p in PARTES:
         anim = "atacar"
     for p in PARTES:
         if p["tipo"] == "fixo":'''.replace('+', ''))
-SOURCE = SOURCE.replace('''    "nota": "urso robusto com tronco voxel-remesh, olho ambar projetado sem emissao, focinho creme, garras e musgo; 8 direcoes renderizadas "
+SOURCE = SOURCE.replace('''    "nota": "urso robusto de pelagem marrom em quatro tons, barriga e focinho claros, mechas dorsais, tufos com normais e rim quente; 8 direcoes renderizadas "
                 "(sem espelho); alfa binario; sombra com meia-tinta (xadrez) e nucleo solido.",'''.replace('+', ''), '''    "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1.8; pelo escuro, juba, mechas prateadas, runas âmbar, cicatrizes e garras longas; atacar2 = 2 quadros de recuo + poses do ataque quadrupede do caveBear com impacto reforcado.",'''.replace('+', ''))
 
 # Fail loudly if upstream caveBear changes the hook points this adapter relies on.

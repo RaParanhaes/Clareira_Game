@@ -32,30 +32,30 @@
  },
  "anims": {
   "parado": {
-   "frames": 4,
-   "fps": 4,
+   "frames": 8,
+   "fps": 3,
    "loop": true
   },
   "andar": {
-   "frames": 6,
-   "fps": 10,
+   "frames": 8,
+   "fps": 6,
    "loop": true
   },
   "atacar": {
-   "frames": 6,
-   "fps": 12,
-   "loop": false,
-   "golpe_quadro": 2
-  },
-  "atacar2": {
-   "frames": 8,
-   "fps": 12,
+   "frames": 9,
+   "fps": 10,
    "loop": false,
    "golpe_quadro": 4
   },
+  "atacar2": {
+   "frames": 12,
+   "fps": 12,
+   "loop": false,
+   "golpe_quadro": 7
+  },
   "morrer": {
-   "frames": 6,
-   "fps": 10,
+   "frames": 12,
+   "fps": 12,
    "loop": false
   }
  },
@@ -257,5 +257,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "mesma malha, rig e poses do caveBear v3 carregados diretamente; escala raiz uniforme 1.8; pelo escuro, juba, mechas prateadas, runas âmbar, cicatrizes e garras longas; atacar2 = 2 quadros de recuo  poses do ataque quadrupede do caveBear com impacto reforcado."
+ "nota": "elderBear herda a malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e grisalho discreto, sem aderecos dorsais; atacar2 com impacto no quadro 7."
 }

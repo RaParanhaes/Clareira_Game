@@ -58,7 +58,7 @@ MATS = {
     "nariz": dict(r=[(38, 30, 28), (18, 14, 14)], layer="olhos", w=2.0, dith=0.0, bias=0.0, ao=0.1),
 }
 if VARIANTE == "elderBear":
-    # Configuração explícita da variante aprovada: focinho marrom, pedra âmbar, sem musgo/cogumelo.
+    # Configuração explícita da variante: focinho marrom e grisalho discreto na pelagem.
     MATS.update({
         "pelo_escuro": dict(r=[(57, 37, 30), (43, 31, 27), (31, 25, 23)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.5),
         "pelo": dict(r=[(91, 61, 47), (73, 50, 40), (56, 40, 34)], layer="corpo", w=1.0, dith=0.10, bias=0.0, ao=0.4),
@@ -243,12 +243,6 @@ add("tronco", "corpo", "pelo", 1, TRONCO_ORGANICO)
 add("costas", "corpo", "pelo_escuro", 1, elipsoide((0.0, 0.03, 1.02), 0.30, 0.48, 0.115, 2))
 add("barriga", "corpo", "pelo_claro", 8, elipsoide((0.0, 0.12, 0.62), 0.27, 0.43, 0.12, 2))
 add("cauda", "corpo", "pelo_claro", 1, elipsoide((0.0, 0.70, 0.76), 0.065, 0.065, 0.065, 1))
-add("luz_ombro", "corpo", "rim", 9, elipsoide((-0.12, -0.20, 1.12), 0.07, 0.22, 0.02, 1))
-
-# Mechas de um pixel acompanham o dorso; geometry is part of the normal pass.
-for i, x in enumerate((-0.16, -0.10, -0.035, 0.035, 0.10, 0.16)):
-    add("mecha_dorso%d" % i, "corpo", "mecha", 2,
-        tubo_afinado((x, -0.02, 1.18), (x + 0.05, 0.18, 1.16), 0.012, 0.008, 5))
 
 # Small pointed tufts break the outline at the nape, shoulders and hindquarters.
 for i, (a, b) in enumerate((
@@ -261,14 +255,6 @@ for i, (a, b) in enumerate((
 )):
     add("tufo_corpo%d" % i, "corpo", "pelo_escuro", 9,
         tubo_afinado(a, b, 0.045, 0.005, 5))
-
-# Warm rim accents trace the top of the shoulder and nape without changing the pose.
-for i, (x, y, z, rx, ry) in enumerate((
-    (-0.23, -0.37, 1.205, 0.018, 0.13), (0.23, -0.37, 1.205, 0.018, 0.13),
-    (-0.12, -0.50, 1.29, 0.015, 0.07), (0.12, -0.50, 1.29, 0.015, 0.07),
-)):
-    add("rim_topo%d" % i, "corpo", "rim", 9,
-        elipsoide((x, y, z), rx, ry, 0.009, 1))
 
 # pescoco, cranio com testa, orelhas redondas, focinho claro, olhos escuros com brilho de 1 px
 add("pescoco", "corpo", "pelo", 2, elipsoide((0.0, -0.40, 0.96), 0.20, 0.22, 0.20, 2), "cabeca")
@@ -320,11 +306,6 @@ if VARIANTE == "elderBear":
             tubo_afinado((x, -0.35, z), (x * 1.10, -0.39, z + 0.06), 0.052, 0.006, 6))
     for i, (x, y, z) in enumerate(((-0.04, -0.25, 1.13), (0.04, -0.17, 1.19), (-0.04, -0.09, 1.23), (0.04, -0.01, 1.25), (-0.04, 0.07, 1.22), (0.04, 0.15, 1.18))):
         add("grisalho_dorso%d" % i, "corpo", "prata", 1, elipsoide((x, y, z), 0.055, 0.010, 0.008, 1))
-    for i in range(3):
-        add("cicatriz_ombro%d" % i, "corpo", "cicatriz", 10 + i,
-            tubo_afinado((-0.31 + i * 0.045, -0.31, 1.01 - i * 0.035), (-0.25 + i * 0.045, -0.34, 1.07 - i * 0.035), 0.012, 0.009, 5))
-    for i, (x, y, z) in enumerate(((-0.14, 0.18, 1.14), (0.00, 0.21, 1.16), (0.14, 0.18, 1.14))):
-        add("pedra_ambar%d" % i, "corpo", "runa", 11, elipsoide((x, y, z), 0.048, 0.050, 0.036, 0))
     for lado in (-1, 1):
         add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0),
             elipsoide((lado * 0.075, -0.885, 0.935), 0.022, 0.025, 0.045, 1), "cabeca")
@@ -416,16 +397,17 @@ def alvo_pata(p, anim, f):
     ankle = p["A"]
     if anim == "andar":
         # ordem TE, DE, TD, DD: 2, 0, 3, 1; cada perna voa por dois quadros.
-        inicio = {2: 1, 0: 7, 3: 3, 1: 5}[PERNAS.index(p)]
+        inicio = {2: 6, 0: 0, 3: 2, 1: 4}[PERNAS.index(p)]
         fase = (f - inicio) % 8
         if fase in (0, 1):
             t = fase / 2.0
-        stride = 0.24 if VARIANTE == "elderBear" else 0.18
-        y = stride - 2 * stride * t
+            stride = 0.24 if VARIANTE == "elderBear" else 0.18
+            y = -stride + 2 * stride * t
             z = (0.08 if p["dianteira"] else 0.07) * math.sin(math.pi * t)
         else:
             t = (fase - 2) / 6.0
-            y = -0.18 + 0.36 * t
+            stride = 0.24 if VARIANTE == "elderBear" else 0.18
+            y = stride - 2 * stride * t
             z = 0.0
         return y, z
     if anim == "atacar" and p["dianteira"] and p["H"][0] > 0:
@@ -655,7 +637,7 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
         "paleta_max": PP.PALETA_MAX,
         "nota": ("caveBear segmentado com patas plantigradas, IK planar, apoio de seis quadros e ataque com impacto no quadro 4; 8 direcoes renderizadas sem espelho."
                  if VARIANTE == "caveBear" else
-                 "elderBear herda malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, pedras ambar, sem cogumelos ou musgo; atacar2 com impacto no quadro 7."),
+                 "elderBear herda a malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e grisalho discreto, sem aderecos dorsais; atacar2 com impacto no quadro 7."),
     }
     with open(os.path.join(REPO, "art-source", "monsters", ESPECIE, "spec.json"), "w", encoding="utf-8") as fh:
         json.dump(spec, fh, indent=1, ensure_ascii=False)

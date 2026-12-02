@@ -1,4 +1,4 @@
-// API pública do personagem em camadas (paper doll). Ligada ao jogo só pela flag ?avatar=paperdoll (paperdoll-runtime.mjs).
+// API pública do personagem em camadas (paper doll). Ligada ao jogo por padrão; ?avatar=classic volta ao desenho antigo (paperdoll-runtime.mjs).
 export {
   PAPERDOLL_ASSET_URL, PAPERDOLL_CELL, PAPERDOLL_FACINGS, PAPERDOLL_LAYOUT, PAPERDOLL_PIVOT,
   loadPaperdollManifest, paperdollAtlasUrl, paperdollCellOrigin, paperdollHandSocket,
@@ -12,6 +12,6 @@ export {
   RECOLOR_CHANNELS, appearanceRecolorKey, buildMapping, isIdentityMapping, mappingKey, recolorRGBA,
 } from './recolor.mjs';
 export {
-  PAPERDOLL_DEFAULT_PRELOAD, PAPERDOLL_FLAG_KEY, createPaperdollRuntime, isPaperdollEnabled,
+  PAPERDOLL_CLASSIC_VALUE, PAPERDOLL_DEFAULT_PRELOAD, PAPERDOLL_FLAG_KEY, createPaperdollRuntime, isPaperdollEnabled,
   mapGameStateToPaperdollInput, readPaperdollFlag, tryDrawPaperdollAvatar,
 } from './paperdoll-runtime.mjs';

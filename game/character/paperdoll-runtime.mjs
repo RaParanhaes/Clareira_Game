@@ -1,6 +1,6 @@
 // Ponte entre o jogo e o personagem em camadas (paper doll).
-// Atrás de uma flag: `?avatar=paperdoll` (ou localStorage['clareira.avatar']==='paperdoll') liga;
-// `?avatar=classic` desliga. Sem a flag, nada aqui carrega nem desenha, e o jogo usa o desenho antigo.
+// Ligado por padrão. `?avatar=classic` (ou localStorage['clareira.avatar']==='classic') volta ao desenho antigo;
+// `?avatar=paperdoll` força ligado. Desligado, nada aqui carrega nem desenha.
 // `tryDrawPaperdollAvatar` devolve false sempre que o chamador deve usar o desenho antigo
 // (flag desligada, manifest ainda carregando ou falho, ação sem arte, carga dos atlas da ação falha). Enquanto os atlas de uma
 // ação nova decodificam, o paper doll segura o próprio parado (sempre quente) em vez de trocar para o desenho antigo no meio do gesto.
@@ -11,6 +11,7 @@ import { applyAvatarSurfaceLight } from '../avatar-surface-light.mjs';
 
 export const PAPERDOLL_FLAG_KEY = 'clareira.avatar';
 export const PAPERDOLL_FLAG_VALUE = 'paperdoll';
+export const PAPERDOLL_CLASSIC_VALUE = 'classic';
 // Só parado e andar ficam sempre quentes; as demais animações carregam sob demanda, no primeiro desenho, e o
 // renderizador descarta as ociosas (LRU, `maxAtlasBytes`). Só o traje camponês tem arte em camadas; armadura, manto etc. caem no desenho antigo.
 export const PAPERDOLL_OUTFIT_IDS = Object.freeze(['outfit.commoner', 'outfit.white-base']);
@@ -26,13 +27,13 @@ export function isPaperdollOutfit(appearance) {
 
 export const PAPERDOLL_DEFAULT_PRELOAD = Object.freeze(['parado', 'andar']);
 
-/** URL (?avatar=) vence o armazenamento; valor desconhecido na URL não liga nada. */
+/** Ligado por padrão. URL (?avatar=) vence o armazenamento; só 'classic' desliga, valor desconhecido mantém o padrão. */
 export function readPaperdollFlag({ search = '', storage = null } = {}) {
   let fromUrl = null;
   try { fromUrl = new URLSearchParams(search).get('avatar'); } catch { fromUrl = null; }
   if (fromUrl === PAPERDOLL_FLAG_VALUE) return true;
-  if (fromUrl === 'classic') return false;
-  try { return storage?.getItem?.(PAPERDOLL_FLAG_KEY) === PAPERDOLL_FLAG_VALUE; } catch { return false; }
+  if (fromUrl === PAPERDOLL_CLASSIC_VALUE) return false;
+  try { return storage?.getItem?.(PAPERDOLL_FLAG_KEY) !== PAPERDOLL_CLASSIC_VALUE; } catch { return true; }
 }
 
 /**

@@ -5,7 +5,7 @@
 // (flag desligada, manifest ainda carregando ou falho, ação sem arte, carga dos atlas da ação falha). Enquanto os atlas de uma
 // ação nova decodificam, o paper doll segura o próprio parado (sempre quente) em vez de trocar para o desenho antigo no meio do gesto.
 import { PAPERDOLL_ASSET_URL, loadPaperdollManifest, paperdollAtlasUrl } from './paperdoll-manifest.mjs';
-import { selectPaperdollFrame } from './paperdoll-frames.mjs';
+import { paperdollCycleDistance, selectPaperdollFrame } from './paperdoll-frames.mjs';
 import { createPaperdollRenderer } from './paperdoll-renderer.mjs';
 import { applyAvatarSurfaceLight } from '../avatar-surface-light.mjs';
 
@@ -231,6 +231,27 @@ let paperdollReadyListener = null;
 export function setPaperdollReadyListener(listener) { paperdollReadyListener = typeof listener === 'function' ? listener : null; }
 
 export function isPaperdollEnabled() { return getPaperdollRuntime().isEnabled(); }
+
+/**
+ * Distância por ciclo (tiles) da fase de passada de um ator. Devolve `classicDistance` (o valor do catálogo do
+ * desenho antigo) sempre que o paper doll não vai desenhar o ator: flag desligada, runtime em falha, traje que não
+ * é camponês. Com o paper doll, só andar puro e correr têm valor próprio; andar agachado e andar acenando (arte
+ * antiga, ainda com a passada curta de A7) e qualquer outro caso ficam no valor do catálogo.
+ * `motion`: { running, crouching, gesture }.
+ */
+export function gaitCycleDistance(appearance, motion = {}, classicDistance, { enabled = isPaperdollEnabled(), failed = false } = {}) {
+  if (!enabled || failed || !isPaperdollOutfit(appearance)) return classicDistance;
+  if (motion.crouching) return classicDistance;
+  if (motion.running) return paperdollCycleDistance('correr', classicDistance);
+  if (motion.gesture) return classicDistance;
+  return paperdollCycleDistance('andar', classicDistance);
+}
+
+/** O mesmo, lendo flag e estado do runtime do jogo. */
+export function paperdollGaitCycleDistance(appearance, motion, classicDistance) {
+  const runtime = getPaperdollRuntime();
+  return gaitCycleDistance(appearance, motion, classicDistance, { enabled: runtime.isEnabled(), failed: runtime.state() === 'failed' });
+}
 export function preloadPaperdoll(appearance, options) { return getPaperdollRuntime().preload(appearance, options); }
 export function tryDrawPaperdollAvatar(context, x, y, appearance, info) {
   return getPaperdollRuntime().tryDraw(context, x, y, appearance, info);

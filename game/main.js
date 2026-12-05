@@ -137,7 +137,7 @@ import { decayRenderCorrection, reconcilePrediction, renderCorrectionOffset, sho
 import { createSceneArt } from './scene-art.mjs';
 import {centerWorldMapOn,drawWorldMap,hitTestWorldMapMarker,mapMarkers,screenToWorldMap,visibleWorldMapMarkers,worldMapTransform,worldMapDetailBounds,worldMapDetailTiles,WORLD_MAP_MAX_ZOOM} from './world-map.mjs';
 import {AVATAR_SPRITE_SPEC,AVATAR_SPRITE_WORLD_SCALE,advanceAvatarSpritePhase,drawAvatarSprite,getAvatarComposition,getAvatarSpriteVariant,preloadAvatarAnimationActions,preloadAvatarIdle,preloadAvatarSprites,selectAvatarFrame,setAvatarSpritesReadyListener} from './avatar-sprites.mjs';
-import {isPaperdollEnabled,preloadPaperdoll,setPaperdollReadyListener,tryDrawPaperdollAvatar} from './character/paperdoll-runtime.mjs';
+import {isPaperdollEnabled,paperdollGaitCycleDistance,preloadPaperdoll,setPaperdollReadyListener,tryDrawPaperdollAvatar} from './character/paperdoll-runtime.mjs';
 import {advanceAvatarMotion} from './avatar-motion.mjs';
 import {canvasAvatarCacheStats,drawCanvasAvatar} from './canvas-avatar.mjs';
 import { WILDLIFE_BY_ID, wildlifeCollisionBodies, canObserveWildlifeShelter } from './wildlife.mjs';
@@ -6703,7 +6703,8 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
   const runFrameSet=gaitFrameSets?.run;
   const walkCycleDistance=Number(walkFrameSet?.distancePerCycle)||1.4;
   const runCycleDistance=Number(runFrameSet?.distancePerCycle)||1.8;
-  const phase=advanceAvatarSpritePhase(previous?.phase||0,moving&&!swimming&&grounded?distance:0,reducedMotion,running?runCycleDistance:walkCycleDistance);
+  const gaitCycleDistance=paperdollGaitCycleDistance(appearance,{running,crouching,gesture:pose.gesture},running?runCycleDistance:walkCycleDistance);
+  const phase=advanceAvatarSpritePhase(previous?.phase||0,moving&&!swimming&&grounded?distance:0,reducedMotion,gaitCycleDistance);
   const animationDelta=Math.max(0,oldBody?bodyTime-oldBody.time:1/60);
   const animatedBody=blendBody(oldBody,{...pose,crouching,running,gathering:pose.gathering||(isSelf&&pickupFrame?.reaching)},reducedMotion?1:animationDelta);
   bodyAnimations.set(player.id,{...animatedBody,time:bodyTime,z:position.z||0});

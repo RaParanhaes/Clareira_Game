@@ -38,8 +38,8 @@ try {
   await page.evaluate(async()=>{const m=await import('/dev/main.js');window.scene=m.inspectMovement;window.profile=m.inspectPerformance});
   await page.waitForFunction(()=>window.scene().readiness.sceneReady&&window.scene().server);
   await page.evaluate(()=>window.networkDelay=350); // 700 ms artificial round trip, plus actual network
-  if(mobile)await page.locator('.mobile-menu-toggle').click();
-  await page.locator('#inventory-toggle').click();
+  
+  await page.locator('#caderno-toggle').click();
   const initial=await page.evaluate(()=>window.scene().inventory);
   assert.equal(initial.slots[0].itemId,'knife');
   await page.evaluate(()=>{
@@ -72,7 +72,7 @@ try {
   assert.equal((await page.evaluate(()=>window.scene())).inventory.slots[12],null);
   await page.screenshot({path:`${output}/${name}-inventory.png`});
   await page.locator('#caderno-close').click();
-  if(mobile)await page.locator('.mobile-menu-toggle').click();
+  
   await page.locator('#world').focus();
   await page.keyboard.press('3');
   assert.equal((await page.evaluate(()=>window.scene())).inventory.selectedSlot,2);

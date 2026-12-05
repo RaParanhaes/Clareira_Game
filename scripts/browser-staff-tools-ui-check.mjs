@@ -41,10 +41,10 @@ try{
   await page.waitForFunction(()=>document.querySelector('#arrival-tutorial-title')?.textContent==='A chama despertou',null,{timeout:120000});
   await page.evaluate(()=>document.querySelector('#arrival-tutorial-skip').click());
   await page.waitForFunction(()=>!document.querySelector('.shell').classList.contains('arrival-tutorial-mode'),null,{timeout:120000});
-  await page.waitForFunction(()=>!document.querySelector('#staff-tools-toggle').hidden);
+  await page.waitForFunction(()=>!document.querySelector('#staff-tools-open').hidden);
   await page.evaluate(async()=>window.menuInspect=(await import('/dev/main.js')).inspectMovement);
   await page.waitForFunction(()=>window.menuInspect().readiness.sceneReady&&!window.menuInspect().readiness.loading,null,{timeout:120000});
-  if(mobile)await press('.mobile-menu-toggle');await press('#staff-tools-toggle');await page.locator('#staff-tools-dialog[open]').waitFor();
+  if(mobile)await press('#staff-tools-open');await page.locator('#staff-tools-dialog[open]').waitFor();
   const bounds=await fit(page);await page.screenshot({path:`${output}/${name}-home.png`});
   for(let i=0;i<9;i++){await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.querySelector('#staff-tools-dialog').contains(document.activeElement)),true,'Tab stays inside menu');}
   const stopped=await inspect(page);await page.keyboard.down('ArrowDown');await page.waitForTimeout(250);await page.keyboard.up('ArrowDown');const still=await inspect(page);assert.ok(Math.hypot(stopped.position.x-still.position.x,stopped.position.y-still.position.y)<.05,'menu blocks walking');
@@ -71,9 +71,9 @@ try{
   denyAudit=true;await press('#staff-audit-refresh');await page.waitForFunction(()=>document.querySelector('#staff-audit-status').textContent.includes('não tem mais acesso'));assert.equal(await page.locator('#staff-audit-list li').count(),0);
   await press('#staff-tools-close');assert.equal(await page.locator('#staff-tools-dialog').evaluate(el=>el.open),false);
   if(mobile)assert.equal(await page.evaluate(()=>document.activeElement.id),'world','closed mobile menu returns focus to world');
-  if(mobile)await press('.mobile-menu-toggle');await press('#settings-toggle');await page.locator('#caderno-dialog[open]').waitFor();await page.screenshot({path:`${output}/${name}-settings.png`});await press('#caderno-close');
+  if(mobile)await press('#caderno-toggle');await page.locator('#caderno-dialog[open]').waitFor();await page.screenshot({path:`${output}/${name}-settings.png`});await press('#caderno-close');
   await page.locator('#world').focus();const before=await inspect(page);await page.keyboard.down('ArrowDown');await page.waitForTimeout(500);await page.keyboard.up('ArrowDown');const after=await inspect(page);assert.ok(Math.hypot(before.position.x-after.position.x,before.position.y-after.position.y)>.1,'walking resumes after closing menus');
-  if(mobile)await press('.mobile-menu-toggle');allow=false;await press('#staff-tools-toggle');await page.waitForFunction(()=>document.querySelector('#staff-tools-toggle').hidden);
+  if(mobile)allow=false;await press('#staff-tools-open');await page.waitForFunction(()=>document.querySelector('#staff-tools-open').hidden);
   assert.deepEqual(errors,[]);results.push({name,bounds,touch:mobile,keyboardFocus:true,walkingBlockedAndRestored:true,reviewAndSingleSubmit:true,moderation:true,walletCreditAndDebit:true,auditPagination:true,deniedAccess:true});await context.close();
  }
  await writeFile(`${output}/result.json`,JSON.stringify({results,simulatedStaff:true},null,2)+'\n');console.log(JSON.stringify(results));

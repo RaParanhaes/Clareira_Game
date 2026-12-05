@@ -1,0 +1,786 @@
+/* HUD fixo do mundo (lote 4 do Caderno único, visual N2 "vidro escuro" do mockup docs/ui/mockup-v5).
+   Grupos fixos sobre o canvas: Local (canto superior esquerdo), Minimapa (canto superior direito),
+   Caderno (logo abaixo do minimapa; sob o Local no celular), Próximo passo, barra de itens,
+   Conversa recolhível (canto inferior esquerdo, ou sob o Local em telas baixas).
+   Tokens --cdn-* são os mesmos de caderno.css (paleta comum); aqui são repetidos no escopo do mundo.
+   Regras do dono (DESIGN-CADERNO.md, 18/11): legibilidade primeiro (contraste de 7:1 ou mais, 14 px
+   no desktop e 15 px no celular), madeira só como acento (o HUD é vidro escuro com borda de latão),
+   nada de textura atrás de texto e nenhuma animação com movimento reduzido.
+   Ordem: desktop, depois celular (<= 740 px ou toque), depois tela baixa (<= 500 px de altura). */
+
+:root, .canvas-wrap {
+  --cdn-vidro-base: rgba(8, 19, 25, 0.95);
+  --cdn-vidro-topo: rgba(18, 37, 45, 0.95);
+  --cdn-campo: #061016;
+  --cdn-latao: #c9a25a;
+  --cdn-latao-linha: rgba(201, 162, 90, 0.42);
+  --cdn-ambar: #f2c877;
+  --cdn-ambar-linha: rgba(242, 200, 119, 0.3);
+  --cdn-ambar-brilho: rgba(242, 200, 119, 0.34);
+  --cdn-texto: #f4ecd8;
+  --cdn-texto-2: #e6dfc8;
+  --cdn-folha: #9fc38d;
+  --cdn-vermelho-texto: #f09a8c;
+  --cdn-sobre-ambar: #17110a;
+  --cdn-sans: system-ui, "Segoe UI", "Noto Sans", sans-serif;
+  --cdn-serif: Georgia, "Times New Roman", "Noto Serif", serif;
+}
+:root { --hud-base: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+
+/* Caixa de vidro com borda de latão de 1 px e cantos chanfrados (borda = camada de latão + vidro inset 1 px). */
+.canvas-wrap .hud-local,
+.canvas-wrap .mini-map,
+.canvas-wrap .hud-caderno,
+.canvas-wrap .hud-conversa,
+.canvas-wrap .craft-hint,
+.canvas-wrap .quickbar {
+  position: absolute;
+  z-index: 6;
+  isolation: isolate;
+  background: var(--cdn-latao);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  color: var(--cdn-texto);
+  font-family: var(--cdn-sans);
+  box-sizing: border-box;
+}
+.canvas-wrap .hud-local::before,
+.canvas-wrap .mini-map::before,
+.canvas-wrap .hud-caderno::before,
+.canvas-wrap .hud-conversa::before,
+.canvas-wrap .craft-hint::before,
+.canvas-wrap .quickbar::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  background: linear-gradient(180deg, var(--cdn-vidro-topo) 0%, var(--cdn-vidro-base) 70%);
+}
+
+.canvas-wrap [hidden] { display: none !important; }
+/* Ícones pixel do HUD: 20 px por padrão (o SVG sem medida ocuparia a caixa inteira). */
+.canvas-wrap .px { display: block; flex: none; width: 20px; height: 20px; overflow: visible; shape-rendering: crispEdges; }
+.canvas-wrap .px.p20 { width: 20px; height: 20px; }
+.canvas-wrap .px.p24 { width: 24px; height: 24px; }
+
+/* ---------- Local: nome, clima, relógio e vida ---------- */
+.canvas-wrap .hud-local {
+  left: 16px;
+  top: 16px;
+  width: 392px;
+  min-height: 124px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.hud-local-topo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hud-local-nome {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 700 24px/1.2 var(--cdn-serif);
+  color: var(--cdn-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-relogio {
+  flex: none;
+  padding: 3px 8px 2px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-campo);
+  font: 700 15px/1.2 var(--cdn-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--cdn-ambar);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+}
+/* Clima no desktop: quebra em até duas linhas, sem altura nem corte. No celular, a regra do bloco (<= 740 px) corta. */
+.hud-clima {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font: 500 15px/1.3 var(--cdn-sans);
+  color: var(--cdn-texto-2);
+  white-space: normal;
+  overflow: visible;
+}
+.hud-astro { color: var(--cdn-ambar); width: 20px; height: 20px; margin-top: 2px; }
+#weather-text { font-size: inherit; flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+/* Ícones pixel sem ancestral: valem também na faixa de toque, que fica fora de .canvas-wrap. */
+.px.p20 { width: 20px; height: 20px; }
+.px.p24 { width: 24px; height: 24px; }
+
+/* Vida: dez segmentos; acesos = fração da vida. Estado baixo muda a cor dos acesos e do número. */
+.vitals-hud { display: flex; align-items: center; gap: 8px; margin-top: 2px; position: relative; }
+.vitals-hud[hidden] { display: none !important; }
+.vitals-coracao { width: 20px; height: 20px; flex: none; color: var(--cdn-vermelho-texto); }
+.vitals-bar {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  height: 16px;
+}
+.vitals-seg { display: block; background: #1d3038; border: 1px solid #3d5860; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35); }
+.vitals-seg.on { background: var(--cdn-folha); border-color: #c4e2b2; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(0, 0, 0, 0.28); }
+.vitals-hud[data-estado="baixa"] .vitals-seg.on { background: var(--cdn-ambar); border-color: #ffe6ad; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 0 rgba(120, 80, 20, 0.45); }
+.vitals-hud[data-estado="critica"] .vitals-seg.on { background: #e0776b; border-color: #f7b8ae; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(90, 20, 10, 0.45); }
+.vitals-label { min-width: 64px; text-align: right; font: 700 18px/1 var(--cdn-sans); font-variant-numeric: tabular-nums; color: var(--cdn-texto); }
+.vitals-hud[data-estado="baixa"] .vitals-label { color: var(--cdn-ambar); }
+.vitals-hud[data-estado="critica"] .vitals-label { color: var(--cdn-vermelho-texto); }
+.vitals-hud.is-hurt .vitals-bar { animation: hud-vida-pisca .45s steps(3, end) 1; }
+.vitals-note {
+  display: block;
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-campo);
+  font: 600 15px/1.3 var(--cdn-sans);
+  color: var(--cdn-texto);
+}
+.vitals-note[hidden] { display: none !important; }
+@keyframes hud-vida-pisca { 50% { opacity: 0.45; } }
+
+/* ---------- Minimapa: moldura de vidro e latão (nada de madeira) ---------- */
+.canvas-wrap .mini-map {
+  right: 16px;
+  top: 16px;
+  width: 232px;
+  height: 176px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 3px;
+  padding: 6px 8px 5px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--cdn-texto);
+}
+.mini-map-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font: 700 14px/1.2 var(--cdn-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cdn-texto); }
+.mini-map-nome { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mini-map-bussola { display: inline-flex; align-items: center; gap: 3px; flex: none; color: var(--cdn-ambar); }
+.mini-map-bussola .px { width: 18px; height: 18px; }
+.mini-map-bussola b { font: 800 15px/1 var(--cdn-sans); letter-spacing: 0; }
+.mini-map-moldura {
+  display: block;
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--cdn-latao);
+  box-shadow: inset 0 0 0 2px #0c1a1c, inset 0 0 0 3px var(--cdn-ambar-linha);
+  background: #0c1a1c;
+  overflow: hidden;
+}
+.mini-map-moldura canvas { display: block; width: 100%; height: 100%; }
+/* Marcador do jogador: posicionado pelo JS (translate3d) no referencial do canto da moldura. */
+.mini-map-player {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--cdn-ambar);
+  box-shadow: 0 0 0 2px #030609cc;
+  pointer-events: none;
+  will-change: transform;
+}
+.mini-map-player[hidden] { display: none !important; }
+.mini-map-legenda { display: block; font: 600 14px/1.2 var(--cdn-sans); color: var(--cdn-texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.canvas-wrap .mini-map:focus-visible,
+.canvas-wrap .hud-caderno:focus-visible,
+.canvas-wrap .hud-conversa button:focus-visible,
+.canvas-wrap .chat-form input:focus-visible,
+.canvas-wrap .craft-hint button:focus-visible,
+.canvas-wrap .inventory-slot:focus-visible { outline: 2px solid var(--cdn-ambar); outline-offset: 2px; }
+.canvas-wrap .mini-map[hidden] { display: none !important; }
+
+/* ---------- Caderno: botão logo abaixo do minimapa ---------- */
+.canvas-wrap .hud-caderno {
+  right: 16px;
+  top: 200px;
+  width: 232px;
+  min-height: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 0;
+  cursor: pointer;
+  font: 700 16px/1 var(--cdn-sans);
+  color: var(--cdn-texto);
+  text-align: left;
+}
+.canvas-wrap .hud-caderno:hover { background: var(--cdn-latao); }
+.canvas-wrap .hud-caderno:hover::before { background: linear-gradient(180deg, rgba(40, 56, 60, 0.96), rgba(12, 26, 32, 0.96)); }
+.hud-caderno-icone { width: 24px; height: 24px; flex: none; color: var(--cdn-ambar); }
+.hud-caderno-rotulo { flex: 1; min-width: 0; }
+.canvas-wrap #caderno-toggle .caderno-selo {
+  margin-left: auto;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--cdn-ambar);
+  color: var(--cdn-sobre-ambar);
+  font: 800 14px/1 var(--cdn-sans);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  box-shadow: inset 0 -3px 0 #b7812f;
+}
+.canvas-wrap #caderno-toggle .caderno-selo[hidden] { display: none !important; }
+
+/* ---------- Próximo passo (chip acima da barra de itens) ---------- */
+.canvas-wrap .craft-hint {
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 32px));
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 12px;
+}
+.craft-hint-estrela { width: 24px; height: 24px; flex: none; color: var(--cdn-ambar); }
+.canvas-wrap .craft-hint .craft-hint-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cdn-texto);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.craft-hint-label { font: 800 14px/1.2 var(--cdn-sans); letter-spacing: 0.08em; color: var(--cdn-ambar); text-transform: uppercase; }
+.craft-hint-text { font: 500 15px/1.3 var(--cdn-sans); color: var(--cdn-texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.canvas-wrap .craft-hint .craft-hint-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--cdn-texto);
+  cursor: pointer;
+}
+.canvas-wrap .craft-hint .craft-hint-close .px { width: 20px; height: 20px; }
+.canvas-wrap .craft-hint .craft-hint-close:hover { color: var(--cdn-ambar); }
+
+/* ---------- Barra de itens: nove espaços iguais ---------- */
+.canvas-wrap .quickbar {
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: auto;
+  display: grid;
+  grid-template-columns: repeat(9, 52px);
+  gap: 6px;
+  padding: 8px;
+  background: var(--cdn-latao);
+}
+.canvas-wrap .quickbar .inventory-slot {
+  position: relative;
+  width: 100%;
+  height: 52px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  background: var(--cdn-campo);
+  border: 1px solid var(--cdn-latao-linha);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 12px 14px -12px rgba(0, 0, 0, 0.95);
+  color: var(--cdn-texto);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.canvas-wrap .quickbar .inventory-slot.selected,
+.canvas-wrap .quickbar .inventory-slot[aria-pressed="true"] {
+  border-color: var(--cdn-ambar);
+  box-shadow: inset 0 0 0 2px var(--cdn-ambar), inset 0 0 0 4px rgba(0, 0, 0, 0.55);
+}
+.canvas-wrap .quickbar .inventory-slot:hover { box-shadow: inset 0 0 0 1px var(--cdn-ambar-linha), 0 0 10px var(--cdn-ambar-brilho); }
+.canvas-wrap .quickbar .inventory-slot-key {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  padding: 1px 4px 0;
+  border: 1px solid var(--cdn-latao);
+  background: #0b171d;
+  font: 800 14px/1.3 var(--cdn-sans);
+  color: var(--cdn-texto);
+}
+.canvas-wrap .quickbar .inventory-slot-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 60%;
+  height: 60%;
+  pointer-events: none;
+}
+.canvas-wrap .quickbar .inventory-slot-count {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 1px 4px;
+  background: var(--cdn-campo);
+  border: 1px solid var(--cdn-latao-linha);
+  font: 800 14px/1.3 var(--cdn-sans);
+  color: var(--cdn-texto);
+}
+.canvas-wrap .quickbar .inventory-slot-count:empty { display: none; }
+
+/* ---------- Conversa recolhível ---------- */
+.canvas-wrap .hud-conversa {
+  left: 16px;
+  bottom: 16px;
+  width: 380px;
+  min-height: 52px;
+  padding: 0;
+  color: var(--cdn-texto);
+}
+.hud-conversa-recolhida { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 10px; position: relative; z-index: 1; }
+.hud-conversa-balao,
+.hud-conversa-avatar { flex: none; display: grid; place-items: center; }
+.hud-conversa-balao { color: var(--cdn-texto-2); width: 20px; height: 20px; }
+.hud-conversa-avatar { width: 32px; height: 32px; background: var(--cdn-campo); border: 1px solid var(--cdn-latao-linha); color: var(--cdn-folha); }
+.hud-conversa-linha { flex: 1; min-width: 0; margin: 0; font: 500 15px/1.3 var(--cdn-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--cdn-texto); }
+.hud-conversa-linha b { color: var(--cdn-ambar); font-weight: 700; margin-right: 6px; }
+.hud-conversa-abrir {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--cdn-texto);
+  cursor: pointer;
+}
+.hud-conversa-abrir .px { width: 20px; height: 20px; }
+.hud-conversa-abrir:hover { color: var(--cdn-ambar); }
+.hud-conversa[data-aberta="true"] .hud-conversa-recolhida { display: none; }
+
+.canvas-wrap .chat-form {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  margin: 0;
+}
+.canvas-wrap .chat-form[hidden] { display: none !important; }
+.chat-mark { width: 10px; height: 10px; background: var(--cdn-ambar); }
+.canvas-wrap .chat-form input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-campo);
+  color: var(--cdn-texto);
+  font: 500 15px/1.3 var(--cdn-sans);
+}
+.canvas-wrap .chat-form input::placeholder { color: #c9c2ad; }
+.canvas-wrap .chat-form button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--cdn-ambar);
+  color: var(--cdn-sobre-ambar);
+  font: 800 15px/1 var(--cdn-sans);
+  box-shadow: inset 0 -3px 0 #b7812f;
+  cursor: pointer;
+}
+.canvas-wrap .chat-form button:hover { filter: brightness(1.06); }
+
+/* ---------- Aviso (toast): longe da barra de itens e do chip ---------- */
+.canvas-wrap .toast {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: auto;
+  bottom: var(--hud-toast-bottom, 160px);
+  transform: translate(-50%, -6px);
+  max-width: min(520px, 40%);
+  padding: 8px 12px;
+  border: 1px solid var(--cdn-latao-linha);
+  background: var(--cdn-vidro-base);
+  color: var(--cdn-texto);
+  font: 600 15px/1.3 var(--cdn-sans);
+  white-space: normal;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.canvas-wrap .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Tutorial de chegada: só o que o passo pede ---------- */
+.arrival-tutorial-mode :is(.hud-local, .mini-map, .craft-hint, .hud-caderno, .quickbar, .hud-conversa, .mobile-input, .room-build-tools, .toast) { display: none !important; }
+.shell.arrival-tutorial-mode.arrival-tutorial-chat-step .hud-conversa { display: block !important; left: 50%; transform: translateX(-50%); bottom: max(18px, env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 28px)); }
+.shell.arrival-tutorial-mode.arrival-tutorial-chat-step .hud-conversa .chat-form { display: grid !important; }
+.shell.arrival-tutorial-mode.arrival-tutorial-chat-step .chat-form input { font: 700 15px/1.35 var(--cdn-sans); color: #fff0c7; }
+.shell.arrival-tutorial-mode.arrival-tutorial-chat-step .chat-form input::placeholder { color: #b8d6c2; font-size: 14px; }
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .hud-caderno { display: flex !important; left: 50%; right: auto; top: auto; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(260px, calc(100vw - 28px)); border: 0; }
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .arrival-tutorial { bottom: 116px; }
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .hud-caderno::before { background: linear-gradient(180deg, #263b35, #17251f); }
+.shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .hud-caderno { animation: arrival-chat-glow 2.8s ease-in-out infinite; }
+
+/* ---------- Construção do quarto: fica abaixo do botão Caderno, sem cobrir o HUD ---------- */
+.canvas-wrap .room-build-tools { top: 252px; right: 16px; }
+.canvas-wrap .room-object-card { z-index: 8; }
+
+/* ---------- Desktop estreito (741-1099 px): a barra de itens fica no centro e cobriria a conversa; a conversa sobe para baixo do Local. ---------- */
+@media (min-width: 741px) and (max-width: 1099px) {
+  .canvas-wrap .hud-conversa { left: 16px; right: auto; bottom: auto; top: 148px; width: 320px; }
+}
+
+/* ---------- Barra de toque (faixa inferior, só celular e toque) ----------
+   Uma faixa de vidro de largura total com quatro botões iguais: Conversa, Ações, Usar, Correr.
+   Os botões Usar e Correr saem do grupo (display: contents) para entrar na mesma grade.
+   A altura da faixa é medida (createTouchStackMeasure) e vira --hud-base: a pilha do HUD sobe a partir dela. */
+:root { --hud-base: calc(env(safe-area-inset-bottom, 0px) + 64px); }
+.mobile-input { display: none; }
+@media (max-width: 740px), (any-pointer: coarse) and (min-height: 501px) {
+  .mobile-input {
+    display: grid;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: var(--cdn-vidro-base);
+    border-top: 1px solid var(--cdn-latao-linha);
+    box-shadow: 0 -2px 0 rgba(3, 8, 11, 0.75);
+    pointer-events: none;
+    font-family: var(--cdn-sans);
+  }
+  .mobile-input .touch-walk-hint { display: none; }
+  .mobile-primary-actions { display: contents; }
+  .mobile-input .mobile-touch-chat,
+  .mobile-input .mobile-actions-menu > summary,
+  .mobile-input .mobile-primary-actions > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cdn-texto);
+    font: 700 15px/1 var(--cdn-sans);
+    box-shadow: inset 1px 0 0 var(--cdn-latao-linha);
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  .mobile-input .mobile-touch-chat:first-child { box-shadow: none; }
+  .mobile-input .mobile-touch-chat .px,
+  .mobile-input .mobile-actions-menu > summary .px,
+  .mobile-input .mobile-primary-actions > button .px { width: 20px; height: 20px; color: var(--cdn-ambar); }
+  .mobile-input .mobile-actions-menu { position: relative; display: flex; min-width: 0; pointer-events: auto; }
+  .mobile-input .mobile-actions-menu > summary { list-style: none; width: 100%; }
+  .mobile-input .mobile-actions-menu > summary::-webkit-details-marker { display: none; }
+  .mobile-input .mobile-primary-actions > button[aria-pressed="true"] { background: rgba(242, 200, 119, 0.14); color: var(--cdn-ambar); }
+  .mobile-input :is(.mobile-touch-chat, .mobile-actions-menu > summary, .mobile-primary-actions > button):focus-visible { outline: 2px solid var(--cdn-ambar); outline-offset: -3px; }
+  /* A folha "Ações" abre acima da faixa, com o conteúdo de hoje (lote 5 redesenha). */
+  .mobile-input .touch-actions {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--hud-base) + 8px);
+    width: auto;
+    max-height: 55vh;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .mobile-input .touch-actions button { min-height: 44px; font-size: 15px; }
+
+  /* Pilha do HUD, de cima para baixo: Próximo passo, Conversa, barra de itens e faixa de toque. */
+  .canvas-wrap {
+    --hud-mini: clamp(96px, 28vw, 112px);
+  }
+  .canvas-wrap .hud-local {
+    left: 16px;
+    top: 12px;
+    width: calc(100% - 32px - var(--hud-mini) - 8px);
+    min-height: 100px;
+    padding: 10px;
+    gap: 3px;
+  }
+  .hud-local-nome { font-size: 18px; }
+  .hud-relogio { font-size: 15px; padding: 2px 6px; }
+  .hud-clima { font-size: 15px; }
+  .hud-clima, #weather-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clima-vento { display: none; }
+  .canvas-wrap #caderno-toggle .caderno-selo { font-size: 15px; }
+  .vitals-hud { margin-top: 0; }
+  .vitals-label { min-width: 56px; font-size: 16px; }
+  .vitals-note { font-size: 15px; }
+  .canvas-wrap .mini-map {
+    right: 16px;
+    top: 12px;
+    width: var(--hud-mini);
+    height: var(--hud-mini);
+    padding: 5px;
+    gap: 3px;
+  }
+  .mini-map-cab { font-size: 15px; }
+  .mini-map-cab .mini-map-nome { display: none; }
+  .mini-map-legenda { display: none; }
+  .canvas-wrap .hud-caderno {
+    left: 16px;
+    right: auto;
+    top: 120px;
+    width: 150px;
+    height: 44px;
+    font-size: 15px;
+    padding: 0 10px;
+  }
+  .canvas-wrap .hud-conversa {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    width: auto;
+    bottom: calc(var(--hud-base) + 62px);
+  }
+  .hud-conversa-linha { font-size: 15px; }
+  .canvas-wrap .craft-hint {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    transform: none;
+    top: auto;
+    bottom: calc(var(--hud-base) + 114px);
+    height: 68px;
+    min-height: 0;
+    padding: 6px 4px 6px 10px;
+    gap: 8px;
+  }
+  .craft-hint-estrela { width: 22px; height: 22px; }
+  .craft-hint-label { font-size: 15px; }
+  .craft-hint-text { font-size: 15px; -webkit-line-clamp: 2; }
+  .canvas-wrap .craft-hint .craft-hint-close { width: 44px; height: 44px; }
+  .canvas-wrap .quickbar {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    transform: none;
+    top: auto;
+    bottom: calc(var(--hud-base) + 8px);
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    height: 46px;
+    background: transparent;
+    border: 0;
+  }
+  .canvas-wrap .quickbar::before { display: none; }
+  .canvas-wrap .quickbar .inventory-slot { height: 46px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55); border-width: 1px; }
+  .canvas-wrap .quickbar .inventory-slot-key { font-size: 15px; left: 2px; top: 2px; padding: 0 3px; }
+  .canvas-wrap .quickbar .inventory-slot-count { font-size: 15px; right: 1px; bottom: 1px; padding: 0 2px; }
+  .canvas-wrap .quickbar .inventory-slot-icon { width: 46%; height: 46%; top: 6px; bottom: auto; }
+  /* Aviso acima da pilha: nunca toca o chip, a conversa nem a barra. */
+  .canvas-wrap .toast {
+    top: auto;
+    max-width: calc(100% - 24px);
+    font-size: 15px;
+  }
+  .canvas-wrap .room-build-tools { top: 170px; left: 8px; right: 8px; max-width: none; }
+  /* Conversa aberta cobre o chip: o chip some enquanto a pessoa escreve. */
+  .canvas-wrap:has(.hud-conversa[data-aberta="true"]) .craft-hint { visibility: hidden; }
+}
+
+/* ---------- Tela baixa (paisagem): HUD compacto; a barra de toque vira coluna à direita (só com toque). ---------- */
+/* Paisagem com toque (844x390 e parecidos): a faixa vira coluna de vidro à direita, logo abaixo do minimapa.
+   O topo da coluna é calculado das variáveis do minimapa (--hud-land-mini-top e --hud-land-mini-h, na raiz) + 8 px. */
+@media (max-height: 500px) and (any-pointer: coarse) {
+  .mobile-input {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: none;
+    gap: 0;
+    position: fixed;
+    top: calc(var(--hud-land-mini-top) + var(--hud-land-mini-h) + 8px);
+    bottom: auto;
+    left: auto;
+    right: max(8px, env(safe-area-inset-right, 0px));
+    z-index: 8;
+    margin: 0;
+    width: 120px;
+    height: auto;
+    padding: 4px;
+    background: var(--cdn-vidro-base);
+    border: 1px solid var(--cdn-latao-linha);
+    box-shadow: 0 2px 0 rgba(3, 8, 11, 0.75);
+  }
+  .mobile-primary-actions { display: contents; }
+  /* Quatro células iguais: sem borda, fundo transparente sobre o vidro, divisória embaixo. */
+  .mobile-input .mobile-touch-chat,
+  .mobile-input .mobile-actions-menu > summary,
+  .mobile-input .mobile-primary-actions > button {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cdn-texto);
+    font: 700 15px/1 var(--cdn-sans);
+    box-shadow: inset 0 -1px 0 var(--cdn-latao-linha);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .mobile-input .mobile-touch-chat .px,
+  .mobile-input .mobile-actions-menu > summary .px,
+  .mobile-input .mobile-primary-actions > button .px { color: var(--cdn-ambar); }
+  .mobile-input .mobile-primary-actions > button[aria-pressed="true"] { background: rgba(242, 200, 119, 0.14); color: var(--cdn-ambar); }
+  .mobile-input .mobile-actions-menu { display: block; width: 100%; pointer-events: auto; }
+  .mobile-input .mobile-actions-menu > summary { list-style: none; }
+  .mobile-input .mobile-actions-menu > summary::-webkit-details-marker { display: none; }
+  .mobile-input .touch-walk-hint { display: none; }
+  /* Sem botão de canto: a Conversa da coluna é o único acesso ao chat. Aberto, o painel segue como está. */
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) { display: none; }
+  .mobile-input .touch-actions { left: auto; right: 136px; bottom: 8px; width: 240px; max-height: 50vh; }
+}
+@media (max-height: 500px) {
+  :root { --hud-land-mini-top: 8px; --hud-land-mini-h: 118px; --hud-land-local-h: 92px; }
+  /* Paisagem: o Local tem altura fixa e o Caderno começa 8 px abaixo dele. Noite: só "dia · céu", em uma linha. */
+  .clima-vento { display: none; }
+  .canvas-wrap .hud-local {
+    left: 8px;
+    top: 8px;
+    width: 300px;
+    height: var(--hud-land-local-h);
+    min-height: 0;
+    padding: 6px 10px;
+    gap: 2px;
+  }
+  .hud-local-nome { font-size: 17px; }
+  .hud-relogio { font-size: 15px; padding: 1px 5px; }
+  .hud-clima { font-size: 15px; }
+  .vitals-hud { margin-top: 2px; gap: 6px; }
+  .vitals-coracao { width: 18px; height: 18px; }
+  .vitals-bar { height: 12px; }
+  .vitals-label { font-size: 16px; min-width: 52px; }
+  .vitals-note { font-size: 15px; }
+  .canvas-wrap .mini-map {
+    right: 8px;
+    top: var(--hud-land-mini-top);
+    width: 150px;
+    height: var(--hud-land-mini-h);
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .mini-map-cab { font-size: 15px; }
+  .mini-map-legenda { display: none; }
+  .canvas-wrap .hud-caderno {
+    left: 8px;
+    right: auto;
+    top: calc(8px + var(--hud-land-local-h) + 8px);
+    width: 300px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 15px;
+    gap: 8px;
+  }
+  .hud-caderno-icone { width: 20px; height: 20px; }
+  .canvas-wrap #caderno-toggle .caderno-selo { height: 22px; min-width: 24px; font-size: 15px; }
+  /* Barra de itens centrada embaixo (9 x 44), sem tocar o personagem nem a coluna da direita. */
+  .canvas-wrap .quickbar {
+    left: 50%;
+    right: auto;
+    top: auto;
+    transform: translateX(-50%);
+    bottom: 8px;
+    width: auto;
+    height: 52px;
+    grid-template-columns: repeat(9, 44px);
+    gap: 4px;
+    padding: 4px;
+  }
+  .canvas-wrap .quickbar .inventory-slot { height: 44px; }
+  .canvas-wrap .quickbar .inventory-slot-key { font-size: 15px; }
+  .canvas-wrap .quickbar .inventory-slot-count { font-size: 15px; }
+  .canvas-wrap .quickbar .inventory-slot-icon { width: 50%; height: 50%; top: 4px; bottom: auto; }
+  /* Próximo passo: uma linha, até metade da largura, centrado acima da barra. */
+  .canvas-wrap .craft-hint {
+    left: 50%;
+    right: auto;
+    top: auto;
+    transform: translateX(-50%);
+    bottom: 68px;
+    width: 50%;
+    height: 44px;
+    min-height: 0;
+    padding: 2px 6px 2px 8px;
+    gap: 6px;
+  }
+  .craft-hint-estrela { width: 18px; height: 18px; }
+  .craft-hint-label { font-size: 15px; }
+  .craft-hint-text { display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  /* Conversa recolhida: um botão de 44 px no canto inferior esquerdo; aberta, ganha largura. */
+  .canvas-wrap .hud-conversa {
+    left: 8px;
+    right: auto;
+    top: auto;
+    bottom: 8px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .canvas-wrap .hud-conversa[data-aberta="true"] { width: min(360px, 45%); height: auto; }
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-linha,
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-balao,
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-avatar { display: none; }
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-recolhida { padding: 0; min-height: 44px; justify-content: center; }
+  /* Aviso no alto, entre o Local e o minimapa: não encosta em nenhum painel. */
+  .canvas-wrap .toast { top: 8px; bottom: auto; left: 320px; right: 180px; transform: none; max-width: none; font-size: 15px; }
+  .canvas-wrap .toast.visible { transform: none; }
+  .canvas-wrap .room-build-tools { top: 200px; left: 8px; right: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-wrap .hud-local,
+  .canvas-wrap .mini-map,
+  .canvas-wrap .hud-caderno,
+  .canvas-wrap .craft-hint,
+  .canvas-wrap .hud-conversa,
+  .canvas-wrap .toast,
+  .canvas-wrap .quickbar .inventory-slot { transition: none !important; animation: none !important; }
+  .vitals-hud.is-hurt .vitals-bar { animation: none !important; }
+  .shell.arrival-tutorial-mode.arrival-tutorial-appearance-step .hud-caderno { animation: none !important; }
+}

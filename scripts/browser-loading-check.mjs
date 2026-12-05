@@ -149,7 +149,7 @@ try {
   assert.equal(await page.locator('.shell').evaluate(el=>el.inert),false,'the tutorial opens only after all initial warmup tasks complete');
   await page.evaluate(async()=>{window.inspect=(await import('/dev/main.js')).inspectMovement});
   await page.evaluate(async()=>{
-   document.querySelector('#appearance-open').click();const f=document.querySelector('#appearance-form');
+   document.querySelector('#caderno-toggle').click();document.querySelector('#caderno-tab-personagem').click();const f=document.querySelector('#appearance-form');
    f.elements.body.value='female';f.elements.body.dispatchEvent(new Event('change',{bubbles:true}));
    f.requestSubmit();
   });

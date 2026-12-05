@@ -31,7 +31,7 @@ for(const [name,width,height,mobile] of [['mobile',390,844,true],['small',320,64
   await page.screenshot({path:`${output}/${name}-actions.png`});
   await page.locator('[data-action="emote"][data-emote="wave"]').tap();
   assert.equal(await page.locator('.touch-actions').isVisible(),false);
-  await page.locator('.mobile-menu-toggle').tap();await page.locator('#inventory-toggle').tap();await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');await page.screenshot({path:`${output}/${name}-inventory.png`});await page.locator('#caderno-close').tap();
+  await page.locator('#caderno-toggle').tap();await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');await page.screenshot({path:`${output}/${name}-inventory.png`});await page.locator('#caderno-close').tap();
  }else{
   const before=await page.evaluate(()=>window.inspect().position);await page.locator('#world').focus();await page.keyboard.down('ArrowRight');await page.waitForTimeout(450);await page.keyboard.up('ArrowRight');const after=await page.evaluate(()=>window.inspect().position);assert.ok(Math.hypot(after.x-before.x,after.y-before.y)>.1);
  }

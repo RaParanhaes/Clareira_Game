@@ -1,4 +1,6 @@
-// Barra de vida discreta e aviso de desmaio. A lógica é pura; o DOM só recebe o resultado.
+// Barra de vida em dez segmentos e aviso de desmaio. A lógica é pura; o DOM só recebe o resultado.
+import { vitalEstado, vitalSegments } from './hud.mjs';
+
 export const FAINT_TEXT = 'Você desmaiou… respire.';
 export const wakeText = dimensionId => dimensionId === 'surface'
   ? 'Você desmaiou… acordou na vila. Nada se perdeu.'
@@ -20,7 +22,8 @@ export function vitalsHudState(prev, vitals, { dimensionId = 'surface' } = {}) {
 
 export function createVitalsHud(root) {
   if (!root) return { update() {} };
-  const fill = root.querySelector('.vitals-fill'), label = root.querySelector('.vitals-label'), note = root.querySelector('.vitals-note');
+  const segments = [...(root.querySelectorAll?.('.vitals-seg') ?? [])];
+  const label = root.querySelector('.vitals-label'), note = root.querySelector('.vitals-note');
   let prev = null, hurtFrame = 0;
   note.addEventListener('animationend', () => { note.hidden = true; note.classList.remove('is-timed'); });
   return {
@@ -32,7 +35,9 @@ export function createVitalsHud(root) {
       root.classList.toggle('is-full', state.full);
       root.classList.toggle('is-low', state.ratio <= .3);
       root.classList.toggle('is-downed', state.downed);
-      fill.style.width = `${Math.round(state.ratio * 100)}%`;
+      const lit = vitalSegments(state.hp, state.max, segments.length || undefined);
+      segments.forEach((segment, index) => segment.classList.toggle('on', index < lit));
+      root.setAttribute('data-estado', vitalEstado(state.hp, state.max));
       label.textContent = `${state.hp}/${state.max}`;
       root.setAttribute('aria-label', `Vida ${state.hp} de ${state.max}`);
       if (state.hurt) {

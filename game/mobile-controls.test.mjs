@@ -9,11 +9,12 @@ const [html, css, main] = await Promise.all([
 ]);
 
 test('touch controls keep interaction and toggle-running visible while grouping secondary actions', () => {
-  const controls = html.match(/<div class="touch-actions">([\s\S]*?)<\/div>\s*<\/details>\s*<\/div>/)?.[1] || '';
+  const controls = html.match(/<div class="touch-actions">([\s\S]*?)<\/div>\s*<\/details>\s*<div class="mobile-primary-actions"/)?.[1] || '';
   const emotes = [...controls.matchAll(/data-action="emote" data-emote="([^"]+)"/g)].map(match => match[1]);
 
   assert.deepEqual(emotes, ['wave', 'dance', 'sit']);
-  assert.match(html, /<div class="mobile-primary-actions" role="group" aria-label="Ações principais">[\s\S]*?data-action="context"[^>]*>Usar<\/button>[\s\S]*?data-run-toggle aria-pressed="false"[^>]*>Correr<\/button>/);
+  assert.match(html, /<div class="mobile-primary-actions" role="group" aria-label="Ações principais">[\s\S]*?data-action="context"[^>]*><svg[\s\S]*?<span>Usar<\/span><\/button>[\s\S]*?data-run-toggle aria-pressed="false"[^>]*><svg[\s\S]*?<span>Correr<\/span><\/button>/);
+  assert.match(html, /<button type="button" class="mobile-touch-chat" data-touch-chat[^>]*><svg[\s\S]*?<span>Conversa<\/span><\/button>/, 'a faixa tem o botão Conversa');
   assert.doesNotMatch(controls, /data-action="context"|data-run-toggle/);
   assert.match(controls, /data-action="share"/);
   assert.match(controls, /<summary>Interações sociais<\/summary>/);
@@ -33,12 +34,13 @@ test('touch controls keep interaction and toggle-running visible while grouping 
 
 });
 
-test('long action notices wrap inside the mobile game canvas', () => {
-  const toast = css.match(/\.toast\{([^}]*)\}/)?.[1] || '';
+test('long action notices wrap inside the mobile game canvas', async () => {
+  const hudCss = await readFile(new URL('./hud.css', import.meta.url), 'utf8');
+  const toast = hudCss.match(/\.canvas-wrap \.toast \{([^}]*)\}/)?.[1] || '';
 
-  assert.match(toast, /white-space:normal/);
-  assert.match(toast, /text-align:center/);
-  assert.match(toast, /max-width:90%/);
+  assert.match(toast, /white-space:\s*normal/);
+  assert.match(toast, /text-align:\s*center/);
+  assert.match(toast, /max-width:/);
 });
 
 test('o letreiro do recurso funciona com toque e teclado e traz a assinatura gravada', () => {

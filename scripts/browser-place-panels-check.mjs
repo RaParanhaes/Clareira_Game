@@ -231,9 +231,8 @@ async function checkPanel(user, size, viewport, mobile) {
     await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
     await page.keyboard.press('Escape');
     assert.equal((await inspect(page)).panel.id, null);
-    if (mobile && await page.locator('.mobile-menu-toggle').getAttribute('aria-expanded') !== 'true') await page.locator('.mobile-menu-toggle').tap();
-    await page.locator('#settings-toggle').click();
-    await page.locator('#appearance-open').click();
+    await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-opcoes').click();
+    await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-personagem').click();
     await page.waitForSelector('#caderno-dialog[open]');
     const beforeAppearance = await inspect(page);
     await page.keyboard.press('w'); await page.waitForTimeout(250);
@@ -277,7 +276,7 @@ async function checkGuestLifecycle() {
     await page.keyboard.press('i'); await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
     // Exercise a controller switch directly; native inertness normally keeps
     // the underlying appearance button inaccessible until the bag closes.
-    await page.evaluate(() => document.querySelector('#appearance-open').click());
+    await page.evaluate(() => { document.querySelector('#caderno-toggle').click(); document.querySelector('#caderno-tab-personagem').click(); });
     assert.equal(await page.locator('dialog[open]').count(), 1);
     assert.equal((await inspect(page)).panel.id, 'appearance');
     await page.keyboard.press('Escape');

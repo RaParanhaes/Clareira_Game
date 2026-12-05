@@ -52,8 +52,8 @@ try {
  await page.screenshot({path:path.join(output,'tutorial-para-bosque.png')});
  await page.waitForFunction(()=>window.inspectTutorial().dimensionId==='surface'&&document.querySelector('#teleport-travel-overlay')?.hidden,null,{timeout:30000});
  await page.waitForFunction(()=>[...document.querySelectorAll('#dimension-destinations button')].some(button=>button.dataset.dimensionId?.startsWith('arrival-')&&!button.disabled),null,{timeout:30000});
- await page.locator('.mobile-menu-toggle').tap();
- await page.locator('.dimension-travel summary').tap();
+ 
+ await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-mapa').tap();
  await page.locator('#dimension-destinations button[data-dimension-id^="arrival-"]').tap();
  await page.waitForFunction(()=>document.querySelector('#teleport-travel-overlay')?.dataset.phase==='loading',null,{timeout:20000});
  assert.equal(await page.locator('#teleport-travel-overlay').isVisible(),true);

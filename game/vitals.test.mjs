@@ -133,7 +133,7 @@ function fakeElement() {
 test('HUD no DOM mostra o texto de desmaio e de despertar', () => {
   globalThis.requestAnimationFrame = fn => { fn(); return 1; };
   globalThis.cancelAnimationFrame = () => {};
-  const parts = { '.vitals-fill': fakeElement(), '.vitals-label': fakeElement(), '.vitals-note': fakeElement() };
+  const parts = { '.vitals-label': fakeElement(), '.vitals-note': fakeElement() };
   const root = { ...fakeElement(), querySelector: selector => parts[selector] };
   const hud = createVitalsHud(root);
   hud.update({ hp: 42, max: 42 });

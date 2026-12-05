@@ -6820,7 +6820,7 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
     else drawCanvasAvatar(ctx,px,py,selected,appearance,{animation,smooth:smoothAvatar,surfaceLight});
     drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front'],smooth:smoothAvatar});
   };
-  const paperdollInfo=isPaperdollEnabled()?{action:selected.action,frame:selected.frame,facing,phase,moving:moving&&!swimming,running:running&&!swimming,reducedMotion,nowMs:Date.now(),transition:motionState.transition,transitionProgress:motionState.transitionProgress,z:position.z,vz:position.vz??player.vz}:null;
+  const paperdollInfo=isPaperdollEnabled()?{action:selected.action,frame:selected.frame,facing,phase,moving:moving&&!swimming,running:running&&!swimming,reducedMotion,nowMs:Date.now(),transition:motionState.transition,transitionProgress:motionState.transitionProgress,z:position.z,vz:position.vz??player.vz,surfaceLight,beforeBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-back'],smooth:smoothAvatar}),afterBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front'],smooth:smoothAvatar})}:null;
   const drawBody=()=>{if(paperdollInfo&&tryDrawPaperdollAvatar(ctx,px,py,appearance,paperdollInfo))return;if(!drawAvatarSprite(ctx,px,py,selected,appearance,{smooth:smoothAvatar,surfaceLight}))drawCanvasFallback();};
   if(rimSource&&!pose.lying&&!swimming)drawActorRimLight(px,py,rimSource,p,drawBody);
   if(pose.lying){

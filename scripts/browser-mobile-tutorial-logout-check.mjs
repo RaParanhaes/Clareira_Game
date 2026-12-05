@@ -46,7 +46,7 @@ try {
  await page.waitForFunction(()=>window.inspectTutorial().arrivalCinematicAgeMs>2500,null,{timeout:60000});
  await page.waitForSelector('#scene-loading',{state:'hidden',timeout:60000});
  await page.screenshot({path:path.join(output,'tutorial-mobile.png')});
- await page.locator('.mobile-menu-toggle').tap();await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-opcoes').tap();await page.locator('#logout-button').tap();await page.locator('#logout-confirm-yes').tap();
+ await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-opcoes').tap();await page.locator('#logout-button').tap();await page.locator('#logout-confirm-yes').tap();
  await page.waitForSelector('#guest-form',{state:'visible'});
  await page.waitForTimeout(900);
  const after=await page.evaluate(async()=>{const s=(await import('/dev/main.js')).inspectMovement();return {tutorial:s.arrivalTutorial,audio:s.campfireAudio?.activeSources||0,brand:document.querySelector('.arrival-sky-brand').hidden,classes:document.querySelector('.shell').className,panel:document.querySelector('#arrival-tutorial')?.hidden}});

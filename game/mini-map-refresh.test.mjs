@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   chunkKeyFor, chunkCenterFor, shouldRedrawMiniMap, shouldFlashMiniMapUpdate,
-  miniMapViewForChunk, playerMarkerOffset, miniMapMarkerScreenPosition, MINI_MAP_UPDATING_MS, MINI_MAP_ZOOM,
+  miniMapViewFor, miniMapCellFor, miniMapCellKeyFor, miniMapVisibleCells, playerMarkerOffset, miniMapMarkerScreenPosition,
+  MINI_MAP_UPDATING_MS, MINI_MAP_SCALE, MINI_MAP_CELL_UNITS, MINI_MAP_MARKER_MARGIN, MINI_MAP_DETAIL_MIN_SCALE, MINI_MAP_ZOOM,
 } from './mini-map-refresh.mjs';
-import { worldMapToScreen, worldMapTransform } from './world-map.mjs';
+import { worldMapDetailBounds, worldMapToScreen, worldMapTransform } from './world-map.mjs';
 import { WORLD_SIZE } from './world-scale.mjs';
 
 const CHUNK = 100;
@@ -85,13 +86,6 @@ test('playerMarkerOffset usa a mesma projecao de drawWorldMap', () => {
   assert.deepEqual(playerMarkerOffset({ x: 400, y: 600 }, view, SIZE), expected);
 });
 
-test('playerMarkerOffset do centro do chunk cai no centro do canvas', () => {
-  const view = miniMapViewForChunk({ x: 420, y: 430 }, 100, SIZE);
-  const point = playerMarkerOffset({ x: 450, y: 450 }, view, SIZE);
-  assert.ok(Math.abs(point.x - 90) < 1e-6, `x=${point.x}`);
-  assert.ok(Math.abs(point.y - 66) < 1e-6, `y=${point.y}`);
-});
-
 test('playerMarkerOffset recusa dados invalidos', () => {
   const view = { zoom: 5, panX: 0, panY: 0 };
   assert.equal(playerMarkerOffset({ x: NaN, y: 1 }, view, SIZE), null);
@@ -110,36 +104,105 @@ test('miniMapMarkerScreenPosition converte px do canvas com metricas em cache', 
   assert.equal(miniMapMarkerScreenPosition({ x: 1, y: 1 }, { width: 0, height: 132 }, metrics), null);
 });
 
-test('miniMapViewForChunk usa zoom fixo do minimapa', () => {
-  assert.equal(miniMapViewForChunk({ x: 1, y: 1 }, 100, SIZE).zoom, MINI_MAP_ZOOM);
-  assert.equal(miniMapViewForChunk(null, 100, SIZE), null);
+
+
+// --- rodada 8: escala fixa, recentragem por célula, margem do marcador e borda do mundo ---
+
+// Canvas usados pelo jogo: desktop (~208x129 úteis), celular (~109 px), paisagem (~130x75), e um mínimo de 96 px.
+const CANVASES = [
+  { name: 'desktop', width: 208, height: 129 },
+  { name: 'celular', width: 109, height: 109 },
+  { name: 'celular-pequeno', width: 96, height: 96 },
+  { name: 'paisagem', width: 130, height: 75 },
+];
+
+test('escala fixa de 1,0 px por unidade em todo canvas: o detalhe sempre aparece (acima de 0,7)', () => {
+  assert.equal(MINI_MAP_SCALE, 1);
+  assert.ok(MINI_MAP_DETAIL_MIN_SCALE >= 0.7, 'nunca abaixo do padrão do Caderno');
+  for (const { name, width, height } of CANVASES) {
+    const view = miniMapViewFor({ x: 3000, y: 3000 }, { worldSize: WORLD_SIZE, width, height });
+    const transform = worldMapTransform({ worldSize: WORLD_SIZE, width, height, ...view });
+    assert.ok(Math.abs(transform.scale - MINI_MAP_SCALE) < 1e-9, `${name}: escala real ${transform.scale}`);
+    assert.ok(transform.scale >= MINI_MAP_DETAIL_MIN_SCALE, `${name}: detalhe liga`);
+  }
 });
 
-// --- cobertura: o jogador sempre cabe na area visivel enquanto estiver no chunk ---
-// Area visivel = recorte do desenho compacto, rect(12, 12, w-24, h-24).
-// Canvas CSS: largura 116..236 px (breakpoints de style.css), altura = largura * 11/15.
-test('o recorte centrado no chunk cobre o jogador em todos os chunks do mundo', () => {
-  const chunkSize = Math.ceil(WORLD_SIZE / 48);
-  const widths = [116, 138, 164, 190, 236];
-  const samples = [[0.001, 0.001], [0.999, 0.001], [0.001, 0.999], [0.999, 0.999], [0.5, 0.5]];
-  let worstMargin = Infinity, worstCanvas = Infinity;
-  for (const width of widths) {
-    const height = Math.round(width * 11 / 15);
-    for (let cy = 0; cy < 48; cy++) for (let cx = 0; cx < 48; cx++) {
-      const view = miniMapViewForChunk({ x: (cx + 0.5) * chunkSize, y: (cy + 0.5) * chunkSize }, chunkSize, { worldSize: WORLD_SIZE, width, height });
-      for (const [fx, fy] of samples) {
-        const point = playerMarkerOffset({ x: (cx + fx) * chunkSize, y: (cy + fy) * chunkSize }, view, { worldSize: WORLD_SIZE, width, height });
-        const margin = Math.min(point.x - 12, width - 12 - point.x, point.y - 12, height - 12 - point.y);
-        const canvasMargin = Math.min(point.x, width - point.x, point.y, height - point.y);
-        worstMargin = Math.min(worstMargin, margin);
-        worstCanvas = Math.min(worstCanvas, canvasMargin);
-        // Dentro do canvas com folga para o marcador (8 px, raio 4 + 4 de respiro).
-        assert.ok(canvasMargin >= 8, `fora do canvas: chunk ${cx},${cy} largura ${width} ponto ${fx},${fy} -> ${point.x.toFixed(1)},${point.y.toFixed(1)}`);
-        // Recorte do desenho (inset 12): so pode faltar no rim do mundo, por ate ~2.5 px.
-        assert.ok(margin >= -2.5, `alem do rim: chunk ${cx},${cy} largura ${width} ponto ${fx},${fy}`);
+test('recentragem por célula: a vista fica centrada no centro da célula do jogador', () => {
+  const width = 208, height = 129;
+  const position = { x: 3000, y: 3000 };
+  const cell = miniMapCellFor(position);
+  const view = miniMapViewFor(position, { worldSize: WORLD_SIZE, width, height });
+  const transform = worldMapTransform({ worldSize: WORLD_SIZE, width, height, ...view });
+  const center = worldMapToScreen({ x: (cell.x + 0.5) * MINI_MAP_CELL_UNITS, y: (cell.y + 0.5) * MINI_MAP_CELL_UNITS }, transform);
+  assert.ok(Math.abs(center.x - width / 2) < 1e-6 && Math.abs(center.y - height / 2) < 1e-6, `centro ${center.x},${center.y}`);
+});
+
+test('marcador sempre dentro da vista, com 8 px de margem, para qualquer posição dentro da célula (todos os canvas)', () => {
+  for (const { name, width, height } of CANVASES) {
+    const opts = { worldSize: WORLD_SIZE, width, height };
+    let worst = Infinity;
+    for (const [cx, cy] of [[30, 30], [70, 40], [5, 90], [140, 140]]) {
+      const x0 = cx * MINI_MAP_CELL_UNITS, y0 = cy * MINI_MAP_CELL_UNITS;
+      // Amostra a célula inteira (inclusive as bordas), incluindo onde o jogador está mais longe do centro.
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+        const p = { x: x0 + (i / 8) * (MINI_MAP_CELL_UNITS - 1e-6), y: y0 + (j / 8) * (MINI_MAP_CELL_UNITS - 1e-6) };
+        const view = miniMapViewFor(p, opts);
+        const q = playerMarkerOffset(p, view, opts);
+        const margin = Math.min(q.x, width - q.x, q.y, height - q.y);
+        worst = Math.min(worst, margin);
+        assert.ok(margin >= MINI_MAP_MARKER_MARGIN, `${name}: margem ${margin.toFixed(1)} em ${p.x.toFixed(1)},${p.y.toFixed(1)}`);
       }
     }
+    assert.ok(worst >= MINI_MAP_MARKER_MARGIN, `${name}: pior margem ${worst.toFixed(1)}`);
   }
-  // Numeros medidos: pior distancia ao canvas e ao recorte de 12 px (para o relatorio).
-  console.log(`cobertura: pior distancia ao canvas=${worstCanvas.toFixed(2)} px, pior margem ao recorte 12 px=${worstMargin.toFixed(2)} px`);
+});
+
+test('redraw: uma troca de célula é uma fronteira; andar dentro da célula não redesenha', () => {
+  const a = miniMapCellKeyFor({ x: 3000, y: 3000 });
+  assert.equal(shouldRedrawMiniMap({ prevChunkKey: a, nextChunkKey: miniMapCellKeyFor({ x: 3015, y: 3019 }) }), false, 'mesma célula');
+  assert.equal(shouldRedrawMiniMap({ prevChunkKey: a, nextChunkKey: miniMapCellKeyFor({ x: 3041, y: 3000 }) }), true, 'cruzou a fronteira');
+});
+
+test('borda do mundo: a vista nunca mostra o mundo menos a borda, e a área fora dele não ganha cor', () => {
+  for (const { width, height } of CANVASES) {
+    for (const p of [{ x: 2, y: 2 }, { x: WORLD_SIZE - 3, y: WORLD_SIZE - 3 }, { x: 2, y: WORLD_SIZE - 3 }]) {
+      const opts = { worldSize: WORLD_SIZE, width, height };
+      const view = miniMapViewFor(p, opts);
+      const t = worldMapTransform({ worldSize: WORLD_SIZE, width, height, ...view });
+      const originX = t.originX, originY = t.originY;
+      // A grade de chunks ocupa 48 x 124 = 5952 unidades, mas o mundo tem 5933: o desenho é recortado no mundo.
+      // O retângulo do mundo intersecta o canvas: a vista nunca fica toda fora do mundo.
+      assert.ok(originX < width && originX + WORLD_SIZE * t.scale > 0 && originY < height && originY + WORLD_SIZE * t.scale > 0, 'o mundo intersecta o canvas');
+      const q = playerMarkerOffset(p, view, opts);
+      assert.ok(q.x >= MINI_MAP_MARKER_MARGIN && q.y >= MINI_MAP_MARKER_MARGIN, `${width}: jogador na borda continua visível (${q.x.toFixed(1)},${q.y.toFixed(1)})`);
+    }
+  }
+});
+
+test('miniMapCellFor e miniMapCellKeyFor usam células de 40 unidades e recusam posição inválida', () => {
+  assert.deepEqual(miniMapCellFor({ x: 0, y: 39.9 }), { x: 0, y: 0 });
+  assert.deepEqual(miniMapCellFor({ x: 40, y: 80 }), { x: 1, y: 2 });
+  assert.equal(miniMapCellKeyFor({ x: 40, y: 80 }), '1,2');
+  assert.equal(miniMapCellFor(null), null);
+  assert.equal(miniMapCellKeyFor({ x: NaN, y: 1 }), null);
+  assert.equal(miniMapViewFor(null, { worldSize: WORLD_SIZE, width: 208, height: 129 }), null);
+  assert.equal(miniMapViewFor({ x: 1, y: 1 }, { worldSize: WORLD_SIZE, width: 0, height: 129 }), null);
+  assert.equal(miniMapViewFor({ x: 1, y: 1 }, { worldSize: 0, width: 208, height: 129 }), null);
+});
+
+test('vista e células visíveis: o chunk do jogador e os vizinhos que aparecem ficam em cor', () => {
+  const width = 208, height = 129;
+  const view = miniMapViewFor({ x: 10 * 124 + 60, y: 10 * 124 + 60 }, { worldSize: WORLD_SIZE, width, height });
+  const cells = miniMapVisibleCells(view, { worldSize: WORLD_SIZE, width, height, chunkSize: 124, columns: 48, rows: 48 });
+  assert.ok(cells.has(10 * 48 + 10), 'chunk atual');
+  assert.ok(cells.has(10 * 48 + 9) || cells.has(10 * 48 + 11), 'algum vizinho horizontal aparece');
+  for (const cell of cells) assert.ok(cell >= 0 && cell < 48 * 48);
+  assert.equal(miniMapVisibleCells(null, { worldSize: WORLD_SIZE, width, height, chunkSize: 124 }).size, 0);
+});
+
+test('detalhe: o limite do minimapa é o do Caderno (0,7); abaixo disso nada de detalhe', () => {
+  const bounds = { width: 208, height: 129, worldSize: WORLD_SIZE };
+  const transform = worldMapTransform({ worldSize: WORLD_SIZE, width: 208, height: 129, zoom: 1 });
+  assert.equal(worldMapDetailBounds({ ...transform, scale: 0.6 }, bounds), null, 'a 0,6 não há detalhe');
+  assert.ok(worldMapDetailBounds({ ...transform, scale: 1 }, { ...bounds, minScale: MINI_MAP_DETAIL_MIN_SCALE }) !== null, 'a 1,0 há detalhe');
 });

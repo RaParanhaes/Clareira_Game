@@ -25,15 +25,15 @@ async function probe(label,expected=true){
  await writeFile(`${output}/result.json`,JSON.stringify({results,errors},null,2));
 }
 if(process.env.EXPECT_FROZEN) {
- await page.locator('#help-open').click();await probe('help button focused',false);
+ await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-ajuda').click();await probe('help button focused',false);
 } else {
- await page.locator('#inventory-toggle').click();await page.locator('#caderno-close').click();
+ await page.locator('#caderno-toggle').click();await page.locator('#caderno-close').click();
  await probe('inventory closed by mouse');
 }
 await page.screenshot({path:`${output}/inventory-closed.png`});
 if(!process.env.EXPECT_FROZEN){
 
- await page.locator('#inventory-toggle').click();
+ await page.locator('#caderno-toggle').click();
  const stableSlot=await page.evaluate(async()=>{
   const node=document.querySelector('#inventory-quick-grid [data-inventory-slot="2"]');
   node.focus();await new Promise(resolve=>setTimeout(resolve,200));
@@ -43,11 +43,11 @@ if(!process.env.EXPECT_FROZEN){
  await page.keyboard.press('ArrowRight');
  assert.equal(await page.evaluate(()=>document.activeElement.dataset.inventorySlot),'3','native inventory arrow navigation survives focus updates');
  await page.locator('#caderno-close').click();
- await page.locator('.player-menu summary').click();await page.locator('.player-menu summary').click();await probe('player menu closed');
- await page.locator('#help-open').click();await probe('help button focused');await page.keyboard.press('Escape');
- await page.locator('#inventory-toggle').focus();await page.keyboard.press('Space');await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
+ await probe('player menu closed');
+ await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-ajuda').click();await probe('help button focused');await page.keyboard.press('Escape');
+ await page.locator('#caderno-toggle').focus();await page.keyboard.press('Space');await page.waitForSelector('#caderno-dialog[open] #caderno-panel-mochila:not([hidden])');
  await probe('modal blocks movement',false);await page.keyboard.press('Escape');await probe('inventory closed by Escape');
- await page.locator('#inventory-toggle').click();await page.evaluate(()=>document.querySelector('#caderno-dialog').close());await probe('native dialog close releases controller');
+ await page.locator('#caderno-toggle').click();await page.evaluate(()=>document.querySelector('#caderno-dialog').close());await probe('native dialog close releases controller');
  await page.locator('#chat-text').focus();await page.keyboard.type('wasd');
  const typing=await page.evaluate(()=>({s:window.scene(),text:document.querySelector('#chat-text').value}));
  assert.deepEqual(typing.s.movementKeys,[]);assert.equal(typing.text,'wasd');await page.locator('#chat-text').fill('');

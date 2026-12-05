@@ -81,7 +81,7 @@ try{
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('#dimension-destinations button')]
    .some(button=>button.textContent.includes('O Breu')&&!button.disabled),null,{timeout:30000});
-  await page.locator('.dimension-travel summary').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   await page.getByRole('button',{name:/O Breu/}).click();
   await page.waitForTimeout(520);
   const departure=await page.evaluate(async()=>(await import('/dev/main.js')).inspectMovement());

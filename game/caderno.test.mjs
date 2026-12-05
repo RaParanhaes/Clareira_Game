@@ -178,7 +178,6 @@ test('tokens --cdn-* do Caderno estão definidos no diálogo, com a paleta do mo
   assert.match(root, /--cdn-ambar:\s*#f2c877/u, 'âmbar do mockup');
 });
 
-
 // Tamanhos de fonte por media query: nada abaixo de 14 px no CSS do Caderno, e nada abaixo
 // de 15 px dentro do bloco de celular (exceto o que está fora da tela).
 function fontSizesIn(css) {
@@ -230,7 +229,6 @@ test('o reduced-motion desliga todas as animações e fagulhas do Caderno', () =
   const base = cssBlockAt(cadernoCss, 'dialog.caderno::before {');
   assert.doesNotMatch(base, /background/u, 'a regra base não desenha fagulha: ela só existe com movimento permitido');
 });
-
 
 test('o mapa usa canvas absoluto na caixa, para o desenho não empurrar o diálogo', () => {
   assert.match(cadernoCss, /#caderno-panel-mapa \.world-map-canvas-wrap canvas \{[^}]*position:\s*absolute/u);
@@ -286,7 +284,6 @@ test('no celular até 360 px o cabeçalho põe o título numa linha e as moedas 
   assert.match(block, /\.caderno-titulo\s*\{[^}]*text-overflow:\s*ellipsis/u, 'título com reticências em vez de sumir');
 });
 
-
 test('o botão Caderno do HUD tem pelo menos 44 px de altura no desktop', () => {
   assert.match(cadernoCss, /#caderno-toggle\s*\{[^}]*min-height:\s*44px/u);
 });
@@ -307,9 +304,9 @@ test('os diálogos antigos do Inventário e do Mapa saíram do HTML e do control
   assert.doesNotMatch(indexHtml, /id="bag-(?:gold|silver|bronze)-count"/u, 'moedas só no cabeçalho do Caderno');
 });
 
-test('I, N e os botões de Inventário e Mapa abrem o Caderno na aba certa', () => {
-  assert.match(indexHtml, /<button id="inventory-toggle"[^>]*aria-controls="caderno-dialog"/u);
-  assert.match(indexHtml, /<button id="world-map-toggle"[^>]*aria-controls="caderno-dialog"/u);
+test('I, N e o botão Caderno abrem o Caderno na aba certa; o Mapa do mundo fica só no Caderno', () => {
+  assert.match(indexHtml, /<button id="caderno-toggle" class="hud-caderno"[^>]*aria-controls="caderno-dialog"/u);
+  assert.doesNotMatch(indexHtml, /id="(?:inventory-toggle|world-map-toggle)"/u, 'os botões do topo saíram');
   assert.match(indexHtml, /<button id="mini-map-toggle"[^>]*aria-controls="caderno-dialog"/u);
   assert.match(mainJs, /function openInventory\(\) \{[\s\S]*?openCaderno\('mochila'\);\s*\}/u);
   assert.match(mainJs, /openCaderno\('mapa',\s*\{\s*localDetail\s*\}\)/u);
@@ -361,7 +358,6 @@ test('os destinos de viagem ficam na lateral rolável do mapa, e não sobre o ma
   assert.ok(sidebar > 0 && destinations > sidebar && destinations < status, 'dentro da aside do mapa');
 });
 
-
 // ---------- Rodada 2 (verificação no jogo real, 24/11): composição, rolagem, contraste ----------
 
 test('celular: o corpo tem safe-area embaixo, para o botão de Guardar/Levar alcançar o fim da rolagem', () => {
@@ -371,7 +367,6 @@ test('celular: o corpo tem safe-area embaixo, para o botão de Guardar/Levar alc
   assert.match(mobile, /\.caderno-corpo::after \{[^}]*height:\s*calc\(16px \+ env\(safe-area-inset-bottom/u, 'espaço final na rolagem');
   assert.match(mobile, /\.caderno-painel \{[^}]*env\(safe-area-inset-bottom/u, 'a borda inferior do painel também');
 });
-
 
 test('foco de teclado nas abas é anel de 2 px com offset interno e sublinhado, sem caixa grossa', () => {
   assert.match(cadernoCss, /dialog\.caderno \.caderno-abas \.caderno-aba:focus-visible \{ outline: 2px solid var\(--cdn-ambar\); outline-offset: -4px; \}/u);
@@ -746,11 +741,11 @@ test('Esc com a confirmação aberta só cancela a confirmação: o listener de 
   assert.equal(confirmationKeyAction({ open: true, key: 'Enter' }), 'none');
 });
 
-test('os botões antigos do menu passam a abrir o Caderno: Ajuda na aba Ajuda, Configurações na Opções, Aparência na Personagem', () => {
-  assert.match(mainJs, /document\.querySelector\('#help-open'\)\.addEventListener\('click', \(\) => openCaderno\('ajuda'\)\);/u);
-  assert.match(mainJs, /document\.querySelector\('#settings-toggle'\)\.addEventListener\('click', \(\) => openCaderno\('opcoes'\)\);/u);
-  assert.match(mainJs, /querySelector\('#appearance-open'\)\.addEventListener\('click',\s?\(\)\s?=>\s?openCaderno\('personagem'\)\);/u);
-  assert.equal(mainJs.match(/querySelector\('#appearance-open'\)\.addEventListener/gu)?.length, 1, 'um único listener para #appearance-open');
+test('os botões antigos do topo saíram; F1 abre a Ajuda e a aparência fica na aba Personagem', () => {
+  assert.doesNotMatch(mainJs, /querySelector\('#(?:help-open|settings-toggle|appearance-open|chat-focus-toggle|staff-tools-toggle)'\)/u);
+  assert.doesNotMatch(indexHtml, /id="(?:help-open|settings-toggle|appearance-open|hud-edit-toggle|hud-reset|chat-focus-toggle|staff-tools-toggle)"/u);
+  assert.match(mainJs, /event\.key === 'F1'/u, 'F1 segue abrindo a Ajuda');
+  assert.match(indexHtml, /<section id="caderno-panel-personagem"[\s\S]*?<h4 id="appearance-title">Seu personagem<\/h4>/u, 'a aparência mora na aba Personagem');
 });
 
 test('a prévia do personagem gira só com a aba Personagem visível e o Caderno aberto', () => {
@@ -763,13 +758,6 @@ test('a prévia do personagem gira só com a aba Personagem visível e o Caderno
   assert.match(mainJs, /function animateAppearancePreview\(timestamp\)\{\n if\(!cadernoTabVisible\('personagem'\)\)\{previewFrame=0;return;\}/u, 'o laço para sozinho fora da aba');
   assert.match(mainJs, /function syncAppearancePreview\(\)\{/u);
   assert.match(mainJs, /tab:getLastTab\(\),running:previewFrame!==0\}\);/u);
-});
-
-test('o tutorial de chegada, na lição 3, destaca o botão Caderno e não usa o menu Jogador', () => {
-  assert.match(styleCss, /arrival-tutorial-appearance-step #caderno-toggle/u);
-  assert.doesNotMatch(styleCss, /arrival-tutorial-appearance-step[^{]*#appearance-open/u);
-  assert.doesNotMatch(styleCss, /arrival-tutorial-appearance-step[^{]*\.player-menu/u);
-  assert.match(styleCss, /\.shell\.arrival-tutorial-mode\.arrival-tutorial-appearance-step \.top-actions>:not\(#caderno-toggle\)\{display:none!important\}/u, 'só o botão Caderno aparece nessa lição');
 });
 
 // ---------- Verificação completa (24/11): botões ativos, equipe, nome, Personagem, Mochila, mapa ----------
@@ -853,9 +841,9 @@ test('Sair do jogo tem estilo de perigo legível (vermelho-rosa com texto escuro
   assert.ok(contrastRatio(parseColor('#1a0c08'), parseColor('#f0a08a')) >= 7, 'texto escuro sobre o rosa de perigo');
 });
 
-test('Opções: a seção Equipe começa escondida e só aparece com a permissão (mesmo controle de #staff-tools-toggle)', () => {
+test('Opções: a seção Equipe começa escondida e só aparece com a permissão (controle de #staff-tools-open)', () => {
   assert.match(indexHtml, /<section class="settings-group" aria-labelledby="settings-team-title" id="caderno-team-section" hidden>/u);
-  assert.match(mainJs, /function setStaffToolsHidden\(hidden\) \{ staffTools\.toggle\.hidden = hidden; staffTools\.optionsToggle\.hidden = hidden; document\.querySelector\('#caderno-team-section'\)\.hidden = hidden; \}/u);
+  assert.match(mainJs, /function setStaffToolsHidden\(hidden\) \{ staffTools\.optionsToggle\.hidden = hidden; document\.querySelector\('#caderno-team-section'\)\.hidden = hidden; \}/u);
 });
 
 test('Conta: o campo do nome aparece com rótulo; para convidado vem a nota da sessão; para conta, o botão Salvar nome', () => {

@@ -8,16 +8,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = await readFile(path.join(root, 'game', 'index.html'), 'utf8');
 const main = await readFile(path.join(root, 'game', 'main.js'), 'utf8');
 
-test('resource totals live in the Inventory while the sidebar keeps only the coin wallet', () => {
-  const topbar = html.match(/<header class="topbar"[\s\S]*?<\/header>/u)?.[0];
-  assert.ok(topbar, 'player menu exists');
-  assert.match(topbar, /class="coin-wallet"/u);
-  assert.doesNotMatch(topbar, /wood-count|timber-count|sturdy-branch-count|stone-count|berries-count|leaves-count|vines-count/u);
+test('resource totals live in the Inventory; the coin counts only in the Caderno header', () => {
+  assert.doesNotMatch(html, /class="coin-wallet"|id="(?:gold|silver|bronze)-count"/u, 'o topo não tem mais moedas');
+  assert.doesNotMatch(html, /wood-count|timber-count|sturdy-branch-count|stone-count|berries-count|leaves-count|vines-count/u);
   assert.doesNotMatch(html, /class="inventory-purse"/u, 'a bolsa de moedas duplicada saiu da Mochila');
   for (const denomination of ['gold', 'silver', 'bronze']) {
     assert.doesNotMatch(html, new RegExp(`id="bag-${denomination}-count"`));
     assert.match(html, new RegExp(`id="caderno-${denomination}-count"`), 'as moedas ficam no cabeçalho do Caderno');
-    assert.match(topbar, new RegExp(`id="${denomination}-count"`));
   }
   assert.doesNotMatch(main, /querySelector\('#(?:wood|timber|sturdy-branch|stone|berries|leaves|vines)-count'\)/u);
 });

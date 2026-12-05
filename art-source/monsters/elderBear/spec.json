@@ -32,8 +32,8 @@
  },
  "anims": {
   "parado": {
-   "frames": 8,
-   "fps": 3,
+   "frames": 6,
+   "fps": 2,
    "loop": true
   },
   "andar": {
@@ -42,20 +42,20 @@
    "loop": true
   },
   "atacar": {
-   "frames": 9,
-   "fps": 10,
+   "frames": 8,
+   "fps": 8,
    "loop": false,
-   "golpe_quadro": 4
+   "golpe_quadro": 3
   },
   "atacar2": {
-   "frames": 12,
-   "fps": 12,
+   "frames": 8,
+   "fps": 10,
    "loop": false,
-   "golpe_quadro": 7
+   "golpe_quadro": 3
   },
   "morrer": {
-   "frames": 12,
-   "fps": 12,
+   "frames": 8,
+   "fps": 10,
    "loop": false
   }
  },
@@ -181,19 +181,9 @@
    132
   ],
   [
-   129,
-   80,
-   32
-  ],
-  [
    153,
    154,
    152
-  ],
-  [
-   157,
-   105,
-   42
   ],
   [
    178,
@@ -257,5 +247,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "elderBear herda a malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e grisalho discreto, sem aderecos dorsais; atacar2 com impacto no quadro 7."
+ "nota": "elderBear herda controles de tronco e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e costas limpas; atacar2 com impacto no quadro 4."
 }

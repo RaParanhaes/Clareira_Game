@@ -20,8 +20,8 @@
  "escala": 0.95,
  "anims": {
   "parado": {
-   "frames": 8,
-   "fps": 3,
+   "frames": 6,
+   "fps": 2,
    "loop": true
   },
   "andar": {
@@ -30,20 +30,20 @@
    "loop": true
   },
   "atacar": {
-   "frames": 9,
-   "fps": 10,
+   "frames": 8,
+   "fps": 8,
    "loop": false,
-   "golpe_quadro": 4
+   "golpe_quadro": 3
   },
   "atacar2": {
-   "frames": 12,
-   "fps": 12,
+   "frames": 8,
+   "fps": 10,
    "loop": false,
-   "golpe_quadro": 7
+   "golpe_quadro": 3
   },
   "morrer": {
-   "frames": 12,
-   "fps": 12,
+   "frames": 8,
+   "fps": 10,
    "loop": false
   }
  }

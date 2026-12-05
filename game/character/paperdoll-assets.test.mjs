@@ -17,13 +17,9 @@ const NEW_ANIMATIONS = {
   pular: [110, false, false], sentar_chao: [120, false, true], sentar_cadeira: [120, false, true],
   agachar: [110, false, true], agachar_andar: [105, true, false],
 };
-// SHA-256 dos arquivos aprovados na rodada A7 (parado, andar, golpear), medidos antes de acrescentar a rodada B1.
-// Regenerar os atlas com as pastas A7 + B1 precisa devolver exatamente estes bytes.
+// SHA-256 dos arquivos aprovados na rodada A7 (parado e golpear), medidos antes de acrescentar a rodada B1.
+// Regenerar os atlas com as pastas A7 + B1 precisa devolver exatamente estes bytes (o andar foi refeito na rodada A8, abaixo).
 const A7_SHA256 = {
-  'atlases/andar/calca_botas.png': 'fb2edb62ce10452760e6c843381842541a85d945d607726dc8ec885b4839748b',
-  'atlases/andar/corpo.png': '6b28d784a39d38635af594bad3bbbe24f83b62f44e7475569cea57d33a0835c7',
-  'atlases/andar/gorro.png': 'd421329f3ec55c2e4baaa5dfd3a79c9522414ddce5a31eab207da931d32acb93',
-  'atlases/andar/tunica.png': '8279d796b348e6595260fb635ba6294bc00c6b3d406cdcad573147b3c2f40697',
   'atlases/golpear/calca_botas.png': '0d839c4c1522929f0c598165c727443f9e77003582ade54f5383fa558ab95fb8',
   'atlases/golpear/corpo.png': '5b98dcdc7ab441d2ade4ef303971c06527053daf49a086796c9c6b9c903345f1',
   'atlases/golpear/ferramenta_frente.png': '6fe8a4c9d2d8981625965a7ec6402bfd995a981e48832eb398c23604f02969e8',
@@ -35,9 +31,17 @@ const A7_SHA256 = {
   'atlases/parado/corpo.png': 'eac470ee922be4c1fbd08e6f2110aee972948a4d31f48dd4cbd6c8ff6a3e32e0',
   'atlases/parado/gorro.png': 'e3d337ad102f33e7e0314927fe813ad233998b707d8093cec3d4aac9617d00c1',
   'atlases/parado/tunica.png': 'd319d483e690feccef1e53af6a75553e1cf91872ecb599a7b32b1c834278b060',
-  'reference/andar-composta.png': '9325f7906a0f1f9b4d2f97e67eaf82f3e5644031ef2b161c690ec12f1d5c3375',
   'reference/golpear-composta.png': 'ae3bb51a5a06765d00c88cd882dea84e6f5f778f3fbe10f5107527d8bae87309',
   'reference/parado-composta.png': '7a4baee617172ccb3779de24eb7c5403035d936774cbc38df579525a70deeee9',
+};
+// SHA-256 do andar refeito na rodada A8 (build-blender-andar2.py; passada longa, pé de apoio plantado, sola na linha 83).
+// Regenerar com --replace-frames andar=<pasta A8> precisa devolver exatamente estes bytes.
+const A8_ANDAR_SHA256 = {
+  'atlases/andar/calca_botas.png': '062dc4b692cf174a82b36ef75f736a9aa0fed178b544e7fdcf358f78afcf49f5',
+  'atlases/andar/corpo.png': 'e502c4716b191c287fcd5bde62a2d3f35a1d282ce80caa0805f39b808855037e',
+  'atlases/andar/gorro.png': '328676ff52e5344c00ef8b1a7ec972552202b37b815630813e0069153eecdd19',
+  'atlases/andar/tunica.png': '235504563b0b8cd46d245315b3dd5901212c48f6a3b4406cce38e83ae08226ce',
+  'reference/andar-composta.png': 'fc3ed3204a073d14244f4480b0d5c17d1623f64ccfb91385673140441b7872dd',
 };
 
 async function ihdr(file) {
@@ -138,11 +142,31 @@ test('as nove animações novas têm 8 quadros, layout em linhas por direção, 
   );
 });
 
-test('parado, andar e golpear continuam idênticos byte a byte aos atlas aprovados na rodada A7', async () => {
-  for (const [rel, expected] of Object.entries(A7_SHA256)) {
+test('parado e golpear continuam idênticos byte a byte aos atlas aprovados na rodada A7; o andar é o da rodada A8', async () => {
+  for (const [rel, expected] of Object.entries({ ...A7_SHA256, ...A8_ANDAR_SHA256 })) {
     const hash = createHash('sha256').update(await readFile(path.join(PAPERDOLL_DIR, rel))).digest('hex');
     assert.equal(hash, expected, `${rel} mudou`);
   }
+});
+
+test('andar (rodada A8): sola de apoio na linha 83 em leste e oeste, cabeça oscila no máximo 2 px, ciclo de 8 quadros nas 8 direções', async () => {
+  const { width, data } = decodePng(await readFile(path.join(PAPERDOLL_DIR, 'reference/andar-composta.png')));
+  assert.equal(width, 8 * 96);
+  const rows = (facingIndex, frame) => {
+    let top = 96, bottom = -1;
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+      if (data[(((facingIndex * 96 + y) * width) + frame * 96 + x) * 4 + 3] === 0) continue;
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+    return { top, bottom };
+  };
+  for (const [facing, index] of [['east', 2], ['west', 6]]) {
+    for (let frame = 0; frame < 8; frame++) assert.equal(rows(index, frame).bottom, 83, `${facing} quadro ${frame}: a sola do pé de apoio fica na linha 83`);
+  }
+  PAPERDOLL_FACINGS.forEach((facing, index) => {
+    const tops = Array.from({ length: 8 }, (_, frame) => rows(index, frame).top);
+    assert.ok(Math.max(...tops) - Math.min(...tops) <= 2, `${facing}: topo da cabeça varia ${tops.join(' ')}`);
+  });
 });
 
 test('as âncoras da mão das animações novas cobrem 8 direções x 8 quadros (inclui acenar S e SE)', () => {

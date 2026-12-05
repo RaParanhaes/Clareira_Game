@@ -1,0 +1,424 @@
+{
+ "celula": 96,
+ "pivo": [
+  48,
+  84
+ ],
+ "origem_chao_y": 78.64,
+ "nota": "mao_x/mao_y em pixels da celula 96x96 (y para baixo), centro do punho direito (onde o cabo atravessaria no golpear); profundidade = distancia ao eixo do corpo em direcao a camera (+ = mais perto). Parado/andar: sem ferramenta (camadas ferramenta* vazias), ancora mantida para equipar depois. Ordem de desenho: ferramenta_tras, corpo, calca_botas, tunica, gorro, ferramenta_frente. Rodada A8: so a animacao andar (ciclo refeito); as outras animacoes continuam em mao_anchors.json e mao_anchors_b1.json.",
+ "origem_chao_y_por_direcao_andar": {
+  "S": 0,
+  "SE": 1,
+  "L": 3,
+  "NE": 3,
+  "N": 2,
+  "NO": 2,
+  "O": 3,
+  "SO": 0
+ },
+ "origem_chao_y_por_direcao_andar_nota": "deslocamento vertical inteiro (px) somado a origem_chao_y so no andar; ja embutido em mao_y.",
+ "anims": {
+  "andar": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 37.62,
+     "mao_y": 51.3,
+     "profundidade": 0.377
+    },
+    {
+     "quadro": 1,
+     "mao_x": 37.84,
+     "mao_y": 51.01,
+     "profundidade": 0.333
+    },
+    {
+     "quadro": 2,
+     "mao_x": 36.83,
+     "mao_y": 48.43,
+     "profundidade": 0.181
+    },
+    {
+     "quadro": 3,
+     "mao_x": 35.85,
+     "mao_y": 44.82,
+     "profundidade": -0.047
+    },
+    {
+     "quadro": 4,
+     "mao_x": 35.57,
+     "mao_y": 42.74,
+     "profundidade": -0.159
+    },
+    {
+     "quadro": 5,
+     "mao_x": 34.4,
+     "mao_y": 45.69,
+     "profundidade": -0.09
+    },
+    {
+     "quadro": 6,
+     "mao_x": 34.3,
+     "mao_y": 49.31,
+     "profundidade": 0.123
+    },
+    {
+     "quadro": 7,
+     "mao_x": 35.63,
+     "mao_y": 51.34,
+     "profundidade": 0.298
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 52.38,
+     "mao_y": 53.54,
+     "profundidade": 0.434
+    },
+    {
+     "quadro": 1,
+     "mao_x": 50.79,
+     "mao_y": 53.82,
+     "profundidade": 0.407
+    },
+    {
+     "quadro": 2,
+     "mao_x": 45.24,
+     "mao_y": 52.71,
+     "profundidade": 0.318
+    },
+    {
+     "quadro": 3,
+     "mao_x": 37.66,
+     "mao_y": 50.76,
+     "profundidade": 0.17
+    },
+    {
+     "quadro": 4,
+     "mao_x": 34.26,
+     "mao_y": 49.16,
+     "profundidade": 0.088
+    },
+    {
+     "quadro": 5,
+     "mao_x": 35.88,
+     "mao_y": 51.73,
+     "profundidade": 0.149
+    },
+    {
+     "quadro": 6,
+     "mao_x": 42.55,
+     "mao_y": 53.9,
+     "profundidade": 0.298
+    },
+    {
+     "quadro": 7,
+     "mao_x": 48.86,
+     "mao_y": 54.45,
+     "profundidade": 0.403
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 64.57,
+     "mao_y": 51.26,
+     "profundidade": 0.236
+    },
+    {
+     "quadro": 1,
+     "mao_x": 62.6,
+     "mao_y": 52.49,
+     "profundidade": 0.251
+    },
+    {
+     "quadro": 2,
+     "mao_x": 55.92,
+     "mao_y": 54.01,
+     "profundidade": 0.279
+    },
+    {
+     "quadro": 3,
+     "mao_x": 45.96,
+     "mao_y": 55.59,
+     "profundidade": 0.293
+    },
+    {
+     "quadro": 4,
+     "mao_x": 41.01,
+     "mao_y": 55.51,
+     "profundidade": 0.283
+    },
+    {
+     "quadro": 5,
+     "mao_x": 44.04,
+     "mao_y": 56.81,
+     "profundidade": 0.294
+    },
+    {
+     "quadro": 6,
+     "mao_x": 53.41,
+     "mao_y": 55.55,
+     "profundidade": 0.289
+    },
+    {
+     "quadro": 7,
+     "mao_x": 61.13,
+     "mao_y": 53.29,
+     "profundidade": 0.264
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 67.06,
+     "mao_y": 43.82,
+     "profundidade": -0.1
+    },
+    {
+     "quadro": 1,
+     "mao_x": 65.87,
+     "mao_y": 45.49,
+     "profundidade": -0.063
+    },
+    {
+     "quadro": 2,
+     "mao_x": 61.97,
+     "mao_y": 49.11,
+     "profundidade": 0.063
+    },
+    {
+     "quadro": 3,
+     "mao_x": 55.45,
+     "mao_y": 54.21,
+     "profundidade": 0.235
+    },
+    {
+     "quadro": 4,
+     "mao_x": 51.85,
+     "mao_y": 56.11,
+     "profundidade": 0.313
+    },
+    {
+     "quadro": 5,
+     "mao_x": 54.52,
+     "mao_y": 56.53,
+     "profundidade": 0.276
+    },
+    {
+     "quadro": 6,
+     "mao_x": 61.08,
+     "mao_y": 52.08,
+     "profundidade": 0.124
+    },
+    {
+     "quadro": 7,
+     "mao_x": 65.69,
+     "mao_y": 47.18,
+     "profundidade": -0.02
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 58.38,
+     "mao_y": 36.73,
+     "profundidade": -0.377
+    },
+    {
+     "quadro": 1,
+     "mao_x": 58.16,
+     "mao_y": 38.39,
+     "profundidade": -0.333
+    },
+    {
+     "quadro": 2,
+     "mao_x": 59.17,
+     "mao_y": 42.49,
+     "profundidade": -0.181
+    },
+    {
+     "quadro": 3,
+     "mao_x": 60.15,
+     "mao_y": 48.86,
+     "profundidade": 0.047
+    },
+    {
+     "quadro": 4,
+     "mao_x": 60.43,
+     "mao_y": 51.74,
+     "profundidade": 0.159
+    },
+    {
+     "quadro": 5,
+     "mao_x": 61.6,
+     "mao_y": 51.64,
+     "profundidade": 0.09
+    },
+    {
+     "quadro": 6,
+     "mao_x": 61.7,
+     "mao_y": 45.93,
+     "profundidade": -0.123
+    },
+    {
+     "quadro": 7,
+     "mao_x": 60.37,
+     "mao_y": 40.25,
+     "profundidade": -0.298
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 43.62,
+     "mao_y": 35.48,
+     "profundidade": -0.434
+    },
+    {
+     "quadro": 1,
+     "mao_x": 45.21,
+     "mao_y": 36.95,
+     "profundidade": -0.407
+    },
+    {
+     "quadro": 2,
+     "mao_x": 50.76,
+     "mao_y": 39.74,
+     "profundidade": -0.318
+    },
+    {
+     "quadro": 3,
+     "mao_x": 58.34,
+     "mao_y": 44.31,
+     "profundidade": -0.17
+    },
+    {
+     "quadro": 4,
+     "mao_x": 61.74,
+     "mao_y": 46.32,
+     "profundidade": -0.088
+    },
+    {
+     "quadro": 5,
+     "mao_x": 60.12,
+     "mao_y": 46.21,
+     "profundidade": -0.149
+    },
+    {
+     "quadro": 6,
+     "mao_x": 53.45,
+     "mao_y": 41.82,
+     "profundidade": -0.298
+    },
+    {
+     "quadro": 7,
+     "mao_x": 47.14,
+     "mao_y": 37.76,
+     "profundidade": -0.403
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 31.43,
+     "mao_y": 40.87,
+     "profundidade": -0.236
+    },
+    {
+     "quadro": 1,
+     "mao_x": 33.4,
+     "mao_y": 41.49,
+     "profundidade": -0.251
+    },
+    {
+     "quadro": 2,
+     "mao_x": 40.08,
+     "mao_y": 41.74,
+     "profundidade": -0.279
+    },
+    {
+     "quadro": 3,
+     "mao_x": 50.04,
+     "mao_y": 42.71,
+     "profundidade": -0.293
+    },
+    {
+     "quadro": 4,
+     "mao_x": 54.99,
+     "mao_y": 43.08,
+     "profundidade": -0.283
+    },
+    {
+     "quadro": 5,
+     "mao_x": 51.96,
+     "mao_y": 43.92,
+     "profundidade": -0.294
+    },
+    {
+     "quadro": 6,
+     "mao_x": 42.59,
+     "mao_y": 42.86,
+     "profundidade": -0.289
+    },
+    {
+     "quadro": 7,
+     "mao_x": 34.87,
+     "mao_y": 41.71,
+     "profundidade": -0.264
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 28.94,
+     "mao_y": 45.2,
+     "profundidade": 0.1
+    },
+    {
+     "quadro": 1,
+     "mao_x": 30.13,
+     "mao_y": 45.28,
+     "profundidade": 0.063
+    },
+    {
+     "quadro": 2,
+     "mao_x": 34.03,
+     "mao_y": 43.35,
+     "profundidade": -0.063
+    },
+    {
+     "quadro": 3,
+     "mao_x": 40.55,
+     "mao_y": 40.87,
+     "profundidade": -0.235
+    },
+    {
+     "quadro": 4,
+     "mao_x": 44.15,
+     "mao_y": 39.37,
+     "profundidade": -0.313
+    },
+    {
+     "quadro": 5,
+     "mao_x": 41.48,
+     "mao_y": 41.41,
+     "profundidade": -0.276
+    },
+    {
+     "quadro": 6,
+     "mao_x": 34.92,
+     "mao_y": 43.63,
+     "profundidade": -0.124
+    },
+    {
+     "quadro": 7,
+     "mao_x": 30.31,
+     "mao_y": 45.04,
+     "profundidade": 0.02
+    }
+   ]
+  }
+ }
+}

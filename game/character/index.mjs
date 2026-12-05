@@ -5,7 +5,7 @@ export {
   PAPERDOLL_ANIMATION_NAMES, paperdollAnimationBytes, paperdollLayersFor, parsePaperdollManifest, validatePaperdollManifest,
 } from './paperdoll-manifest.mjs';
 export {
-  PAPERDOLL_ACTIONS, PAPERDOLL_UNSUPPORTED_ACTIONS, paperdollDirection, selectPaperdollFrame,
+  PAPERDOLL_ACTIONS, PAPERDOLL_CYCLE_DISTANCE, PAPERDOLL_UNSUPPORTED_ACTIONS, paperdollCycleDistance, paperdollDirection, selectPaperdollFrame,
 } from './paperdoll-frames.mjs';
 export { PAPERDOLL_CACHE_LIMITS, createPaperdollRenderer } from './paperdoll-renderer.mjs';
 export {
@@ -13,5 +13,5 @@ export {
 } from './recolor.mjs';
 export {
   PAPERDOLL_CLASSIC_VALUE, PAPERDOLL_DEFAULT_PRELOAD, PAPERDOLL_FLAG_KEY, createPaperdollRuntime, isPaperdollEnabled,
-  mapGameStateToPaperdollInput, readPaperdollFlag, tryDrawPaperdollAvatar,
+  gaitCycleDistance, mapGameStateToPaperdollInput, paperdollGaitCycleDistance, readPaperdollFlag, tryDrawPaperdollAvatar,
 } from './paperdoll-runtime.mjs';

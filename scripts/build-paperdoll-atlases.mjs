@@ -10,6 +10,12 @@
 // contém (uma animação em duas pastas é erro). Sem `--anchors`, usa os dois JSON de
 // art-source/character-paperdoll (A7 e B1).
 //
+// Troca de uma animação refeita depois (rodada A8: `andar`), sem apagar a pasta antiga:
+//   --replace-frames andar=<pasta A8>      lê `andar` dessa pasta, mesmo que A7 também a tenha
+//   --replace-anchors <json>               as animações desse JSON substituem as âncoras já lidas
+// Ex.: node scripts/build-paperdoll-atlases.mjs --frames <A7> --frames <B1> --replace-frames andar=<A8> \
+//        --replace-anchors art-source/character-paperdoll/mao_anchors_andar_a8.json --out game/art/avatar-frames/character-paperdoll-v1
+//
 // Entrada: <anim>_<direcao>_<quadro>_<passagem>.png (anim parado, andar, golpear, correr,
 // acenar, andar_acenando, dancar, pular, sentar_chao, sentar_cadeira, agachar, agachar_andar;
 // direcao S,SE,L,NE,N,NO,O,SO, passagens corpo, calca_botas, tunica, gorro,
@@ -94,7 +100,7 @@ const RAMPS = {
 RAMPS.ferramenta_frente = RAMPS.ferramenta;
 RAMPS.ferramenta_tras = RAMPS.ferramenta;
 
-const REPEATABLE = new Set(['frames', 'anchors']);
+const REPEATABLE = new Set(['frames', 'anchors', 'replace-frames', 'replace-anchors']);
 function parseArgs(argv, repeatable = new Set()) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
@@ -112,8 +118,12 @@ function parseArgs(argv, repeatable = new Set()) {
 const hex = (r, g, b) => `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
 const frameName = (anim, code, frame, pass) => `${anim}_${code}_${String(frame).padStart(2, '0')}_${pass}.png`;
 
-async function findFramesDir(dirs, anim) {
+async function findFramesDir(dirs, anim, replaced = {}) {
   const probe = frameName(anim, SOURCE_CODES[0], 0, 'composta');
+  if (replaced[anim]) {
+    try { await access(path.join(replaced[anim], probe)); } catch { throw new Error(`--replace-frames ${anim}: ${probe} não existe em ${replaced[anim]}.`); }
+    return replaced[anim];
+  }
   const found = [];
   for (const dir of dirs) {
     try { await access(path.join(dir, probe)); found.push(dir); } catch { /* não está nesta pasta */ }
@@ -162,8 +172,22 @@ async function main() {
       anchors.anims[anim] = directions;
     }
   }
+  const replacedAnchorFiles = (args['replace-anchors'] || []).map(file => path.resolve(file));
+  for (const file of replacedAnchorFiles) {
+    const part = JSON.parse(await readFile(file, 'utf8'));
+    for (const [anim, directions] of Object.entries(part.anims || {})) {
+      if (!ANIMATIONS[anim]) throw new Error(`${file}: animação desconhecida ${anim}.`);
+      anchors.anims[anim] = directions;
+    }
+  }
+  const replaced = {};
+  for (const item of args['replace-frames'] || []) {
+    const [anim, dir] = item.split('=');
+    if (!ANIMATIONS[anim] || !dir) throw new Error(`--replace-frames espera <animação>=<pasta> com animação conhecida; veio "${item}".`);
+    replaced[anim] = path.resolve(dir);
+  }
   const framesDirFor = {};
-  for (const anim of Object.keys(ANIMATIONS)) framesDirFor[anim] = await findFramesDir(framesDirs, anim);
+  for (const anim of Object.keys(ANIMATIONS)) framesDirFor[anim] = await findFramesDir(framesDirs, anim, replaced);
 
   const atlases = {}; // anim -> layer|composta -> Uint8ClampedArray
   const presentColors = {}; // camada -> Set de #rrggbb
@@ -303,6 +327,10 @@ async function main() {
       renderer: 'art-source/character-paperdoll/build-blender.py',
       rendererB1: 'art-source/character-paperdoll/build-blender-b1.py',
       handAnchors: ['art-source/character-paperdoll/mao_anchors.json', 'art-source/character-paperdoll/mao_anchors_b1.json'],
+      ...(Object.keys(replaced).length ? {
+        rendererReplaced: { andar: 'art-source/character-paperdoll/build-blender-andar2.py' },
+        handAnchorsReplaced: { andar: 'art-source/character-paperdoll/mao_anchors_andar_a8.json' },
+      } : {}),
       build: 'npm run art:paperdoll:build',
       facingSourceCodes: Object.fromEntries(FACINGS.map((facing, index) => [facing, SOURCE_CODES[index]])),
     },

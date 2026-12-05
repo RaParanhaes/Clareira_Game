@@ -1,0 +1,3630 @@
+{
+ "celula": 96,
+ "pivo": [
+  48,
+  84
+ ],
+ "origem_chao_y": 78.64,
+ "nota": "mao_x/mao_y em pixels da celula 96x96 (y para baixo), centro do punho direito (onde o cabo atravessaria no golpear); profundidade = distancia ao eixo do corpo em direcao a camera (+ = mais perto). Parado/andar: sem ferramenta (camadas ferramenta* vazias), ancora mantida para equipar depois. Ordem de desenho: ferramenta_tras, corpo, calca_botas, tunica, gorro, ferramenta_frente.",
+ "anims": {
+  "acenar": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 24.63,
+     "mao_y": 23.98,
+     "profundidade": 0.183
+    },
+    {
+     "quadro": 1,
+     "mao_x": 27.05,
+     "mao_y": 21.5,
+     "profundidade": 0.114
+    },
+    {
+     "quadro": 2,
+     "mao_x": 20.95,
+     "mao_y": 27.16,
+     "profundidade": 0.217
+    },
+    {
+     "quadro": 3,
+     "mao_x": 19.43,
+     "mao_y": 30.75,
+     "profundidade": 0.258
+    },
+    {
+     "quadro": 4,
+     "mao_x": 24.63,
+     "mao_y": 23.98,
+     "profundidade": 0.183
+    },
+    {
+     "quadro": 5,
+     "mao_x": 27.48,
+     "mao_y": 22.45,
+     "profundidade": 0.147
+    },
+    {
+     "quadro": 6,
+     "mao_x": 22.1,
+     "mao_y": 28.8,
+     "profundidade": 0.278
+    },
+    {
+     "quadro": 7,
+     "mao_x": 20.36,
+     "mao_y": 31.97,
+     "profundidade": 0.304
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 37.15,
+     "mao_y": 31.06,
+     "profundidade": 0.506
+    },
+    {
+     "quadro": 1,
+     "mao_x": 36.72,
+     "mao_y": 28.17,
+     "profundidade": 0.418
+    },
+    {
+     "quadro": 2,
+     "mao_x": 35.6,
+     "mao_y": 35.33,
+     "profundidade": 0.589
+    },
+    {
+     "quadro": 3,
+     "mao_x": 35.82,
+     "mao_y": 39.19,
+     "profundidade": 0.643
+    },
+    {
+     "quadro": 4,
+     "mao_x": 37.15,
+     "mao_y": 31.06,
+     "profundidade": 0.506
+    },
+    {
+     "quadro": 5,
+     "mao_x": 38.07,
+     "mao_y": 28.75,
+     "profundidade": 0.434
+    },
+    {
+     "quadro": 6,
+     "mao_x": 38.32,
+     "mao_y": 36.17,
+     "profundidade": 0.614
+    },
+    {
+     "quadro": 7,
+     "mao_x": 37.9,
+     "mao_y": 39.79,
+     "profundidade": 0.66
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 56.03,
+     "mao_y": 31.65,
+     "profundidade": 0.532
+    },
+    {
+     "quadro": 1,
+     "mao_x": 53.0,
+     "mao_y": 29.47,
+     "profundidade": 0.477
+    },
+    {
+     "quadro": 2,
+     "mao_x": 57.52,
+     "mao_y": 35.92,
+     "profundidade": 0.616
+    },
+    {
+     "quadro": 3,
+     "mao_x": 59.34,
+     "mao_y": 39.36,
+     "profundidade": 0.651
+    },
+    {
+     "quadro": 4,
+     "mao_x": 56.03,
+     "mao_y": 31.65,
+     "profundidade": 0.532
+    },
+    {
+     "quadro": 5,
+     "mao_x": 54.47,
+     "mao_y": 29.47,
+     "profundidade": 0.467
+    },
+    {
+     "quadro": 6,
+     "mao_x": 60.2,
+     "mao_y": 35.65,
+     "profundidade": 0.59
+    },
+    {
+     "quadro": 7,
+     "mao_x": 61.35,
+     "mao_y": 39.11,
+     "profundidade": 0.629
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 70.2,
+     "mao_y": 25.39,
+     "profundidade": 0.247
+    },
+    {
+     "quadro": 1,
+     "mao_x": 66.35,
+     "mao_y": 24.64,
+     "profundidade": 0.257
+    },
+    {
+     "quadro": 2,
+     "mao_x": 73.86,
+     "mao_y": 28.6,
+     "profundidade": 0.282
+    },
+    {
+     "quadro": 3,
+     "mao_x": 76.22,
+     "mao_y": 31.17,
+     "profundidade": 0.277
+    },
+    {
+     "quadro": 4,
+     "mao_x": 70.2,
+     "mao_y": 25.39,
+     "profundidade": 0.247
+    },
+    {
+     "quadro": 5,
+     "mao_x": 67.08,
+     "mao_y": 24.18,
+     "profundidade": 0.226
+    },
+    {
+     "quadro": 6,
+     "mao_x": 74.94,
+     "mao_y": 27.54,
+     "profundidade": 0.221
+    },
+    {
+     "quadro": 7,
+     "mao_x": 76.99,
+     "mao_y": 30.34,
+     "profundidade": 0.23
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 71.37,
+     "mao_y": 15.95,
+     "profundidade": -0.183
+    },
+    {
+     "quadro": 1,
+     "mao_x": 68.95,
+     "mao_y": 16.5,
+     "profundidade": -0.114
+    },
+    {
+     "quadro": 2,
+     "mao_x": 75.05,
+     "mao_y": 17.64,
+     "profundidade": -0.217
+    },
+    {
+     "quadro": 3,
+     "mao_x": 76.57,
+     "mao_y": 19.41,
+     "profundidade": -0.258
+    },
+    {
+     "quadro": 4,
+     "mao_x": 71.37,
+     "mao_y": 15.95,
+     "profundidade": -0.183
+    },
+    {
+     "quadro": 5,
+     "mao_x": 68.52,
+     "mao_y": 15.98,
+     "profundidade": -0.147
+    },
+    {
+     "quadro": 6,
+     "mao_x": 73.9,
+     "mao_y": 16.6,
+     "profundidade": -0.278
+    },
+    {
+     "quadro": 7,
+     "mao_x": 75.64,
+     "mao_y": 18.61,
+     "profundidade": -0.304
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 58.85,
+     "mao_y": 8.86,
+     "profundidade": -0.506
+    },
+    {
+     "quadro": 1,
+     "mao_x": 59.28,
+     "mao_y": 9.82,
+     "profundidade": -0.418
+    },
+    {
+     "quadro": 2,
+     "mao_x": 60.4,
+     "mao_y": 9.47,
+     "profundidade": -0.589
+    },
+    {
+     "quadro": 3,
+     "mao_x": 60.18,
+     "mao_y": 10.97,
+     "profundidade": -0.643
+    },
+    {
+     "quadro": 4,
+     "mao_x": 58.85,
+     "mao_y": 8.86,
+     "profundidade": -0.506
+    },
+    {
+     "quadro": 5,
+     "mao_x": 57.93,
+     "mao_y": 9.67,
+     "profundidade": -0.434
+    },
+    {
+     "quadro": 6,
+     "mao_x": 57.68,
+     "mao_y": 9.23,
+     "profundidade": -0.614
+    },
+    {
+     "quadro": 7,
+     "mao_x": 58.1,
+     "mao_y": 10.8,
+     "profundidade": -0.66
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 39.97,
+     "mao_y": 8.28,
+     "profundidade": -0.532
+    },
+    {
+     "quadro": 1,
+     "mao_x": 43.0,
+     "mao_y": 8.52,
+     "profundidade": -0.477
+    },
+    {
+     "quadro": 2,
+     "mao_x": 38.48,
+     "mao_y": 8.87,
+     "profundidade": -0.616
+    },
+    {
+     "quadro": 3,
+     "mao_x": 36.66,
+     "mao_y": 10.79,
+     "profundidade": -0.651
+    },
+    {
+     "quadro": 4,
+     "mao_x": 39.97,
+     "mao_y": 8.28,
+     "profundidade": -0.532
+    },
+    {
+     "quadro": 5,
+     "mao_x": 41.53,
+     "mao_y": 8.95,
+     "profundidade": -0.467
+    },
+    {
+     "quadro": 6,
+     "mao_x": 35.8,
+     "mao_y": 9.75,
+     "profundidade": -0.59
+    },
+    {
+     "quadro": 7,
+     "mao_x": 34.65,
+     "mao_y": 11.47,
+     "profundidade": -0.629
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 25.8,
+     "mao_y": 14.54,
+     "profundidade": -0.247
+    },
+    {
+     "quadro": 1,
+     "mao_x": 29.65,
+     "mao_y": 13.36,
+     "profundidade": -0.257
+    },
+    {
+     "quadro": 2,
+     "mao_x": 22.14,
+     "mao_y": 16.2,
+     "profundidade": -0.282
+    },
+    {
+     "quadro": 3,
+     "mao_x": 19.78,
+     "mao_y": 18.98,
+     "profundidade": -0.277
+    },
+    {
+     "quadro": 4,
+     "mao_x": 25.8,
+     "mao_y": 14.54,
+     "profundidade": -0.247
+    },
+    {
+     "quadro": 5,
+     "mao_x": 28.92,
+     "mao_y": 14.25,
+     "profundidade": -0.226
+    },
+    {
+     "quadro": 6,
+     "mao_x": 21.06,
+     "mao_y": 17.86,
+     "profundidade": -0.221
+    },
+    {
+     "quadro": 7,
+     "mao_x": 19.01,
+     "mao_y": 20.24,
+     "profundidade": -0.23
+    }
+   ]
+  },
+  "agachar": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 35.84,
+     "mao_y": 47.58,
+     "profundidade": 0.077
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.46,
+     "mao_y": 51.87,
+     "profundidade": 0.098
+    },
+    {
+     "quadro": 2,
+     "mao_x": 34.77,
+     "mao_y": 56.39,
+     "profundidade": 0.122
+    },
+    {
+     "quadro": 3,
+     "mao_x": 34.31,
+     "mao_y": 60.32,
+     "profundidade": 0.165
+    },
+    {
+     "quadro": 4,
+     "mao_x": 34.05,
+     "mao_y": 63.34,
+     "profundidade": 0.207
+    },
+    {
+     "quadro": 5,
+     "mao_x": 33.78,
+     "mao_y": 65.37,
+     "profundidade": 0.231
+    },
+    {
+     "quadro": 6,
+     "mao_x": 33.75,
+     "mao_y": 66.39,
+     "profundidade": 0.245
+    },
+    {
+     "quadro": 7,
+     "mao_x": 33.75,
+     "mao_y": 65.87,
+     "profundidade": 0.252
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 41.79,
+     "mao_y": 51.38,
+     "profundidade": 0.25
+    },
+    {
+     "quadro": 1,
+     "mao_x": 42.18,
+     "mao_y": 55.67,
+     "profundidade": 0.271
+    },
+    {
+     "quadro": 2,
+     "mao_x": 42.44,
+     "mao_y": 60.28,
+     "profundidade": 0.3
+    },
+    {
+     "quadro": 3,
+     "mao_x": 43.44,
+     "mao_y": 64.1,
+     "profundidade": 0.337
+    },
+    {
+     "quadro": 4,
+     "mao_x": 44.57,
+     "mao_y": 66.94,
+     "profundidade": 0.371
+    },
+    {
+     "quadro": 5,
+     "mao_x": 45.12,
+     "mao_y": 68.91,
+     "profundidade": 0.392
+    },
+    {
+     "quadro": 6,
+     "mao_x": 45.54,
+     "mao_y": 69.85,
+     "profundidade": 0.403
+    },
+    {
+     "quadro": 7,
+     "mao_x": 45.75,
+     "mao_y": 69.28,
+     "profundidade": 0.407
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 51.37,
+     "mao_y": 51.97,
+     "profundidade": 0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 52.31,
+     "mao_y": 55.98,
+     "profundidade": 0.286
+    },
+    {
+     "quadro": 2,
+     "mao_x": 53.37,
+     "mao_y": 60.32,
+     "profundidade": 0.301
+    },
+    {
+     "quadro": 3,
+     "mao_x": 55.24,
+     "mao_y": 63.54,
+     "profundidade": 0.312
+    },
+    {
+     "quadro": 4,
+     "mao_x": 57.1,
+     "mao_y": 65.77,
+     "profundidade": 0.318
+    },
+    {
+     "quadro": 5,
+     "mao_x": 58.15,
+     "mao_y": 67.41,
+     "profundidade": 0.324
+    },
+    {
+     "quadro": 6,
+     "mao_x": 58.77,
+     "mao_y": 68.13,
+     "profundidade": 0.324
+    },
+    {
+     "quadro": 7,
+     "mao_x": 59.06,
+     "mao_y": 67.46,
+     "profundidade": 0.324
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 58.98,
+     "mao_y": 49.0,
+     "profundidade": 0.141
+    },
+    {
+     "quadro": 1,
+     "mao_x": 59.92,
+     "mao_y": 52.62,
+     "profundidade": 0.132
+    },
+    {
+     "quadro": 2,
+     "mao_x": 61.16,
+     "mao_y": 56.49,
+     "profundidade": 0.127
+    },
+    {
+     "quadro": 3,
+     "mao_x": 62.8,
+     "mao_y": 58.98,
+     "profundidade": 0.104
+    },
+    {
+     "quadro": 4,
+     "mao_x": 64.3,
+     "mao_y": 60.51,
+     "profundidade": 0.078
+    },
+    {
+     "quadro": 5,
+     "mao_x": 65.24,
+     "mao_y": 61.73,
+     "profundidade": 0.066
+    },
+    {
+     "quadro": 6,
+     "mao_x": 65.69,
+     "mao_y": 62.23,
+     "profundidade": 0.056
+    },
+    {
+     "quadro": 7,
+     "mao_x": 65.89,
+     "mao_y": 61.46,
+     "profundidade": 0.051
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 60.16,
+     "mao_y": 44.2,
+     "profundidade": -0.077
+    },
+    {
+     "quadro": 1,
+     "mao_x": 60.54,
+     "mao_y": 47.56,
+     "profundidade": -0.098
+    },
+    {
+     "quadro": 2,
+     "mao_x": 61.23,
+     "mao_y": 51.02,
+     "profundidade": -0.122
+    },
+    {
+     "quadro": 3,
+     "mao_x": 61.69,
+     "mao_y": 53.08,
+     "profundidade": -0.165
+    },
+    {
+     "quadro": 4,
+     "mao_x": 61.95,
+     "mao_y": 54.25,
+     "profundidade": -0.207
+    },
+    {
+     "quadro": 5,
+     "mao_x": 62.22,
+     "mao_y": 55.22,
+     "profundidade": -0.231
+    },
+    {
+     "quadro": 6,
+     "mao_x": 62.25,
+     "mao_y": 55.62,
+     "profundidade": -0.245
+    },
+    {
+     "quadro": 7,
+     "mao_x": 62.25,
+     "mao_y": 54.8,
+     "profundidade": -0.252
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 54.21,
+     "mao_y": 40.4,
+     "profundidade": -0.25
+    },
+    {
+     "quadro": 1,
+     "mao_x": 53.82,
+     "mao_y": 43.75,
+     "profundidade": -0.271
+    },
+    {
+     "quadro": 2,
+     "mao_x": 53.56,
+     "mao_y": 47.13,
+     "profundidade": -0.3
+    },
+    {
+     "quadro": 3,
+     "mao_x": 52.56,
+     "mao_y": 49.3,
+     "profundidade": -0.337
+    },
+    {
+     "quadro": 4,
+     "mao_x": 51.43,
+     "mao_y": 50.64,
+     "profundidade": -0.371
+    },
+    {
+     "quadro": 5,
+     "mao_x": 50.88,
+     "mao_y": 51.68,
+     "profundidade": -0.392
+    },
+    {
+     "quadro": 6,
+     "mao_x": 50.46,
+     "mao_y": 52.16,
+     "profundidade": -0.403
+    },
+    {
+     "quadro": 7,
+     "mao_x": 50.25,
+     "mao_y": 51.39,
+     "profundidade": -0.407
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 44.63,
+     "mao_y": 39.81,
+     "profundidade": -0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 43.69,
+     "mao_y": 43.44,
+     "profundidade": -0.286
+    },
+    {
+     "quadro": 2,
+     "mao_x": 42.63,
+     "mao_y": 47.09,
+     "profundidade": -0.301
+    },
+    {
+     "quadro": 3,
+     "mao_x": 40.76,
+     "mao_y": 49.86,
+     "profundidade": -0.312
+    },
+    {
+     "quadro": 4,
+     "mao_x": 38.9,
+     "mao_y": 51.82,
+     "profundidade": -0.318
+    },
+    {
+     "quadro": 5,
+     "mao_x": 37.85,
+     "mao_y": 53.18,
+     "profundidade": -0.324
+    },
+    {
+     "quadro": 6,
+     "mao_x": 37.23,
+     "mao_y": 53.88,
+     "profundidade": -0.324
+    },
+    {
+     "quadro": 7,
+     "mao_x": 36.94,
+     "mao_y": 53.21,
+     "profundidade": -0.324
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 37.02,
+     "mao_y": 42.78,
+     "profundidade": -0.141
+    },
+    {
+     "quadro": 1,
+     "mao_x": 36.08,
+     "mao_y": 46.81,
+     "profundidade": -0.132
+    },
+    {
+     "quadro": 2,
+     "mao_x": 34.84,
+     "mao_y": 50.93,
+     "profundidade": -0.127
+    },
+    {
+     "quadro": 3,
+     "mao_x": 33.2,
+     "mao_y": 54.42,
+     "profundidade": -0.104
+    },
+    {
+     "quadro": 4,
+     "mao_x": 31.7,
+     "mao_y": 57.08,
+     "profundidade": -0.078
+    },
+    {
+     "quadro": 5,
+     "mao_x": 30.76,
+     "mao_y": 58.86,
+     "profundidade": -0.066
+    },
+    {
+     "quadro": 6,
+     "mao_x": 30.31,
+     "mao_y": 59.78,
+     "profundidade": -0.056
+    },
+    {
+     "quadro": 7,
+     "mao_x": 30.11,
+     "mao_y": 59.21,
+     "profundidade": -0.051
+    }
+   ]
+  },
+  "agachar_andar": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 36.29,
+     "mao_y": 63.19,
+     "profundidade": 0.386
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.9,
+     "mao_y": 62.96,
+     "profundidade": 0.363
+    },
+    {
+     "quadro": 2,
+     "mao_x": 34.41,
+     "mao_y": 61.95,
+     "profundidade": 0.301
+    },
+    {
+     "quadro": 3,
+     "mao_x": 32.94,
+     "mao_y": 60.55,
+     "profundidade": 0.233
+    },
+    {
+     "quadro": 4,
+     "mao_x": 32.18,
+     "mao_y": 59.81,
+     "profundidade": 0.203
+    },
+    {
+     "quadro": 5,
+     "mao_x": 32.32,
+     "mao_y": 60.88,
+     "profundidade": 0.229
+    },
+    {
+     "quadro": 6,
+     "mao_x": 33.47,
+     "mao_y": 62.4,
+     "profundidade": 0.295
+    },
+    {
+     "quadro": 7,
+     "mao_x": 35.19,
+     "mao_y": 63.28,
+     "profundidade": 0.359
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 51.71,
+     "mao_y": 64.85,
+     "profundidade": 0.461
+    },
+    {
+     "quadro": 1,
+     "mao_x": 50.72,
+     "mao_y": 64.9,
+     "profundidade": 0.452
+    },
+    {
+     "quadro": 2,
+     "mao_x": 47.73,
+     "mao_y": 64.82,
+     "profundidade": 0.432
+    },
+    {
+     "quadro": 3,
+     "mao_x": 44.6,
+     "mao_y": 64.38,
+     "profundidade": 0.408
+    },
+    {
+     "quadro": 4,
+     "mao_x": 43.12,
+     "mao_y": 64.1,
+     "profundidade": 0.398
+    },
+    {
+     "quadro": 5,
+     "mao_x": 44.02,
+     "mao_y": 64.95,
+     "profundidade": 0.414
+    },
+    {
+     "quadro": 6,
+     "mao_x": 46.87,
+     "mao_y": 65.65,
+     "profundidade": 0.442
+    },
+    {
+     "quadro": 7,
+     "mao_x": 50.09,
+     "mao_y": 65.5,
+     "profundidade": 0.46
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 64.95,
+     "mao_y": 60.57,
+     "profundidade": 0.267
+    },
+    {
+     "quadro": 1,
+     "mao_x": 63.95,
+     "mao_y": 61.03,
+     "profundidade": 0.275
+    },
+    {
+     "quadro": 2,
+     "mao_x": 61.22,
+     "mao_y": 62.14,
+     "profundidade": 0.31
+    },
+    {
+     "quadro": 3,
+     "mao_x": 58.25,
+     "mao_y": 62.96,
+     "profundidade": 0.343
+    },
+    {
+     "quadro": 4,
+     "mao_x": 56.91,
+     "mao_y": 63.27,
+     "profundidade": 0.36
+    },
+    {
+     "quadro": 5,
+     "mao_x": 58.05,
+     "mao_y": 63.69,
+     "profundidade": 0.357
+    },
+    {
+     "quadro": 6,
+     "mao_x": 60.94,
+     "mao_y": 63.2,
+     "profundidade": 0.331
+    },
+    {
+     "quadro": 7,
+     "mao_x": 63.76,
+     "mao_y": 61.8,
+     "profundidade": 0.292
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 68.27,
+     "mao_y": 52.86,
+     "profundidade": -0.084
+    },
+    {
+     "quadro": 1,
+     "mao_x": 67.83,
+     "mao_y": 53.62,
+     "profundidade": -0.062
+    },
+    {
+     "quadro": 2,
+     "mao_x": 66.96,
+     "mao_y": 55.47,
+     "profundidade": 0.006
+    },
+    {
+     "quadro": 3,
+     "mao_x": 65.9,
+     "mao_y": 57.13,
+     "profundidade": 0.077
+    },
+    {
+     "quadro": 4,
+     "mao_x": 65.49,
+     "mao_y": 57.8,
+     "profundidade": 0.111
+    },
+    {
+     "quadro": 5,
+     "mao_x": 66.2,
+     "mao_y": 57.84,
+     "profundidade": 0.091
+    },
+    {
+     "quadro": 6,
+     "mao_x": 67.43,
+     "mao_y": 56.5,
+     "profundidade": 0.026
+    },
+    {
+     "quadro": 7,
+     "mao_x": 68.21,
+     "mao_y": 54.35,
+     "profundidade": -0.047
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 59.71,
+     "mao_y": 46.24,
+     "profundidade": -0.386
+    },
+    {
+     "quadro": 1,
+     "mao_x": 60.1,
+     "mao_y": 47.01,
+     "profundidade": -0.363
+    },
+    {
+     "quadro": 2,
+     "mao_x": 61.59,
+     "mao_y": 48.73,
+     "profundidade": -0.301
+    },
+    {
+     "quadro": 3,
+     "mao_x": 63.06,
+     "mao_y": 50.3,
+     "profundidade": -0.233
+    },
+    {
+     "quadro": 4,
+     "mao_x": 63.82,
+     "mao_y": 50.9,
+     "profundidade": -0.203
+    },
+    {
+     "quadro": 5,
+     "mao_x": 63.68,
+     "mao_y": 50.83,
+     "profundidade": -0.229
+    },
+    {
+     "quadro": 6,
+     "mao_x": 62.53,
+     "mao_y": 49.46,
+     "profundidade": -0.295
+    },
+    {
+     "quadro": 7,
+     "mao_x": 60.81,
+     "mao_y": 47.51,
+     "profundidade": -0.359
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 44.29,
+     "mao_y": 44.58,
+     "profundidade": -0.461
+    },
+    {
+     "quadro": 1,
+     "mao_x": 45.28,
+     "mao_y": 45.07,
+     "profundidade": -0.452
+    },
+    {
+     "quadro": 2,
+     "mao_x": 48.27,
+     "mao_y": 45.86,
+     "profundidade": -0.432
+    },
+    {
+     "quadro": 3,
+     "mao_x": 51.4,
+     "mao_y": 46.48,
+     "profundidade": -0.408
+    },
+    {
+     "quadro": 4,
+     "mao_x": 52.88,
+     "mao_y": 46.61,
+     "profundidade": -0.398
+    },
+    {
+     "quadro": 5,
+     "mao_x": 51.98,
+     "mao_y": 46.76,
+     "profundidade": -0.414
+    },
+    {
+     "quadro": 6,
+     "mao_x": 49.13,
+     "mao_y": 46.22,
+     "profundidade": -0.442
+    },
+    {
+     "quadro": 7,
+     "mao_x": 45.91,
+     "mao_y": 45.29,
+     "profundidade": -0.46
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 31.05,
+     "mao_y": 48.86,
+     "profundidade": -0.267
+    },
+    {
+     "quadro": 1,
+     "mao_x": 32.05,
+     "mao_y": 48.94,
+     "profundidade": -0.275
+    },
+    {
+     "quadro": 2,
+     "mao_x": 34.78,
+     "mao_y": 48.54,
+     "profundidade": -0.31
+    },
+    {
+     "quadro": 3,
+     "mao_x": 37.75,
+     "mao_y": 47.9,
+     "profundidade": -0.343
+    },
+    {
+     "quadro": 4,
+     "mao_x": 39.09,
+     "mao_y": 47.45,
+     "profundidade": -0.36
+    },
+    {
+     "quadro": 5,
+     "mao_x": 37.95,
+     "mao_y": 48.01,
+     "profundidade": -0.357
+    },
+    {
+     "quadro": 6,
+     "mao_x": 35.06,
+     "mao_y": 48.67,
+     "profundidade": -0.331
+    },
+    {
+     "quadro": 7,
+     "mao_x": 32.24,
+     "mao_y": 48.99,
+     "profundidade": -0.292
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 27.73,
+     "mao_y": 56.57,
+     "profundidade": 0.084
+    },
+    {
+     "quadro": 1,
+     "mao_x": 28.17,
+     "mao_y": 56.35,
+     "profundidade": 0.062
+    },
+    {
+     "quadro": 2,
+     "mao_x": 29.04,
+     "mao_y": 55.21,
+     "profundidade": -0.006
+    },
+    {
+     "quadro": 3,
+     "mao_x": 30.1,
+     "mao_y": 53.73,
+     "profundidade": -0.077
+    },
+    {
+     "quadro": 4,
+     "mao_x": 30.51,
+     "mao_y": 52.92,
+     "profundidade": -0.111
+    },
+    {
+     "quadro": 5,
+     "mao_x": 29.8,
+     "mao_y": 53.86,
+     "profundidade": -0.091
+    },
+    {
+     "quadro": 6,
+     "mao_x": 28.57,
+     "mao_y": 55.37,
+     "profundidade": -0.026
+    },
+    {
+     "quadro": 7,
+     "mao_x": 27.79,
+     "mao_y": 56.44,
+     "profundidade": 0.047
+    }
+   ]
+  },
+  "andar_acenando": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 28.3,
+     "mao_y": 24.58,
+     "profundidade": 0.265
+    },
+    {
+     "quadro": 1,
+     "mao_x": 32.11,
+     "mao_y": 23.56,
+     "profundidade": 0.198
+    },
+    {
+     "quadro": 2,
+     "mao_x": 25.63,
+     "mao_y": 25.49,
+     "profundidade": 0.251
+    },
+    {
+     "quadro": 3,
+     "mao_x": 21.66,
+     "mao_y": 26.24,
+     "profundidade": 0.212
+    },
+    {
+     "quadro": 4,
+     "mao_x": 26.22,
+     "mao_y": 21.4,
+     "profundidade": 0.133
+    },
+    {
+     "quadro": 5,
+     "mao_x": 27.68,
+     "mao_y": 22.58,
+     "profundidade": 0.115
+    },
+    {
+     "quadro": 6,
+     "mao_x": 21.14,
+     "mao_y": 27.37,
+     "profundidade": 0.248
+    },
+    {
+     "quadro": 7,
+     "mao_x": 20.78,
+     "mao_y": 30.58,
+     "profundidade": 0.331
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 42.31,
+     "mao_y": 29.83,
+     "profundidade": 0.505
+    },
+    {
+     "quadro": 1,
+     "mao_x": 42.74,
+     "mao_y": 28.06,
+     "profundidade": 0.399
+    },
+    {
+     "quadro": 2,
+     "mao_x": 39.73,
+     "mao_y": 32.03,
+     "profundidade": 0.542
+    },
+    {
+     "quadro": 3,
+     "mao_x": 35.8,
+     "mao_y": 34.36,
+     "profundidade": 0.577
+    },
+    {
+     "quadro": 4,
+     "mao_x": 36.73,
+     "mao_y": 28.25,
+     "profundidade": 0.445
+    },
+    {
+     "quadro": 5,
+     "mao_x": 37.36,
+     "mao_y": 28.88,
+     "profundidade": 0.405
+    },
+    {
+     "quadro": 6,
+     "mao_x": 36.93,
+     "mao_y": 35.03,
+     "profundidade": 0.603
+    },
+    {
+     "quadro": 7,
+     "mao_x": 39.16,
+     "mao_y": 37.9,
+     "profundidade": 0.669
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 59.66,
+     "mao_y": 28.6,
+     "profundidade": 0.449
+    },
+    {
+     "quadro": 1,
+     "mao_x": 56.69,
+     "mao_y": 27.47,
+     "profundidade": 0.371
+    },
+    {
+     "quadro": 2,
+     "mao_x": 58.99,
+     "mao_y": 31.66,
+     "profundidade": 0.522
+    },
+    {
+     "quadro": 3,
+     "mao_x": 57.29,
+     "mao_y": 35.1,
+     "profundidade": 0.608
+    },
+    {
+     "quadro": 4,
+     "mao_x": 53.84,
+     "mao_y": 29.37,
+     "profundidade": 0.496
+    },
+    {
+     "quadro": 5,
+     "mao_x": 53.06,
+     "mao_y": 29.92,
+     "profundidade": 0.454
+    },
+    {
+     "quadro": 6,
+     "mao_x": 58.9,
+     "mao_y": 34.87,
+     "profundidade": 0.6
+    },
+    {
+     "quadro": 7,
+     "mao_x": 62.52,
+     "mao_y": 36.58,
+     "profundidade": 0.612
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 70.17,
+     "mao_y": 21.59,
+     "profundidade": 0.13
+    },
+    {
+     "quadro": 1,
+     "mao_x": 65.54,
+     "mao_y": 21.92,
+     "profundidade": 0.12
+    },
+    {
+     "quadro": 2,
+     "mao_x": 71.82,
+     "mao_y": 24.25,
+     "profundidade": 0.188
+    },
+    {
+     "quadro": 3,
+     "mao_x": 73.35,
+     "mao_y": 27.78,
+     "profundidade": 0.278
+    },
+    {
+     "quadro": 4,
+     "mao_x": 67.53,
+     "mao_y": 24.12,
+     "profundidade": 0.257
+    },
+    {
+     "quadro": 5,
+     "mao_x": 65.78,
+     "mao_y": 25.31,
+     "profundidade": 0.242
+    },
+    {
+     "quadro": 6,
+     "mao_x": 74.48,
+     "mao_y": 27.32,
+     "profundidade": 0.252
+    },
+    {
+     "quadro": 7,
+     "mao_x": 77.37,
+     "mao_y": 27.63,
+     "profundidade": 0.201
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 67.7,
+     "mao_y": 12.92,
+     "profundidade": -0.265
+    },
+    {
+     "quadro": 1,
+     "mao_x": 63.89,
+     "mao_y": 14.88,
+     "profundidade": -0.198
+    },
+    {
+     "quadro": 2,
+     "mao_x": 70.37,
+     "mao_y": 14.49,
+     "profundidade": -0.251
+    },
+    {
+     "quadro": 3,
+     "mao_x": 74.34,
+     "mao_y": 16.93,
+     "profundidade": -0.212
+    },
+    {
+     "quadro": 4,
+     "mao_x": 69.78,
+     "mao_y": 15.57,
+     "profundidade": -0.133
+    },
+    {
+     "quadro": 5,
+     "mao_x": 68.32,
+     "mao_y": 17.55,
+     "profundidade": -0.115
+    },
+    {
+     "quadro": 6,
+     "mao_x": 74.86,
+     "mao_y": 16.48,
+     "profundidade": -0.248
+    },
+    {
+     "quadro": 7,
+     "mao_x": 75.22,
+     "mao_y": 16.06,
+     "profundidade": -0.331
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 53.69,
+     "mao_y": 7.66,
+     "profundidade": -0.505
+    },
+    {
+     "quadro": 1,
+     "mao_x": 53.26,
+     "mao_y": 10.52,
+     "profundidade": -0.399
+    },
+    {
+     "quadro": 2,
+     "mao_x": 56.27,
+     "mao_y": 8.21,
+     "profundidade": -0.542
+    },
+    {
+     "quadro": 3,
+     "mao_x": 60.2,
+     "mao_y": 9.01,
+     "profundidade": -0.577
+    },
+    {
+     "quadro": 4,
+     "mao_x": 59.27,
+     "mao_y": 8.72,
+     "profundidade": -0.445
+    },
+    {
+     "quadro": 5,
+     "mao_x": 58.64,
+     "mao_y": 11.1,
+     "profundidade": -0.405
+    },
+    {
+     "quadro": 6,
+     "mao_x": 59.07,
+     "mao_y": 8.54,
+     "profundidade": -0.603
+    },
+    {
+     "quadro": 7,
+     "mao_x": 56.84,
+     "mao_y": 8.53,
+     "profundidade": -0.669
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 36.34,
+     "mao_y": 8.9,
+     "profundidade": -0.449
+    },
+    {
+     "quadro": 1,
+     "mao_x": 39.31,
+     "mao_y": 11.19,
+     "profundidade": -0.371
+    },
+    {
+     "quadro": 2,
+     "mao_x": 37.01,
+     "mao_y": 8.76,
+     "profundidade": -0.522
+    },
+    {
+     "quadro": 3,
+     "mao_x": 38.71,
+     "mao_y": 8.41,
+     "profundidade": -0.608
+    },
+    {
+     "quadro": 4,
+     "mao_x": 42.16,
+     "mao_y": 7.59,
+     "profundidade": -0.496
+    },
+    {
+     "quadro": 5,
+     "mao_x": 42.94,
+     "mao_y": 9.97,
+     "profundidade": -0.454
+    },
+    {
+     "quadro": 6,
+     "mao_x": 37.1,
+     "mao_y": 8.52,
+     "profundidade": -0.6
+    },
+    {
+     "quadro": 7,
+     "mao_x": 33.48,
+     "mao_y": 9.7,
+     "profundidade": -0.612
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 25.83,
+     "mao_y": 15.9,
+     "profundidade": -0.13
+    },
+    {
+     "quadro": 1,
+     "mao_x": 30.46,
+     "mao_y": 16.66,
+     "profundidade": -0.12
+    },
+    {
+     "quadro": 2,
+     "mao_x": 24.18,
+     "mao_y": 15.99,
+     "profundidade": -0.188
+    },
+    {
+     "quadro": 3,
+     "mao_x": 22.65,
+     "mao_y": 15.59,
+     "profundidade": -0.278
+    },
+    {
+     "quadro": 4,
+     "mao_x": 28.47,
+     "mao_y": 12.85,
+     "profundidade": -0.257
+    },
+    {
+     "quadro": 5,
+     "mao_x": 30.22,
+     "mao_y": 14.67,
+     "profundidade": -0.242
+    },
+    {
+     "quadro": 6,
+     "mao_x": 21.52,
+     "mao_y": 16.25,
+     "profundidade": -0.252
+    },
+    {
+     "quadro": 7,
+     "mao_x": 18.63,
+     "mao_y": 18.79,
+     "profundidade": -0.201
+    }
+   ]
+  },
+  "correr": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 42.12,
+     "mao_y": 34.17,
+     "profundidade": 0.486
+    },
+    {
+     "quadro": 1,
+     "mao_x": 41.39,
+     "mao_y": 37.0,
+     "profundidade": 0.469
+    },
+    {
+     "quadro": 2,
+     "mao_x": 37.79,
+     "mao_y": 41.9,
+     "profundidade": 0.388
+    },
+    {
+     "quadro": 3,
+     "mao_x": 34.39,
+     "mao_y": 41.43,
+     "profundidade": 0.166
+    },
+    {
+     "quadro": 4,
+     "mao_x": 33.67,
+     "mao_y": 42.27,
+     "profundidade": 0.017
+    },
+    {
+     "quadro": 5,
+     "mao_x": 33.28,
+     "mao_y": 45.92,
+     "profundidade": 0.121
+    },
+    {
+     "quadro": 6,
+     "mao_x": 35.49,
+     "mao_y": 46.31,
+     "profundidade": 0.388
+    },
+    {
+     "quadro": 7,
+     "mao_x": 39.62,
+     "mao_y": 37.67,
+     "profundidade": 0.515
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 58.95,
+     "mao_y": 33.12,
+     "profundidade": 0.439
+    },
+    {
+     "quadro": 1,
+     "mao_x": 57.88,
+     "mao_y": 36.32,
+     "profundidade": 0.438
+    },
+    {
+     "quadro": 2,
+     "mao_x": 52.82,
+     "mao_y": 43.02,
+     "profundidade": 0.439
+    },
+    {
+     "quadro": 3,
+     "mao_x": 43.52,
+     "mao_y": 45.18,
+     "profundidade": 0.336
+    },
+    {
+     "quadro": 4,
+     "mao_x": 38.39,
+     "mao_y": 47.23,
+     "profundidade": 0.243
+    },
+    {
+     "quadro": 5,
+     "mao_x": 41.34,
+     "mao_y": 50.35,
+     "profundidade": 0.322
+    },
+    {
+     "quadro": 6,
+     "mao_x": 51.2,
+     "mao_y": 48.24,
+     "profundidade": 0.476
+    },
+    {
+     "quadro": 7,
+     "mao_x": 58.06,
+     "mao_y": 37.32,
+     "profundidade": 0.499
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 69.36,
+     "mao_y": 26.43,
+     "profundidade": 0.134
+    },
+    {
+     "quadro": 1,
+     "mao_x": 68.58,
+     "mao_y": 30.01,
+     "profundidade": 0.15
+    },
+    {
+     "quadro": 2,
+     "mao_x": 65.04,
+     "mao_y": 38.49,
+     "profundidade": 0.233
+    },
+    {
+     "quadro": 3,
+     "mao_x": 55.28,
+     "mao_y": 44.6,
+     "profundidade": 0.31
+    },
+    {
+     "quadro": 4,
+     "mao_x": 48.73,
+     "mao_y": 49.07,
+     "profundidade": 0.326
+    },
+    {
+     "quadro": 5,
+     "mao_x": 53.3,
+     "mao_y": 50.64,
+     "profundidade": 0.335
+    },
+    {
+     "quadro": 6,
+     "mao_x": 65.03,
+     "mao_y": 44.05,
+     "profundidade": 0.285
+    },
+    {
+     "quadro": 7,
+     "mao_x": 70.61,
+     "mao_y": 30.56,
+     "profundidade": 0.191
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 67.26,
+     "mao_y": 18.02,
+     "profundidade": -0.249
+    },
+    {
+     "quadro": 1,
+     "mao_x": 67.22,
+     "mao_y": 21.77,
+     "profundidade": -0.225
+    },
+    {
+     "quadro": 2,
+     "mao_x": 67.27,
+     "mao_y": 30.97,
+     "profundidade": -0.11
+    },
+    {
+     "quadro": 3,
+     "mao_x": 62.77,
+     "mao_y": 40.03,
+     "profundidade": 0.102
+    },
+    {
+     "quadro": 4,
+     "mao_x": 58.65,
+     "mao_y": 46.71,
+     "profundidade": 0.219
+    },
+    {
+     "quadro": 5,
+     "mao_x": 62.15,
+     "mao_y": 46.61,
+     "profundidade": 0.152
+    },
+    {
+     "quadro": 6,
+     "mao_x": 68.88,
+     "mao_y": 36.2,
+     "profundidade": -0.073
+    },
+    {
+     "quadro": 7,
+     "mao_x": 69.91,
+     "mao_y": 21.34,
+     "profundidade": -0.229
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 53.88,
+     "mao_y": 12.81,
+     "profundidade": -0.486
+    },
+    {
+     "quadro": 1,
+     "mao_x": 54.61,
+     "mao_y": 16.42,
+     "profundidade": -0.469
+    },
+    {
+     "quadro": 2,
+     "mao_x": 58.21,
+     "mao_y": 24.87,
+     "profundidade": -0.388
+    },
+    {
+     "quadro": 3,
+     "mao_x": 61.61,
+     "mao_y": 34.16,
+     "profundidade": -0.166
+    },
+    {
+     "quadro": 4,
+     "mao_x": 62.33,
+     "mao_y": 41.54,
+     "profundidade": -0.017
+    },
+    {
+     "quadro": 5,
+     "mao_x": 62.72,
+     "mao_y": 40.63,
+     "profundidade": -0.121
+    },
+    {
+     "quadro": 6,
+     "mao_x": 60.51,
+     "mao_y": 29.29,
+     "profundidade": -0.388
+    },
+    {
+     "quadro": 7,
+     "mao_x": 56.38,
+     "mao_y": 15.07,
+     "profundidade": -0.515
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 37.05,
+     "mao_y": 13.86,
+     "profundidade": -0.439
+    },
+    {
+     "quadro": 1,
+     "mao_x": 38.12,
+     "mao_y": 17.09,
+     "profundidade": -0.438
+    },
+    {
+     "quadro": 2,
+     "mao_x": 43.18,
+     "mao_y": 23.75,
+     "profundidade": -0.439
+    },
+    {
+     "quadro": 3,
+     "mao_x": 52.48,
+     "mao_y": 30.41,
+     "profundidade": -0.336
+    },
+    {
+     "quadro": 4,
+     "mao_x": 57.61,
+     "mao_y": 36.58,
+     "profundidade": -0.243
+    },
+    {
+     "quadro": 5,
+     "mao_x": 54.66,
+     "mao_y": 36.2,
+     "profundidade": -0.322
+    },
+    {
+     "quadro": 6,
+     "mao_x": 44.8,
+     "mao_y": 27.36,
+     "profundidade": -0.476
+    },
+    {
+     "quadro": 7,
+     "mao_x": 37.94,
+     "mao_y": 15.41,
+     "profundidade": -0.499
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 26.64,
+     "mao_y": 20.55,
+     "profundidade": -0.134
+    },
+    {
+     "quadro": 1,
+     "mao_x": 27.42,
+     "mao_y": 23.4,
+     "profundidade": -0.15
+    },
+    {
+     "quadro": 2,
+     "mao_x": 30.96,
+     "mao_y": 28.28,
+     "profundidade": -0.233
+    },
+    {
+     "quadro": 3,
+     "mao_x": 40.72,
+     "mao_y": 30.99,
+     "profundidade": -0.31
+    },
+    {
+     "quadro": 4,
+     "mao_x": 47.27,
+     "mao_y": 34.74,
+     "profundidade": -0.326
+    },
+    {
+     "quadro": 5,
+     "mao_x": 42.7,
+     "mao_y": 35.92,
+     "profundidade": -0.335
+    },
+    {
+     "quadro": 6,
+     "mao_x": 30.97,
+     "mao_y": 31.54,
+     "profundidade": -0.285
+    },
+    {
+     "quadro": 7,
+     "mao_x": 25.39,
+     "mao_y": 22.18,
+     "profundidade": -0.191
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 28.74,
+     "mao_y": 28.97,
+     "profundidade": 0.249
+    },
+    {
+     "quadro": 1,
+     "mao_x": 28.78,
+     "mao_y": 31.65,
+     "profundidade": 0.225
+    },
+    {
+     "quadro": 2,
+     "mao_x": 28.73,
+     "mao_y": 35.8,
+     "profundidade": 0.11
+    },
+    {
+     "quadro": 3,
+     "mao_x": 33.23,
+     "mao_y": 35.56,
+     "profundidade": -0.102
+    },
+    {
+     "quadro": 4,
+     "mao_x": 37.35,
+     "mao_y": 37.1,
+     "profundidade": -0.219
+    },
+    {
+     "quadro": 5,
+     "mao_x": 33.85,
+     "mao_y": 39.94,
+     "profundidade": -0.152
+    },
+    {
+     "quadro": 6,
+     "mao_x": 27.12,
+     "mao_y": 39.4,
+     "profundidade": 0.073
+    },
+    {
+     "quadro": 7,
+     "mao_x": 26.09,
+     "mao_y": 31.4,
+     "profundidade": 0.229
+    }
+   ]
+  },
+  "dancar": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 34.29,
+     "mao_y": 33.77,
+     "profundidade": 0.493
+    },
+    {
+     "quadro": 1,
+     "mao_x": 37.28,
+     "mao_y": 25.69,
+     "profundidade": 0.383
+    },
+    {
+     "quadro": 2,
+     "mao_x": 39.59,
+     "mao_y": 28.36,
+     "profundidade": 0.452
+    },
+    {
+     "quadro": 3,
+     "mao_x": 38.81,
+     "mao_y": 45.88,
+     "profundidade": 0.493
+    },
+    {
+     "quadro": 4,
+     "mao_x": 39.79,
+     "mao_y": 48.58,
+     "profundidade": 0.512
+    },
+    {
+     "quadro": 5,
+     "mao_x": 39.39,
+     "mao_y": 46.14,
+     "profundidade": 0.511
+    },
+    {
+     "quadro": 6,
+     "mao_x": 37.53,
+     "mao_y": 46.85,
+     "profundidade": 0.511
+    },
+    {
+     "quadro": 7,
+     "mao_x": 35.43,
+     "mao_y": 48.46,
+     "profundidade": 0.51
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 53.61,
+     "mao_y": 35.45,
+     "profundidade": 0.569
+    },
+    {
+     "quadro": 1,
+     "mao_x": 52.31,
+     "mao_y": 27.01,
+     "profundidade": 0.443
+    },
+    {
+     "quadro": 2,
+     "mao_x": 56.09,
+     "mao_y": 28.43,
+     "profundidade": 0.455
+    },
+    {
+     "quadro": 3,
+     "mao_x": 56.82,
+     "mao_y": 45.96,
+     "profundidade": 0.497
+    },
+    {
+     "quadro": 4,
+     "mao_x": 58.08,
+     "mao_y": 48.19,
+     "profundidade": 0.494
+    },
+    {
+     "quadro": 5,
+     "mao_x": 57.77,
+     "mao_y": 45.9,
+     "profundidade": 0.5
+    },
+    {
+     "quadro": 6,
+     "mao_x": 56.45,
+     "mao_y": 47.27,
+     "profundidade": 0.53
+    },
+    {
+     "quadro": 7,
+     "mao_x": 54.95,
+     "mao_y": 49.62,
+     "profundidade": 0.563
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 69.64,
+     "mao_y": 29.8,
+     "profundidade": 0.312
+    },
+    {
+     "quadro": 1,
+     "mao_x": 64.81,
+     "mao_y": 22.64,
+     "profundidade": 0.244
+    },
+    {
+     "quadro": 2,
+     "mao_x": 67.85,
+     "mao_y": 22.64,
+     "profundidade": 0.192
+    },
+    {
+     "quadro": 3,
+     "mao_x": 69.66,
+     "mao_y": 39.65,
+     "profundidade": 0.209
+    },
+    {
+     "quadro": 4,
+     "mao_x": 70.47,
+     "mao_y": 41.44,
+     "profundidade": 0.187
+    },
+    {
+     "quadro": 5,
+     "mao_x": 70.43,
+     "mao_y": 39.23,
+     "profundidade": 0.196
+    },
+    {
+     "quadro": 6,
+     "mao_x": 70.43,
+     "mao_y": 40.87,
+     "profundidade": 0.238
+    },
+    {
+     "quadro": 7,
+     "mao_x": 70.41,
+     "mao_y": 43.54,
+     "profundidade": 0.286
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 73.0,
+     "mao_y": 20.14,
+     "profundidade": -0.128
+    },
+    {
+     "quadro": 1,
+     "mao_x": 67.47,
+     "mao_y": 15.13,
+     "profundidade": -0.098
+    },
+    {
+     "quadro": 2,
+     "mao_x": 67.98,
+     "mao_y": 14.39,
+     "profundidade": -0.184
+    },
+    {
+     "quadro": 3,
+     "mao_x": 69.82,
+     "mao_y": 30.64,
+     "profundidade": -0.201
+    },
+    {
+     "quadro": 4,
+     "mao_x": 69.7,
+     "mao_y": 32.3,
+     "profundidade": -0.23
+    },
+    {
+     "quadro": 5,
+     "mao_x": 69.95,
+     "mao_y": 30.04,
+     "profundidade": -0.222
+    },
+    {
+     "quadro": 6,
+     "mao_x": 71.27,
+     "mao_y": 31.41,
+     "profundidade": -0.193
+    },
+    {
+     "quadro": 7,
+     "mao_x": 72.73,
+     "mao_y": 33.78,
+     "profundidade": -0.158
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 61.71,
+     "mao_y": 12.13,
+     "profundidade": -0.493
+    },
+    {
+     "quadro": 1,
+     "mao_x": 58.72,
+     "mao_y": 8.88,
+     "profundidade": -0.383
+    },
+    {
+     "quadro": 2,
+     "mao_x": 56.41,
+     "mao_y": 8.51,
+     "profundidade": -0.452
+    },
+    {
+     "quadro": 3,
+     "mao_x": 57.19,
+     "mao_y": 24.22,
+     "profundidade": -0.493
+    },
+    {
+     "quadro": 4,
+     "mao_x": 56.21,
+     "mao_y": 26.1,
+     "profundidade": -0.512
+    },
+    {
+     "quadro": 5,
+     "mao_x": 56.61,
+     "mao_y": 23.71,
+     "profundidade": -0.511
+    },
+    {
+     "quadro": 6,
+     "mao_x": 58.47,
+     "mao_y": 24.42,
+     "profundidade": -0.511
+    },
+    {
+     "quadro": 7,
+     "mao_x": 60.57,
+     "mao_y": 26.05,
+     "profundidade": -0.51
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 42.39,
+     "mao_y": 10.45,
+     "profundidade": -0.569
+    },
+    {
+     "quadro": 1,
+     "mao_x": 43.69,
+     "mao_y": 7.55,
+     "profundidade": -0.443
+    },
+    {
+     "quadro": 2,
+     "mao_x": 39.91,
+     "mao_y": 8.45,
+     "profundidade": -0.455
+    },
+    {
+     "quadro": 3,
+     "mao_x": 39.18,
+     "mao_y": 24.14,
+     "profundidade": -0.497
+    },
+    {
+     "quadro": 4,
+     "mao_x": 37.92,
+     "mao_y": 26.49,
+     "profundidade": -0.494
+    },
+    {
+     "quadro": 5,
+     "mao_x": 38.23,
+     "mao_y": 23.95,
+     "profundidade": -0.5
+    },
+    {
+     "quadro": 6,
+     "mao_x": 39.55,
+     "mao_y": 24.0,
+     "profundidade": -0.53
+    },
+    {
+     "quadro": 7,
+     "mao_x": 41.05,
+     "mao_y": 24.89,
+     "profundidade": -0.563
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 26.36,
+     "mao_y": 16.09,
+     "profundidade": -0.312
+    },
+    {
+     "quadro": 1,
+     "mao_x": 31.19,
+     "mao_y": 11.92,
+     "profundidade": -0.244
+    },
+    {
+     "quadro": 2,
+     "mao_x": 28.15,
+     "mao_y": 14.23,
+     "profundidade": -0.192
+    },
+    {
+     "quadro": 3,
+     "mao_x": 26.34,
+     "mao_y": 30.46,
+     "profundidade": -0.209
+    },
+    {
+     "quadro": 4,
+     "mao_x": 25.53,
+     "mao_y": 33.23,
+     "profundidade": -0.187
+    },
+    {
+     "quadro": 5,
+     "mao_x": 25.57,
+     "mao_y": 30.62,
+     "profundidade": -0.196
+    },
+    {
+     "quadro": 6,
+     "mao_x": 25.57,
+     "mao_y": 30.4,
+     "profundidade": -0.238
+    },
+    {
+     "quadro": 7,
+     "mao_x": 25.59,
+     "mao_y": 30.97,
+     "profundidade": -0.286
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 23.0,
+     "mao_y": 25.75,
+     "profundidade": 0.128
+    },
+    {
+     "quadro": 1,
+     "mao_x": 28.53,
+     "mao_y": 19.44,
+     "profundidade": 0.098
+    },
+    {
+     "quadro": 2,
+     "mao_x": 28.02,
+     "mao_y": 22.48,
+     "profundidade": 0.184
+    },
+    {
+     "quadro": 3,
+     "mao_x": 26.18,
+     "mao_y": 39.46,
+     "profundidade": 0.201
+    },
+    {
+     "quadro": 4,
+     "mao_x": 26.3,
+     "mao_y": 42.38,
+     "profundidade": 0.23
+    },
+    {
+     "quadro": 5,
+     "mao_x": 26.05,
+     "mao_y": 39.81,
+     "profundidade": 0.222
+    },
+    {
+     "quadro": 6,
+     "mao_x": 24.73,
+     "mao_y": 39.86,
+     "profundidade": 0.193
+    },
+    {
+     "quadro": 7,
+     "mao_x": 23.27,
+     "mao_y": 40.73,
+     "profundidade": 0.158
+    }
+   ]
+  },
+  "pular": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 34.7,
+     "mao_y": 41.59,
+     "profundidade": -0.33
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.51,
+     "mao_y": 32.0,
+     "profundidade": -0.507
+    },
+    {
+     "quadro": 2,
+     "mao_x": 33.07,
+     "mao_y": 34.11,
+     "profundidade": 0.526
+    },
+    {
+     "quadro": 3,
+     "mao_x": 25.38,
+     "mao_y": 27.92,
+     "profundidade": 0.214
+    },
+    {
+     "quadro": 4,
+     "mao_x": 26.17,
+     "mao_y": 26.37,
+     "profundidade": 0.197
+    },
+    {
+     "quadro": 5,
+     "mao_x": 28.1,
+     "mao_y": 31.64,
+     "profundidade": 0.393
+    },
+    {
+     "quadro": 6,
+     "mao_x": 36.19,
+     "mao_y": 59.82,
+     "profundidade": 0.478
+    },
+    {
+     "quadro": 7,
+     "mao_x": 35.15,
+     "mao_y": 51.41,
+     "profundidade": 0.185
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 28.35,
+     "mao_y": 48.41,
+     "profundidade": -0.019
+    },
+    {
+     "quadro": 1,
+     "mao_x": 23.42,
+     "mao_y": 39.67,
+     "profundidade": -0.158
+    },
+    {
+     "quadro": 2,
+     "mao_x": 53.77,
+     "mao_y": 36.01,
+     "profundidade": 0.612
+    },
+    {
+     "quadro": 3,
+     "mao_x": 38.65,
+     "mao_y": 34.54,
+     "profundidade": 0.515
+    },
+    {
+     "quadro": 4,
+     "mao_x": 38.7,
+     "mao_y": 32.81,
+     "profundidade": 0.491
+    },
+    {
+     "quadro": 5,
+     "mao_x": 46.13,
+     "mao_y": 36.15,
+     "profundidade": 0.598
+    },
+    {
+     "quadro": 6,
+     "mao_x": 54.49,
+     "mao_y": 60.92,
+     "profundidade": 0.528
+    },
+    {
+     "quadro": 7,
+     "mao_x": 44.66,
+     "mao_y": 54.76,
+     "profundidade": 0.338
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 33.51,
+     "mao_y": 55.48,
+     "profundidade": 0.303
+    },
+    {
+     "quadro": 1,
+     "mao_x": 25.73,
+     "mao_y": 49.38,
+     "profundidade": 0.284
+    },
+    {
+     "quadro": 2,
+     "mao_x": 71.09,
+     "mao_y": 30.04,
+     "profundidade": 0.34
+    },
+    {
+     "quadro": 3,
+     "mao_x": 57.39,
+     "mao_y": 34.54,
+     "profundidade": 0.515
+    },
+    {
+     "quadro": 4,
+     "mao_x": 56.67,
+     "mao_y": 32.95,
+     "profundidade": 0.497
+    },
+    {
+     "quadro": 5,
+     "mao_x": 65.26,
+     "mao_y": 32.96,
+     "profundidade": 0.453
+    },
+    {
+     "quadro": 6,
+     "mao_x": 68.99,
+     "mao_y": 55.23,
+     "profundidade": 0.269
+    },
+    {
+     "quadro": 7,
+     "mao_x": 56.12,
+     "mao_y": 53.77,
+     "profundidade": 0.293
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 47.16,
+     "mao_y": 58.65,
+     "profundidade": 0.447
+    },
+    {
+     "quadro": 1,
+     "mao_x": 41.08,
+     "mao_y": 55.42,
+     "profundidade": 0.56
+    },
+    {
+     "quadro": 2,
+     "mao_x": 74.89,
+     "mao_y": 19.68,
+     "profundidade": -0.131
+    },
+    {
+     "quadro": 3,
+     "mao_x": 70.63,
+     "mao_y": 27.91,
+     "profundidade": 0.213
+    },
+    {
+     "quadro": 4,
+     "mao_x": 69.57,
+     "mao_y": 26.68,
+     "profundidade": 0.212
+    },
+    {
+     "quadro": 5,
+     "mao_x": 74.27,
+     "mao_y": 23.94,
+     "profundidade": 0.043
+    },
+    {
+     "quadro": 6,
+     "mao_x": 71.19,
+     "mao_y": 46.08,
+     "profundidade": -0.148
+    },
+    {
+     "quadro": 7,
+     "mao_x": 62.83,
+     "mao_y": 49.01,
+     "profundidade": 0.076
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 61.3,
+     "mao_y": 56.07,
+     "profundidade": 0.33
+    },
+    {
+     "quadro": 1,
+     "mao_x": 60.49,
+     "mao_y": 54.27,
+     "profundidade": 0.507
+    },
+    {
+     "quadro": 2,
+     "mao_x": 62.93,
+     "mao_y": 11.02,
+     "profundidade": -0.526
+    },
+    {
+     "quadro": 3,
+     "mao_x": 70.62,
+     "mao_y": 18.54,
+     "profundidade": -0.214
+    },
+    {
+     "quadro": 4,
+     "mao_x": 69.83,
+     "mao_y": 17.7,
+     "profundidade": -0.197
+    },
+    {
+     "quadro": 5,
+     "mao_x": 67.9,
+     "mao_y": 14.38,
+     "profundidade": -0.393
+    },
+    {
+     "quadro": 6,
+     "mao_x": 59.81,
+     "mao_y": 38.83,
+     "profundidade": -0.478
+    },
+    {
+     "quadro": 7,
+     "mao_x": 60.85,
+     "mao_y": 43.28,
+     "profundidade": -0.185
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 67.65,
+     "mao_y": 49.25,
+     "profundidade": 0.019
+    },
+    {
+     "quadro": 1,
+     "mao_x": 72.58,
+     "mao_y": 46.59,
+     "profundidade": 0.158
+    },
+    {
+     "quadro": 2,
+     "mao_x": 42.23,
+     "mao_y": 9.12,
+     "profundidade": -0.612
+    },
+    {
+     "quadro": 3,
+     "mao_x": 57.35,
+     "mao_y": 11.92,
+     "profundidade": -0.515
+    },
+    {
+     "quadro": 4,
+     "mao_x": 57.3,
+     "mao_y": 11.25,
+     "profundidade": -0.491
+    },
+    {
+     "quadro": 5,
+     "mao_x": 49.87,
+     "mao_y": 9.87,
+     "profundidade": -0.598
+    },
+    {
+     "quadro": 6,
+     "mao_x": 41.51,
+     "mao_y": 37.73,
+     "profundidade": -0.528
+    },
+    {
+     "quadro": 7,
+     "mao_x": 51.34,
+     "mao_y": 39.93,
+     "profundidade": -0.338
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 62.49,
+     "mao_y": 42.18,
+     "profundidade": -0.303
+    },
+    {
+     "quadro": 1,
+     "mao_x": 70.27,
+     "mao_y": 36.89,
+     "profundidade": -0.284
+    },
+    {
+     "quadro": 2,
+     "mao_x": 24.91,
+     "mao_y": 15.1,
+     "profundidade": -0.34
+    },
+    {
+     "quadro": 3,
+     "mao_x": 38.61,
+     "mao_y": 11.92,
+     "profundidade": -0.515
+    },
+    {
+     "quadro": 4,
+     "mao_x": 39.33,
+     "mao_y": 11.12,
+     "profundidade": -0.497
+    },
+    {
+     "quadro": 5,
+     "mao_x": 30.74,
+     "mao_y": 13.06,
+     "profundidade": -0.453
+    },
+    {
+     "quadro": 6,
+     "mao_x": 27.01,
+     "mao_y": 43.42,
+     "profundidade": -0.269
+    },
+    {
+     "quadro": 7,
+     "mao_x": 39.88,
+     "mao_y": 40.92,
+     "profundidade": -0.293
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 48.84,
+     "mao_y": 39.01,
+     "profundidade": -0.447
+    },
+    {
+     "quadro": 1,
+     "mao_x": 54.92,
+     "mao_y": 30.84,
+     "profundidade": -0.56
+    },
+    {
+     "quadro": 2,
+     "mao_x": 21.11,
+     "mao_y": 25.45,
+     "profundidade": 0.131
+    },
+    {
+     "quadro": 3,
+     "mao_x": 25.37,
+     "mao_y": 18.55,
+     "profundidade": -0.213
+    },
+    {
+     "quadro": 4,
+     "mao_x": 26.43,
+     "mao_y": 17.38,
+     "profundidade": -0.212
+    },
+    {
+     "quadro": 5,
+     "mao_x": 21.73,
+     "mao_y": 22.08,
+     "profundidade": -0.043
+    },
+    {
+     "quadro": 6,
+     "mao_x": 24.81,
+     "mao_y": 52.57,
+     "profundidade": 0.148
+    },
+    {
+     "quadro": 7,
+     "mao_x": 33.17,
+     "mao_y": 45.68,
+     "profundidade": -0.076
+    }
+   ]
+  },
+  "sentar_cadeira": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 35.84,
+     "mao_y": 47.58,
+     "profundidade": 0.077
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.49,
+     "mao_y": 50.47,
+     "profundidade": 0.111
+    },
+    {
+     "quadro": 2,
+     "mao_x": 35.39,
+     "mao_y": 55.9,
+     "profundidade": 0.062
+    },
+    {
+     "quadro": 3,
+     "mao_x": 35.61,
+     "mao_y": 59.37,
+     "profundidade": 0.072
+    },
+    {
+     "quadro": 4,
+     "mao_x": 35.48,
+     "mao_y": 59.6,
+     "profundidade": -0.037
+    },
+    {
+     "quadro": 5,
+     "mao_x": 35.49,
+     "mao_y": 58.7,
+     "profundidade": -0.042
+    },
+    {
+     "quadro": 6,
+     "mao_x": 35.48,
+     "mao_y": 56.47,
+     "profundidade": -0.043
+    },
+    {
+     "quadro": 7,
+     "mao_x": 35.48,
+     "mao_y": 55.25,
+     "profundidade": -0.042
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 41.79,
+     "mao_y": 51.38,
+     "profundidade": 0.25
+    },
+    {
+     "quadro": 1,
+     "mao_x": 42.6,
+     "mao_y": 54.18,
+     "profundidade": 0.28
+    },
+    {
+     "quadro": 2,
+     "mao_x": 41.01,
+     "mao_y": 59.96,
+     "profundidade": 0.247
+    },
+    {
+     "quadro": 3,
+     "mao_x": 41.47,
+     "mao_y": 63.28,
+     "profundidade": 0.25
+    },
+    {
+     "quadro": 4,
+     "mao_x": 37.99,
+     "mao_y": 64.27,
+     "profundidade": 0.175
+    },
+    {
+     "quadro": 5,
+     "mao_x": 37.85,
+     "mao_y": 63.4,
+     "profundidade": 0.172
+    },
+    {
+     "quadro": 6,
+     "mao_x": 37.82,
+     "mao_y": 61.17,
+     "profundidade": 0.171
+    },
+    {
+     "quadro": 7,
+     "mao_x": 37.85,
+     "mao_y": 59.95,
+     "profundidade": 0.172
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 51.37,
+     "mao_y": 51.97,
+     "profundidade": 0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 52.88,
+     "mao_y": 54.29,
+     "profundidade": 0.285
+    },
+    {
+     "quadro": 2,
+     "mao_x": 50.72,
+     "mao_y": 60.84,
+     "profundidade": 0.287
+    },
+    {
+     "quadro": 3,
+     "mao_x": 51.16,
+     "mao_y": 63.98,
+     "profundidade": 0.282
+    },
+    {
+     "quadro": 4,
+     "mao_x": 46.36,
+     "mao_y": 66.69,
+     "profundidade": 0.285
+    },
+    {
+     "quadro": 5,
+     "mao_x": 46.15,
+     "mao_y": 65.88,
+     "profundidade": 0.285
+    },
+    {
+     "quadro": 6,
+     "mao_x": 46.12,
+     "mao_y": 63.67,
+     "profundidade": 0.285
+    },
+    {
+     "quadro": 7,
+     "mao_x": 46.16,
+     "mao_y": 62.43,
+     "profundidade": 0.285
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 58.98,
+     "mao_y": 49.0,
+     "profundidade": 0.141
+    },
+    {
+     "quadro": 1,
+     "mao_x": 60.3,
+     "mao_y": 50.73,
+     "profundidade": 0.123
+    },
+    {
+     "quadro": 2,
+     "mao_x": 58.84,
+     "mao_y": 58.03,
+     "profundidade": 0.159
+    },
+    {
+     "quadro": 3,
+     "mao_x": 59.0,
+     "mao_y": 61.05,
+     "profundidade": 0.149
+    },
+    {
+     "quadro": 4,
+     "mao_x": 55.69,
+     "mao_y": 65.43,
+     "profundidade": 0.228
+    },
+    {
+     "quadro": 5,
+     "mao_x": 55.54,
+     "mao_y": 64.7,
+     "profundidade": 0.231
+    },
+    {
+     "quadro": 6,
+     "mao_x": 55.53,
+     "mao_y": 62.5,
+     "profundidade": 0.232
+    },
+    {
+     "quadro": 7,
+     "mao_x": 55.56,
+     "mao_y": 61.24,
+     "profundidade": 0.231
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 60.16,
+     "mao_y": 44.2,
+     "profundidade": -0.077
+    },
+    {
+     "quadro": 1,
+     "mao_x": 60.51,
+     "mao_y": 45.59,
+     "profundidade": -0.111
+    },
+    {
+     "quadro": 2,
+     "mao_x": 60.61,
+     "mao_y": 53.18,
+     "profundidade": -0.062
+    },
+    {
+     "quadro": 3,
+     "mao_x": 60.39,
+     "mao_y": 56.21,
+     "profundidade": -0.072
+    },
+    {
+     "quadro": 4,
+     "mao_x": 60.52,
+     "mao_y": 61.25,
+     "profundidade": 0.037
+    },
+    {
+     "quadro": 5,
+     "mao_x": 60.51,
+     "mao_y": 60.55,
+     "profundidade": 0.042
+    },
+    {
+     "quadro": 6,
+     "mao_x": 60.52,
+     "mao_y": 58.34,
+     "profundidade": 0.043
+    },
+    {
+     "quadro": 7,
+     "mao_x": 60.52,
+     "mao_y": 57.09,
+     "profundidade": 0.042
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 54.21,
+     "mao_y": 40.4,
+     "profundidade": -0.25
+    },
+    {
+     "quadro": 1,
+     "mao_x": 53.4,
+     "mao_y": 41.88,
+     "profundidade": -0.28
+    },
+    {
+     "quadro": 2,
+     "mao_x": 54.99,
+     "mao_y": 49.12,
+     "profundidade": -0.247
+    },
+    {
+     "quadro": 3,
+     "mao_x": 54.53,
+     "mao_y": 52.29,
+     "profundidade": -0.25
+    },
+    {
+     "quadro": 4,
+     "mao_x": 58.01,
+     "mao_y": 56.58,
+     "profundidade": -0.175
+    },
+    {
+     "quadro": 5,
+     "mao_x": 58.15,
+     "mao_y": 55.86,
+     "profundidade": -0.172
+    },
+    {
+     "quadro": 6,
+     "mao_x": 58.18,
+     "mao_y": 53.64,
+     "profundidade": -0.171
+    },
+    {
+     "quadro": 7,
+     "mao_x": 58.15,
+     "mao_y": 52.39,
+     "profundidade": -0.172
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 44.63,
+     "mao_y": 39.81,
+     "profundidade": -0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 43.12,
+     "mao_y": 41.77,
+     "profundidade": -0.285
+    },
+    {
+     "quadro": 2,
+     "mao_x": 45.28,
+     "mao_y": 48.23,
+     "profundidade": -0.287
+    },
+    {
+     "quadro": 3,
+     "mao_x": 44.84,
+     "mao_y": 51.59,
+     "profundidade": -0.282
+    },
+    {
+     "quadro": 4,
+     "mao_x": 49.64,
+     "mao_y": 54.17,
+     "profundidade": -0.285
+    },
+    {
+     "quadro": 5,
+     "mao_x": 49.85,
+     "mao_y": 53.37,
+     "profundidade": -0.285
+    },
+    {
+     "quadro": 6,
+     "mao_x": 49.88,
+     "mao_y": 51.14,
+     "profundidade": -0.285
+    },
+    {
+     "quadro": 7,
+     "mao_x": 49.84,
+     "mao_y": 49.91,
+     "profundidade": -0.285
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 37.02,
+     "mao_y": 42.78,
+     "profundidade": -0.141
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.7,
+     "mao_y": 45.33,
+     "profundidade": -0.123
+    },
+    {
+     "quadro": 2,
+     "mao_x": 37.16,
+     "mao_y": 51.04,
+     "profundidade": -0.159
+    },
+    {
+     "quadro": 3,
+     "mao_x": 37.0,
+     "mao_y": 54.52,
+     "profundidade": -0.149
+    },
+    {
+     "quadro": 4,
+     "mao_x": 40.31,
+     "mao_y": 55.42,
+     "profundidade": -0.228
+    },
+    {
+     "quadro": 5,
+     "mao_x": 40.46,
+     "mao_y": 54.55,
+     "profundidade": -0.231
+    },
+    {
+     "quadro": 6,
+     "mao_x": 40.47,
+     "mao_y": 52.31,
+     "profundidade": -0.232
+    },
+    {
+     "quadro": 7,
+     "mao_x": 40.44,
+     "mao_y": 51.09,
+     "profundidade": -0.231
+    }
+   ]
+  },
+  "sentar_chao": {
+   "S": [
+    {
+     "quadro": 0,
+     "mao_x": 35.84,
+     "mao_y": 47.58,
+     "profundidade": 0.079
+    },
+    {
+     "quadro": 1,
+     "mao_x": 35.0,
+     "mao_y": 55.94,
+     "profundidade": 0.232
+    },
+    {
+     "quadro": 2,
+     "mao_x": 35.96,
+     "mao_y": 69.31,
+     "profundidade": 0.334
+    },
+    {
+     "quadro": 3,
+     "mao_x": 37.5,
+     "mao_y": 76.37,
+     "profundidade": 0.411
+    },
+    {
+     "quadro": 4,
+     "mao_x": 36.13,
+     "mao_y": 81.64,
+     "profundidade": 0.409
+    },
+    {
+     "quadro": 5,
+     "mao_x": 34.89,
+     "mao_y": 80.71,
+     "profundidade": 0.364
+    },
+    {
+     "quadro": 6,
+     "mao_x": 34.82,
+     "mao_y": 78.43,
+     "profundidade": 0.366
+    },
+    {
+     "quadro": 7,
+     "mao_x": 34.8,
+     "mao_y": 77.59,
+     "profundidade": 0.364
+    }
+   ],
+   "SE": [
+    {
+     "quadro": 0,
+     "mao_x": 41.86,
+     "mao_y": 51.37,
+     "profundidade": 0.252
+    },
+    {
+     "quadro": 1,
+     "mao_x": 46.01,
+     "mao_y": 59.04,
+     "profundidade": 0.373
+    },
+    {
+     "quadro": 2,
+     "mao_x": 49.84,
+     "mao_y": 71.42,
+     "profundidade": 0.43
+    },
+    {
+     "quadro": 3,
+     "mao_x": 53.33,
+     "mao_y": 77.44,
+     "profundidade": 0.46
+    },
+    {
+     "quadro": 4,
+     "mao_x": 52.31,
+     "mao_y": 83.2,
+     "profundidade": 0.481
+    },
+    {
+     "quadro": 5,
+     "mao_x": 50.02,
+     "mao_y": 83.0,
+     "profundidade": 0.468
+    },
+    {
+     "quadro": 6,
+     "mao_x": 50.05,
+     "mao_y": 80.73,
+     "profundidade": 0.471
+    },
+    {
+     "quadro": 7,
+     "mao_x": 49.96,
+     "mao_y": 79.91,
+     "profundidade": 0.47
+    }
+   ],
+   "L": [
+    {
+     "quadro": 0,
+     "mao_x": 51.48,
+     "mao_y": 51.92,
+     "profundidade": 0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 58.18,
+     "mao_y": 57.34,
+     "profundidade": 0.296
+    },
+    {
+     "quadro": 2,
+     "mao_x": 62.65,
+     "mao_y": 68.01,
+     "profundidade": 0.274
+    },
+    {
+     "quadro": 3,
+     "mao_x": 66.05,
+     "mao_y": 72.6,
+     "profundidade": 0.239
+    },
+    {
+     "quadro": 4,
+     "mao_x": 65.98,
+     "mao_y": 78.58,
+     "profundidade": 0.27
+    },
+    {
+     "quadro": 5,
+     "mao_x": 63.97,
+     "mao_y": 79.27,
+     "profundidade": 0.299
+    },
+    {
+     "quadro": 6,
+     "mao_x": 64.07,
+     "mao_y": 76.98,
+     "profundidade": 0.3
+    },
+    {
+     "quadro": 7,
+     "mao_x": 63.97,
+     "mao_y": 76.2,
+     "profundidade": 0.301
+    }
+   ],
+   "NE": [
+    {
+     "quadro": 0,
+     "mao_x": 59.06,
+     "mao_y": 48.91,
+     "profundidade": 0.14
+    },
+    {
+     "quadro": 1,
+     "mao_x": 64.39,
+     "mao_y": 51.84,
+     "profundidade": 0.045
+    },
+    {
+     "quadro": 2,
+     "mao_x": 66.87,
+     "mao_y": 61.07,
+     "profundidade": -0.042
+    },
+    {
+     "quadro": 3,
+     "mao_x": 68.19,
+     "mao_y": 64.68,
+     "profundidade": -0.121
+    },
+    {
+     "quadro": 4,
+     "mao_x": 69.11,
+     "mao_y": 70.49,
+     "profundidade": -0.098
+    },
+    {
+     "quadro": 5,
+     "mao_x": 68.56,
+     "mao_y": 71.71,
+     "profundidade": -0.046
+    },
+    {
+     "quadro": 6,
+     "mao_x": 68.68,
+     "mao_y": 69.37,
+     "profundidade": -0.047
+    },
+    {
+     "quadro": 7,
+     "mao_x": 68.63,
+     "mao_y": 68.62,
+     "profundidade": -0.045
+    }
+   ],
+   "N": [
+    {
+     "quadro": 0,
+     "mao_x": 60.16,
+     "mao_y": 44.1,
+     "profundidade": -0.079
+    },
+    {
+     "quadro": 1,
+     "mao_x": 61.0,
+     "mao_y": 45.75,
+     "profundidade": -0.232
+    },
+    {
+     "quadro": 2,
+     "mao_x": 60.04,
+     "mao_y": 54.66,
+     "profundidade": -0.334
+    },
+    {
+     "quadro": 3,
+     "mao_x": 58.5,
+     "mao_y": 58.32,
+     "profundidade": -0.411
+    },
+    {
+     "quadro": 4,
+     "mao_x": 59.87,
+     "mao_y": 63.66,
+     "profundidade": -0.409
+    },
+    {
+     "quadro": 5,
+     "mao_x": 61.11,
+     "mao_y": 64.73,
+     "profundidade": -0.364
+    },
+    {
+     "quadro": 6,
+     "mao_x": 61.18,
+     "mao_y": 62.36,
+     "profundidade": -0.366
+    },
+    {
+     "quadro": 7,
+     "mao_x": 61.2,
+     "mao_y": 61.61,
+     "profundidade": -0.364
+    }
+   ],
+   "NO": [
+    {
+     "quadro": 0,
+     "mao_x": 54.14,
+     "mao_y": 40.31,
+     "profundidade": -0.252
+    },
+    {
+     "quadro": 1,
+     "mao_x": 49.99,
+     "mao_y": 42.65,
+     "profundidade": -0.373
+    },
+    {
+     "quadro": 2,
+     "mao_x": 46.16,
+     "mao_y": 52.55,
+     "profundidade": -0.43
+    },
+    {
+     "quadro": 3,
+     "mao_x": 42.67,
+     "mao_y": 57.25,
+     "profundidade": -0.46
+    },
+    {
+     "quadro": 4,
+     "mao_x": 43.69,
+     "mao_y": 62.09,
+     "profundidade": -0.481
+    },
+    {
+     "quadro": 5,
+     "mao_x": 45.98,
+     "mao_y": 62.44,
+     "profundidade": -0.468
+    },
+    {
+     "quadro": 6,
+     "mao_x": 45.95,
+     "mao_y": 60.05,
+     "profundidade": -0.471
+    },
+    {
+     "quadro": 7,
+     "mao_x": 46.04,
+     "mao_y": 59.28,
+     "profundidade": -0.47
+    }
+   ],
+   "O": [
+    {
+     "quadro": 0,
+     "mao_x": 44.52,
+     "mao_y": 39.76,
+     "profundidade": -0.277
+    },
+    {
+     "quadro": 1,
+     "mao_x": 37.82,
+     "mao_y": 44.35,
+     "profundidade": -0.296
+    },
+    {
+     "quadro": 2,
+     "mao_x": 33.35,
+     "mao_y": 55.96,
+     "profundidade": -0.274
+    },
+    {
+     "quadro": 3,
+     "mao_x": 29.95,
+     "mao_y": 62.09,
+     "profundidade": -0.239
+    },
+    {
+     "quadro": 4,
+     "mao_x": 30.02,
+     "mao_y": 66.71,
+     "profundidade": -0.27
+    },
+    {
+     "quadro": 5,
+     "mao_x": 32.03,
+     "mao_y": 66.16,
+     "profundidade": -0.299
+    },
+    {
+     "quadro": 6,
+     "mao_x": 31.93,
+     "mao_y": 63.81,
+     "profundidade": -0.3
+    },
+    {
+     "quadro": 7,
+     "mao_x": 32.03,
+     "mao_y": 63.0,
+     "profundidade": -0.301
+    }
+   ],
+   "SO": [
+    {
+     "quadro": 0,
+     "mao_x": 36.94,
+     "mao_y": 42.77,
+     "profundidade": -0.14
+    },
+    {
+     "quadro": 1,
+     "mao_x": 31.61,
+     "mao_y": 49.85,
+     "profundidade": -0.045
+    },
+    {
+     "quadro": 2,
+     "mao_x": 29.13,
+     "mao_y": 62.9,
+     "profundidade": 0.042
+    },
+    {
+     "quadro": 3,
+     "mao_x": 27.81,
+     "mao_y": 70.01,
+     "profundidade": 0.121
+    },
+    {
+     "quadro": 4,
+     "mao_x": 26.89,
+     "mao_y": 74.8,
+     "profundidade": 0.098
+    },
+    {
+     "quadro": 5,
+     "mao_x": 27.44,
+     "mao_y": 73.73,
+     "profundidade": 0.046
+    },
+    {
+     "quadro": 6,
+     "mao_x": 27.32,
+     "mao_y": 71.42,
+     "profundidade": 0.047
+    },
+    {
+     "quadro": 7,
+     "mao_x": 27.37,
+     "mao_y": 70.58,
+     "profundidade": 0.045
+    }
+   ]
+  }
+ },
+ "versao": "B1"
+}

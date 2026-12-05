@@ -48,9 +48,9 @@ try{
   const canvas=document.querySelector('#world-map-canvas');
   new MutationObserver(()=>window.mapProgressiveTrace.push({state:canvas.dataset.detail,loaded:Number(canvas.dataset.detailLoaded||0),total:Number(canvas.dataset.detailTotal||0),at:performance.now()})).observe(canvas,{attributes:true,attributeFilter:['data-detail','data-detail-loaded','data-detail-total']});
  });
- await page.locator('.mobile-menu-toggle').tap();await page.locator('.dimension-travel summary').tap();await page.locator('#world-map-toggle').tap();
+ await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-mapa').tap();await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-mapa').tap();
  const openStarted=Date.now();
- await page.locator('#world-map-dialog[open]').waitFor();
+ await page.locator('#caderno-dialog[open] #caderno-panel-mapa:not([hidden])').waitFor();
  await page.waitForFunction(()=>window.mapProgressiveTrace.some(p=>p.state==='partial'&&p.loaded>0&&p.loaded<p.total),null,{timeout:30000});
  const firstPartialMs=Date.now()-openStarted;await page.screenshot({path:path.join(output,'mobile-progressive.png')});
  // Interact while preparation is still in flight, not just after it finishes.
@@ -100,12 +100,12 @@ try{
  }
  // Exercise a real dimension transition in the disposable server and ensure
  // the forest cache never appears in the dark world's map.
- await page.setViewportSize({width:390,height:844});await page.locator('#world-map-close').click();
+ await page.setViewportSize({width:390,height:844});await page.locator('#caderno-close').click();
  await page.waitForFunction(()=>[...document.querySelectorAll('#dimension-destinations button')].some(b=>b.dataset.dimensionId?.startsWith('arrival-')&&!b.disabled),null,{timeout:30000});
- await page.locator('.mobile-menu-toggle').tap();await page.locator('.dimension-travel summary').tap();
+ await page.locator('#caderno-toggle').tap();await page.locator('#caderno-tab-mapa').tap();
  await page.locator('#dimension-destinations button[data-dimension-id^="arrival-"]').tap();
  await page.waitForFunction(()=>{const s=window.mapMovement();return s.dimensionId.startsWith('arrival-')&&s.readiness.sceneReady&&!s.readiness.loading&&document.querySelector('#teleport-travel-overlay').hidden&&!s.teleport.active},null,{timeout:60000});
- await page.locator('#world-map-toggle').evaluate(button=>button.click());await page.locator('#world-map-dialog[open]').waitFor();await ready('dark-dimension');
+ await page.locator('#caderno-toggle').evaluate(button=>button.click());await page.locator('#caderno-tab-mapa').evaluate(button=>button.click());await page.locator('#caderno-dialog[open] #caderno-panel-mapa:not([hidden])').waitFor();await ready('dark-dimension');
  const dark=await page.locator('#world-map-canvas').evaluate(c=>{const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let forestPixels=0;for(let i=0;i<p.length;i+=4)if(p[i]===48&&p[i+1]===78&&p[i+2]===59)forestPixels++;return{forestPixels,dimension:document.querySelector('#world-map-dimension').textContent};});
  assert.ok(dark.forestPixels<20,'surface forest terrain must not leak into the dark dimension');
  assert.match(dark.dimension,/Breu/i,'the map must show the new dimension');

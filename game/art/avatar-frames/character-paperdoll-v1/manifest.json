@@ -1,0 +1,4594 @@
+{
+  "schemaVersion": 1,
+  "assetVersion": 1,
+  "name": "character-paperdoll-v1",
+  "status": "owner-review-pending",
+  "source": {
+    "renderer": "art-source/character-paperdoll/build-blender.py",
+    "rendererB1": "art-source/character-paperdoll/build-blender-b1.py",
+    "handAnchors": [
+      "art-source/character-paperdoll/mao_anchors.json",
+      "art-source/character-paperdoll/mao_anchors_b1.json"
+    ],
+    "rendererReplaced": {
+      "andar": "art-source/character-paperdoll/build-blender-andar2.py"
+    },
+    "handAnchorsReplaced": {
+      "andar": "art-source/character-paperdoll/mao_anchors_andar_a8.json"
+    },
+    "build": "npm run art:paperdoll:build",
+    "facingSourceCodes": {
+      "south": "S",
+      "southeast": "SE",
+      "east": "L",
+      "northeast": "NE",
+      "north": "N",
+      "northwest": "NO",
+      "west": "O",
+      "southwest": "SO"
+    }
+  },
+  "canvas": {
+    "width": 96,
+    "height": 96
+  },
+  "artHeight": 80,
+  "pivot": {
+    "x": 48,
+    "y": 84,
+    "anchor": "sole-center"
+  },
+  "facings": [
+    "south",
+    "southeast",
+    "east",
+    "northeast",
+    "north",
+    "northwest",
+    "west",
+    "southwest"
+  ],
+  "appearanceMode": "paperdoll-layers-recolor",
+  "layout": "direction-rows-frames-horizontal",
+  "sampling": "nearest-neighbor",
+  "layers": {
+    "corpo": {
+      "role": "body",
+      "description": "Pele, rosto, cabelo, barba e mãos.",
+      "drawn": true,
+      "animations": [
+        "parado",
+        "andar",
+        "golpear",
+        "correr",
+        "acenar",
+        "andar_acenando",
+        "dancar",
+        "pular",
+        "sentar_chao",
+        "sentar_cadeira",
+        "agachar",
+        "agachar_andar"
+      ]
+    },
+    "calca_botas": {
+      "role": "legs-boots",
+      "description": "Calça e botas.",
+      "drawn": true,
+      "animations": [
+        "parado",
+        "andar",
+        "golpear",
+        "correr",
+        "acenar",
+        "andar_acenando",
+        "dancar",
+        "pular",
+        "sentar_chao",
+        "sentar_cadeira",
+        "agachar",
+        "agachar_andar"
+      ]
+    },
+    "tunica": {
+      "role": "outfit",
+      "description": "Túnica, gola e mangas de linho, cinto e bolsa.",
+      "drawn": true,
+      "animations": [
+        "parado",
+        "andar",
+        "golpear",
+        "correr",
+        "acenar",
+        "andar_acenando",
+        "dancar",
+        "pular",
+        "sentar_chao",
+        "sentar_cadeira",
+        "agachar",
+        "agachar_andar"
+      ]
+    },
+    "gorro": {
+      "role": "headwear",
+      "description": "Gorro.",
+      "drawn": true,
+      "animations": [
+        "parado",
+        "andar",
+        "golpear",
+        "correr",
+        "acenar",
+        "andar_acenando",
+        "dancar",
+        "pular",
+        "sentar_chao",
+        "sentar_cadeira",
+        "agachar",
+        "agachar_andar"
+      ]
+    },
+    "ferramenta": {
+      "role": "tool",
+      "description": "Ferramenta inteira na mão (união de frente e atrás).",
+      "drawn": false,
+      "animations": [
+        "golpear"
+      ]
+    },
+    "ferramenta_frente": {
+      "role": "tool-front",
+      "description": "Partes da ferramenta à frente do corpo.",
+      "drawn": true,
+      "animations": [
+        "golpear"
+      ]
+    },
+    "ferramenta_tras": {
+      "role": "tool-back",
+      "description": "Partes da ferramenta atrás do corpo.",
+      "drawn": true,
+      "animations": [
+        "golpear"
+      ]
+    }
+  },
+  "layerOrder": {
+    "south": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "southeast": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "east": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "northeast": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "north": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "northwest": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "west": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ],
+    "southwest": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ]
+  },
+  "animations": {
+    "parado": {
+      "frameCount": 4,
+      "frameDurationMs": 250,
+      "loop": true,
+      "atlasSize": {
+        "width": 384,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/parado/corpo.png",
+        "calca_botas": "atlases/parado/calca_botas.png",
+        "tunica": "atlases/parado/tunica.png",
+        "gorro": "atlases/parado/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/parado-composta.png"
+    },
+    "andar": {
+      "frameCount": 8,
+      "frameDurationMs": 100,
+      "runFrameDurationMs": 70,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/andar/corpo.png",
+        "calca_botas": "atlases/andar/calca_botas.png",
+        "tunica": "atlases/andar/tunica.png",
+        "gorro": "atlases/andar/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/andar-composta.png"
+    },
+    "golpear": {
+      "frameCount": 8,
+      "frameDurationMs": 90,
+      "loop": false,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/golpear/corpo.png",
+        "calca_botas": "atlases/golpear/calca_botas.png",
+        "tunica": "atlases/golpear/tunica.png",
+        "gorro": "atlases/golpear/gorro.png",
+        "ferramenta": "atlases/golpear/ferramenta.png",
+        "ferramenta_frente": "atlases/golpear/ferramenta_frente.png",
+        "ferramenta_tras": "atlases/golpear/ferramenta_tras.png"
+      },
+      "emptyLayers": [],
+      "composite": "reference/golpear-composta.png"
+    },
+    "correr": {
+      "frameCount": 8,
+      "frameDurationMs": 100,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/correr/corpo.png",
+        "calca_botas": "atlases/correr/calca_botas.png",
+        "tunica": "atlases/correr/tunica.png",
+        "gorro": "atlases/correr/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/correr-composta.png"
+    },
+    "acenar": {
+      "frameCount": 8,
+      "frameDurationMs": 110,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/acenar/corpo.png",
+        "calca_botas": "atlases/acenar/calca_botas.png",
+        "tunica": "atlases/acenar/tunica.png",
+        "gorro": "atlases/acenar/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/acenar-composta.png"
+    },
+    "andar_acenando": {
+      "frameCount": 8,
+      "frameDurationMs": 100,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/andar_acenando/corpo.png",
+        "calca_botas": "atlases/andar_acenando/calca_botas.png",
+        "tunica": "atlases/andar_acenando/tunica.png",
+        "gorro": "atlases/andar_acenando/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/andar_acenando-composta.png"
+    },
+    "dancar": {
+      "frameCount": 8,
+      "frameDurationMs": 115,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/dancar/corpo.png",
+        "calca_botas": "atlases/dancar/calca_botas.png",
+        "tunica": "atlases/dancar/tunica.png",
+        "gorro": "atlases/dancar/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/dancar-composta.png"
+    },
+    "pular": {
+      "frameCount": 8,
+      "frameDurationMs": 110,
+      "loop": false,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/pular/corpo.png",
+        "calca_botas": "atlases/pular/calca_botas.png",
+        "tunica": "atlases/pular/tunica.png",
+        "gorro": "atlases/pular/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/pular-composta.png"
+    },
+    "sentar_chao": {
+      "frameCount": 8,
+      "frameDurationMs": 120,
+      "loop": false,
+      "holdFinalFrame": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/sentar_chao/corpo.png",
+        "calca_botas": "atlases/sentar_chao/calca_botas.png",
+        "tunica": "atlases/sentar_chao/tunica.png",
+        "gorro": "atlases/sentar_chao/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/sentar_chao-composta.png"
+    },
+    "sentar_cadeira": {
+      "frameCount": 8,
+      "frameDurationMs": 120,
+      "loop": false,
+      "holdFinalFrame": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/sentar_cadeira/corpo.png",
+        "calca_botas": "atlases/sentar_cadeira/calca_botas.png",
+        "tunica": "atlases/sentar_cadeira/tunica.png",
+        "gorro": "atlases/sentar_cadeira/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/sentar_cadeira-composta.png"
+    },
+    "agachar": {
+      "frameCount": 8,
+      "frameDurationMs": 110,
+      "loop": false,
+      "holdFinalFrame": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/agachar/corpo.png",
+        "calca_botas": "atlases/agachar/calca_botas.png",
+        "tunica": "atlases/agachar/tunica.png",
+        "gorro": "atlases/agachar/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/agachar-composta.png"
+    },
+    "agachar_andar": {
+      "frameCount": 8,
+      "frameDurationMs": 105,
+      "loop": true,
+      "atlasSize": {
+        "width": 768,
+        "height": 768
+      },
+      "atlases": {
+        "corpo": "atlases/agachar_andar/corpo.png",
+        "calca_botas": "atlases/agachar_andar/calca_botas.png",
+        "tunica": "atlases/agachar_andar/tunica.png",
+        "gorro": "atlases/agachar_andar/gorro.png"
+      },
+      "emptyLayers": [
+        "ferramenta",
+        "ferramenta_frente",
+        "ferramenta_tras"
+      ],
+      "composite": "reference/agachar_andar-composta.png"
+    }
+  },
+  "recolor": {
+    "mode": "exact-source-color-lookup",
+    "fixedColors": {
+      "outline": "#1e1311",
+      "innerLine": "#382821"
+    },
+    "layers": {
+      "corpo": {
+        "ramps": {
+          "pele": {
+            "channel": "skin",
+            "mid": 2,
+            "colors": [
+              "#704c44",
+              "#926252",
+              "#b07a62",
+              "#c99272"
+            ]
+          },
+          "cabelo": {
+            "channel": "hair",
+            "mid": 2,
+            "colors": [
+              "#241b1a",
+              "#342622",
+              "#48352a",
+              "#624a38"
+            ]
+          },
+          "olho_branco": {
+            "channel": null,
+            "mid": 0,
+            "colors": [
+              "#cbbba0"
+            ]
+          },
+          "iris": {
+            "channel": null,
+            "mid": 0,
+            "colors": [
+              "#2e2830"
+            ]
+          }
+        }
+      },
+      "calca_botas": {
+        "ramps": {
+          "calca": {
+            "channel": null,
+            "mid": 2,
+            "colors": [
+              "#2c2724",
+              "#3b342d",
+              "#4c4338",
+              "#605547"
+            ]
+          },
+          "botas": {
+            "channel": null,
+            "mid": 2,
+            "colors": [
+              "#281d1e",
+              "#3a2823",
+              "#52382b",
+              "#6b4a35"
+            ]
+          }
+        }
+      },
+      "tunica": {
+        "ramps": {
+          "tunica": {
+            "channel": "coat",
+            "mid": 2,
+            "colors": [
+              "#272920",
+              "#343628",
+              "#424530",
+              "#52553b"
+            ]
+          },
+          "linho": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#7a7066",
+              "#a69884",
+              "#cbbba0"
+            ]
+          },
+          "couro": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#3a2823",
+              "#52382b",
+              "#6b4a35",
+              "#8a6445"
+            ]
+          },
+          "fivela": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#424b5c",
+              "#626c7c",
+              "#88929e"
+            ]
+          }
+        }
+      },
+      "gorro": {
+        "ramps": {
+          "gorro": {
+            "channel": null,
+            "mid": 2,
+            "colors": [
+              "#2c2522",
+              "#3e352d",
+              "#54483a",
+              "#685a48"
+            ]
+          }
+        }
+      },
+      "ferramenta": {
+        "ramps": {
+          "cabo": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#483028",
+              "#684632",
+              "#8a6240"
+            ]
+          },
+          "ferro": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#424b5c",
+              "#626c7c",
+              "#88929e"
+            ]
+          }
+        }
+      },
+      "ferramenta_frente": {
+        "ramps": {
+          "cabo": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#483028",
+              "#684632",
+              "#8a6240"
+            ]
+          },
+          "ferro": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#424b5c",
+              "#626c7c",
+              "#88929e"
+            ]
+          }
+        }
+      },
+      "ferramenta_tras": {
+        "ramps": {
+          "cabo": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#483028",
+              "#684632",
+              "#8a6240"
+            ]
+          },
+          "ferro": {
+            "channel": null,
+            "mid": 1,
+            "colors": [
+              "#424b5c",
+              "#626c7c",
+              "#88929e"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sockets": {
+    "hand": {
+      "coordinateSpace": "cell-pixels-y-down",
+      "fields": [
+        "x",
+        "y",
+        "depth"
+      ],
+      "note": "Centro do punho direito; profundidade = distância ao eixo do corpo em direção à câmera (+ = mais perto).",
+      "anchors": {
+        "parado": {
+          "south": [
+            [
+              35.84,
+              47.65,
+              0.086
+            ],
+            [
+              35.93,
+              47.63,
+              0.096
+            ],
+            [
+              35.85,
+              47.56,
+              0.105
+            ],
+            [
+              35.76,
+              47.63,
+              0.096
+            ]
+          ],
+          "southeast": [
+            [
+              42.08,
+              51.39,
+              0.257
+            ],
+            [
+              42.43,
+              51.28,
+              0.262
+            ],
+            [
+              42.66,
+              51.18,
+              0.27
+            ],
+            [
+              42.31,
+              51.34,
+              0.265
+            ]
+          ],
+          "east": [
+            [
+              51.79,
+              51.83,
+              0.277
+            ],
+            [
+              52.19,
+              51.56,
+              0.275
+            ],
+            [
+              52.6,
+              51.34,
+              0.277
+            ],
+            [
+              52.19,
+              51.65,
+              0.279
+            ]
+          ],
+          "northeast": [
+            [
+              59.28,
+              48.71,
+              0.135
+            ],
+            [
+              59.5,
+              48.31,
+              0.127
+            ],
+            [
+              59.84,
+              47.93,
+              0.122
+            ],
+            [
+              59.62,
+              48.37,
+              0.13
+            ]
+          ],
+          "north": [
+            [
+              60.16,
+              43.85,
+              -0.086
+            ],
+            [
+              60.07,
+              43.43,
+              -0.096
+            ],
+            [
+              60.15,
+              42.97,
+              -0.105
+            ],
+            [
+              60.24,
+              43.43,
+              -0.096
+            ]
+          ],
+          "northwest": [
+            [
+              53.92,
+              40.11,
+              -0.257
+            ],
+            [
+              53.57,
+              39.78,
+              -0.262
+            ],
+            [
+              53.34,
+              39.34,
+              -0.27
+            ],
+            [
+              53.69,
+              39.72,
+              -0.265
+            ]
+          ],
+          "west": [
+            [
+              44.21,
+              39.67,
+              -0.277
+            ],
+            [
+              43.81,
+              39.5,
+              -0.275
+            ],
+            [
+              43.4,
+              39.19,
+              -0.277
+            ],
+            [
+              43.81,
+              39.41,
+              -0.279
+            ]
+          ],
+          "southwest": [
+            [
+              36.72,
+              42.79,
+              -0.135
+            ],
+            [
+              36.5,
+              42.75,
+              -0.127
+            ],
+            [
+              36.16,
+              42.59,
+              -0.122
+            ],
+            [
+              36.38,
+              42.68,
+              -0.13
+            ]
+          ]
+        },
+        "andar": {
+          "south": [
+            [
+              37.62,
+              51.3,
+              0.377
+            ],
+            [
+              37.84,
+              51.01,
+              0.333
+            ],
+            [
+              36.83,
+              48.43,
+              0.181
+            ],
+            [
+              35.85,
+              44.82,
+              -0.047
+            ],
+            [
+              35.57,
+              42.74,
+              -0.159
+            ],
+            [
+              34.4,
+              45.69,
+              -0.09
+            ],
+            [
+              34.3,
+              49.31,
+              0.123
+            ],
+            [
+              35.63,
+              51.34,
+              0.298
+            ]
+          ],
+          "southeast": [
+            [
+              52.38,
+              53.54,
+              0.434
+            ],
+            [
+              50.79,
+              53.82,
+              0.407
+            ],
+            [
+              45.24,
+              52.71,
+              0.318
+            ],
+            [
+              37.66,
+              50.76,
+              0.17
+            ],
+            [
+              34.26,
+              49.16,
+              0.088
+            ],
+            [
+              35.88,
+              51.73,
+              0.149
+            ],
+            [
+              42.55,
+              53.9,
+              0.298
+            ],
+            [
+              48.86,
+              54.45,
+              0.403
+            ]
+          ],
+          "east": [
+            [
+              64.57,
+              51.26,
+              0.236
+            ],
+            [
+              62.6,
+              52.49,
+              0.251
+            ],
+            [
+              55.92,
+              54.01,
+              0.279
+            ],
+            [
+              45.96,
+              55.59,
+              0.293
+            ],
+            [
+              41.01,
+              55.51,
+              0.283
+            ],
+            [
+              44.04,
+              56.81,
+              0.294
+            ],
+            [
+              53.41,
+              55.55,
+              0.289
+            ],
+            [
+              61.13,
+              53.29,
+              0.264
+            ]
+          ],
+          "northeast": [
+            [
+              67.06,
+              43.82,
+              -0.1
+            ],
+            [
+              65.87,
+              45.49,
+              -0.063
+            ],
+            [
+              61.97,
+              49.11,
+              0.063
+            ],
+            [
+              55.45,
+              54.21,
+              0.235
+            ],
+            [
+              51.85,
+              56.11,
+              0.313
+            ],
+            [
+              54.52,
+              56.53,
+              0.276
+            ],
+            [
+              61.08,
+              52.08,
+              0.124
+            ],
+            [
+              65.69,
+              47.18,
+              -0.02
+            ]
+          ],
+          "north": [
+            [
+              58.38,
+              36.73,
+              -0.377
+            ],
+            [
+              58.16,
+              38.39,
+              -0.333
+            ],
+            [
+              59.17,
+              42.49,
+              -0.181
+            ],
+            [
+              60.15,
+              48.86,
+              0.047
+            ],
+            [
+              60.43,
+              51.74,
+              0.159
+            ],
+            [
+              61.6,
+              51.64,
+              0.09
+            ],
+            [
+              61.7,
+              45.93,
+              -0.123
+            ],
+            [
+              60.37,
+              40.25,
+              -0.298
+            ]
+          ],
+          "northwest": [
+            [
+              43.62,
+              35.48,
+              -0.434
+            ],
+            [
+              45.21,
+              36.95,
+              -0.407
+            ],
+            [
+              50.76,
+              39.74,
+              -0.318
+            ],
+            [
+              58.34,
+              44.31,
+              -0.17
+            ],
+            [
+              61.74,
+              46.32,
+              -0.088
+            ],
+            [
+              60.12,
+              46.21,
+              -0.149
+            ],
+            [
+              53.45,
+              41.82,
+              -0.298
+            ],
+            [
+              47.14,
+              37.76,
+              -0.403
+            ]
+          ],
+          "west": [
+            [
+              31.43,
+              40.87,
+              -0.236
+            ],
+            [
+              33.4,
+              41.49,
+              -0.251
+            ],
+            [
+              40.08,
+              41.74,
+              -0.279
+            ],
+            [
+              50.04,
+              42.71,
+              -0.293
+            ],
+            [
+              54.99,
+              43.08,
+              -0.283
+            ],
+            [
+              51.96,
+              43.92,
+              -0.294
+            ],
+            [
+              42.59,
+              42.86,
+              -0.289
+            ],
+            [
+              34.87,
+              41.71,
+              -0.264
+            ]
+          ],
+          "southwest": [
+            [
+              28.94,
+              45.2,
+              0.1
+            ],
+            [
+              30.13,
+              45.28,
+              0.063
+            ],
+            [
+              34.03,
+              43.35,
+              -0.063
+            ],
+            [
+              40.55,
+              40.87,
+              -0.235
+            ],
+            [
+              44.15,
+              39.37,
+              -0.313
+            ],
+            [
+              41.48,
+              41.41,
+              -0.276
+            ],
+            [
+              34.92,
+              43.63,
+              -0.124
+            ],
+            [
+              30.31,
+              45.04,
+              0.02
+            ]
+          ]
+        },
+        "golpear": {
+          "south": [
+            [
+              35.22,
+              46.03,
+              0.395
+            ],
+            [
+              32.41,
+              38.32,
+              0.421
+            ],
+            [
+              31.86,
+              32.28,
+              0.355
+            ],
+            [
+              31.98,
+              29.44,
+              0.298
+            ],
+            [
+              32.06,
+              28.88,
+              0.281
+            ],
+            [
+              32.35,
+              48.14,
+              0.477
+            ],
+            [
+              35.67,
+              54.52,
+              0.41
+            ],
+            [
+              36.12,
+              49.34,
+              0.443
+            ]
+          ],
+          "southeast": [
+            [
+              51.23,
+              48.01,
+              0.485
+            ],
+            [
+              50.06,
+              41.12,
+              0.549
+            ],
+            [
+              47.62,
+              35.7,
+              0.511
+            ],
+            [
+              45.93,
+              33.18,
+              0.469
+            ],
+            [
+              45.47,
+              32.7,
+              0.456
+            ],
+            [
+              51.74,
+              50.61,
+              0.589
+            ],
+            [
+              52.01,
+              56.24,
+              0.488
+            ],
+            [
+              53.36,
+              50.69,
+              0.504
+            ]
+          ],
+          "east": [
+            [
+              65.35,
+              43.75,
+              0.291
+            ],
+            [
+              66.51,
+              36.86,
+              0.355
+            ],
+            [
+              63.61,
+              32.55,
+              0.368
+            ],
+            [
+              61.08,
+              30.9,
+              0.365
+            ],
+            [
+              60.36,
+              30.67,
+              0.363
+            ],
+            [
+              68.94,
+              45.5,
+              0.356
+            ],
+            [
+              65.99,
+              51.69,
+              0.281
+            ],
+            [
+              67.46,
+              45.55,
+              0.27
+            ]
+          ],
+          "northeast": [
+            [
+              69.31,
+              35.74,
+              -0.074
+            ],
+            [
+              72.11,
+              28.04,
+              -0.047
+            ],
+            [
+              70.45,
+              24.67,
+              0.009
+            ],
+            [
+              68.58,
+              23.93,
+              0.047
+            ],
+            [
+              68.01,
+              23.97,
+              0.058
+            ],
+            [
+              73.87,
+              35.81,
+              -0.085
+            ],
+            [
+              69.44,
+              43.52,
+              -0.091
+            ],
+            [
+              70.16,
+              36.94,
+              -0.122
+            ]
+          ],
+          "north": [
+            [
+              60.78,
+              28.68,
+              -0.395
+            ],
+            [
+              63.59,
+              19.82,
+              -0.421
+            ],
+            [
+              69.2,
+              18.99,
+              -0.378
+            ],
+            [
+              69.77,
+              16.67,
+              -0.325
+            ],
+            [
+              69.69,
+              16.62,
+              -0.31
+            ],
+            [
+              63.65,
+              27.21,
+              -0.477
+            ],
+            [
+              60.33,
+              36.53,
+              -0.41
+            ],
+            [
+              59.88,
+              29.89,
+              -0.443
+            ]
+          ],
+          "northwest": [
+            [
+              45.28,
+              27.57,
+              -0.478
+            ],
+            [
+              46.71,
+              18.01,
+              -0.554
+            ],
+            [
+              49.08,
+              13.52,
+              -0.522
+            ],
+            [
+              50.98,
+              12.62,
+              -0.478
+            ],
+            [
+              51.45,
+              12.69,
+              -0.464
+            ],
+            [
+              44.94,
+              25.5,
+              -0.582
+            ],
+            [
+              43.99,
+              34.8,
+              -0.488
+            ],
+            [
+              42.64,
+              28.54,
+              -0.504
+            ]
+          ],
+          "west": [
+            [
+              30.65,
+              30.97,
+              -0.291
+            ],
+            [
+              29.49,
+              21.27,
+              -0.355
+            ],
+            [
+              32.39,
+              16.41,
+              -0.368
+            ],
+            [
+              34.92,
+              14.89,
+              -0.365
+            ],
+            [
+              35.64,
+              14.73,
+              -0.363
+            ],
+            [
+              27.06,
+              29.85,
+              -0.356
+            ],
+            [
+              30.01,
+              39.36,
+              -0.281
+            ],
+            [
+              28.54,
+              33.68,
+              -0.27
+            ]
+          ],
+          "southwest": [
+            [
+              26.69,
+              38.97,
+              0.074
+            ],
+            [
+              23.89,
+              30.1,
+              0.047
+            ],
+            [
+              25.55,
+              24.29,
+              -0.009
+            ],
+            [
+              27.42,
+              21.86,
+              -0.047
+            ],
+            [
+              27.99,
+              21.43,
+              -0.058
+            ],
+            [
+              22.13,
+              39.54,
+              0.085
+            ],
+            [
+              26.56,
+              47.52,
+              0.091
+            ],
+            [
+              25.84,
+              42.3,
+              0.122
+            ]
+          ]
+        },
+        "correr": {
+          "south": [
+            [
+              42.12,
+              34.17,
+              0.486
+            ],
+            [
+              41.39,
+              37,
+              0.469
+            ],
+            [
+              37.79,
+              41.9,
+              0.388
+            ],
+            [
+              34.39,
+              41.43,
+              0.166
+            ],
+            [
+              33.67,
+              42.27,
+              0.017
+            ],
+            [
+              33.28,
+              45.92,
+              0.121
+            ],
+            [
+              35.49,
+              46.31,
+              0.388
+            ],
+            [
+              39.62,
+              37.67,
+              0.515
+            ]
+          ],
+          "southeast": [
+            [
+              58.95,
+              33.12,
+              0.439
+            ],
+            [
+              57.88,
+              36.32,
+              0.438
+            ],
+            [
+              52.82,
+              43.02,
+              0.439
+            ],
+            [
+              43.52,
+              45.18,
+              0.336
+            ],
+            [
+              38.39,
+              47.23,
+              0.243
+            ],
+            [
+              41.34,
+              50.35,
+              0.322
+            ],
+            [
+              51.2,
+              48.24,
+              0.476
+            ],
+            [
+              58.06,
+              37.32,
+              0.499
+            ]
+          ],
+          "east": [
+            [
+              69.36,
+              26.43,
+              0.134
+            ],
+            [
+              68.58,
+              30.01,
+              0.15
+            ],
+            [
+              65.04,
+              38.49,
+              0.233
+            ],
+            [
+              55.28,
+              44.6,
+              0.31
+            ],
+            [
+              48.73,
+              49.07,
+              0.326
+            ],
+            [
+              53.3,
+              50.64,
+              0.335
+            ],
+            [
+              65.03,
+              44.05,
+              0.285
+            ],
+            [
+              70.61,
+              30.56,
+              0.191
+            ]
+          ],
+          "northeast": [
+            [
+              67.26,
+              18.02,
+              -0.249
+            ],
+            [
+              67.22,
+              21.77,
+              -0.225
+            ],
+            [
+              67.27,
+              30.97,
+              -0.11
+            ],
+            [
+              62.77,
+              40.03,
+              0.102
+            ],
+            [
+              58.65,
+              46.71,
+              0.219
+            ],
+            [
+              62.15,
+              46.61,
+              0.152
+            ],
+            [
+              68.88,
+              36.2,
+              -0.073
+            ],
+            [
+              69.91,
+              21.34,
+              -0.229
+            ]
+          ],
+          "north": [
+            [
+              53.88,
+              12.81,
+              -0.486
+            ],
+            [
+              54.61,
+              16.42,
+              -0.469
+            ],
+            [
+              58.21,
+              24.87,
+              -0.388
+            ],
+            [
+              61.61,
+              34.16,
+              -0.166
+            ],
+            [
+              62.33,
+              41.54,
+              -0.017
+            ],
+            [
+              62.72,
+              40.63,
+              -0.121
+            ],
+            [
+              60.51,
+              29.29,
+              -0.388
+            ],
+            [
+              56.38,
+              15.07,
+              -0.515
+            ]
+          ],
+          "northwest": [
+            [
+              37.05,
+              13.86,
+              -0.439
+            ],
+            [
+              38.12,
+              17.09,
+              -0.438
+            ],
+            [
+              43.18,
+              23.75,
+              -0.439
+            ],
+            [
+              52.48,
+              30.41,
+              -0.336
+            ],
+            [
+              57.61,
+              36.58,
+              -0.243
+            ],
+            [
+              54.66,
+              36.2,
+              -0.322
+            ],
+            [
+              44.8,
+              27.36,
+              -0.476
+            ],
+            [
+              37.94,
+              15.41,
+              -0.499
+            ]
+          ],
+          "west": [
+            [
+              26.64,
+              20.55,
+              -0.134
+            ],
+            [
+              27.42,
+              23.4,
+              -0.15
+            ],
+            [
+              30.96,
+              28.28,
+              -0.233
+            ],
+            [
+              40.72,
+              30.99,
+              -0.31
+            ],
+            [
+              47.27,
+              34.74,
+              -0.326
+            ],
+            [
+              42.7,
+              35.92,
+              -0.335
+            ],
+            [
+              30.97,
+              31.54,
+              -0.285
+            ],
+            [
+              25.39,
+              22.18,
+              -0.191
+            ]
+          ],
+          "southwest": [
+            [
+              28.74,
+              28.97,
+              0.249
+            ],
+            [
+              28.78,
+              31.65,
+              0.225
+            ],
+            [
+              28.73,
+              35.8,
+              0.11
+            ],
+            [
+              33.23,
+              35.56,
+              -0.102
+            ],
+            [
+              37.35,
+              37.1,
+              -0.219
+            ],
+            [
+              33.85,
+              39.94,
+              -0.152
+            ],
+            [
+              27.12,
+              39.4,
+              0.073
+            ],
+            [
+              26.09,
+              31.4,
+              0.229
+            ]
+          ]
+        },
+        "acenar": {
+          "south": [
+            [
+              24.63,
+              23.98,
+              0.183
+            ],
+            [
+              27.05,
+              21.5,
+              0.114
+            ],
+            [
+              20.95,
+              27.16,
+              0.217
+            ],
+            [
+              19.43,
+              30.75,
+              0.258
+            ],
+            [
+              24.63,
+              23.98,
+              0.183
+            ],
+            [
+              27.48,
+              22.45,
+              0.147
+            ],
+            [
+              22.1,
+              28.8,
+              0.278
+            ],
+            [
+              20.36,
+              31.97,
+              0.304
+            ]
+          ],
+          "southeast": [
+            [
+              37.15,
+              31.06,
+              0.506
+            ],
+            [
+              36.72,
+              28.17,
+              0.418
+            ],
+            [
+              35.6,
+              35.33,
+              0.589
+            ],
+            [
+              35.82,
+              39.19,
+              0.643
+            ],
+            [
+              37.15,
+              31.06,
+              0.506
+            ],
+            [
+              38.07,
+              28.75,
+              0.434
+            ],
+            [
+              38.32,
+              36.17,
+              0.614
+            ],
+            [
+              37.9,
+              39.79,
+              0.66
+            ]
+          ],
+          "east": [
+            [
+              56.03,
+              31.65,
+              0.532
+            ],
+            [
+              53,
+              29.47,
+              0.477
+            ],
+            [
+              57.52,
+              35.92,
+              0.616
+            ],
+            [
+              59.34,
+              39.36,
+              0.651
+            ],
+            [
+              56.03,
+              31.65,
+              0.532
+            ],
+            [
+              54.47,
+              29.47,
+              0.467
+            ],
+            [
+              60.2,
+              35.65,
+              0.59
+            ],
+            [
+              61.35,
+              39.11,
+              0.629
+            ]
+          ],
+          "northeast": [
+            [
+              70.2,
+              25.39,
+              0.247
+            ],
+            [
+              66.35,
+              24.64,
+              0.257
+            ],
+            [
+              73.86,
+              28.6,
+              0.282
+            ],
+            [
+              76.22,
+              31.17,
+              0.277
+            ],
+            [
+              70.2,
+              25.39,
+              0.247
+            ],
+            [
+              67.08,
+              24.18,
+              0.226
+            ],
+            [
+              74.94,
+              27.54,
+              0.221
+            ],
+            [
+              76.99,
+              30.34,
+              0.23
+            ]
+          ],
+          "north": [
+            [
+              71.37,
+              15.95,
+              -0.183
+            ],
+            [
+              68.95,
+              16.5,
+              -0.114
+            ],
+            [
+              75.05,
+              17.64,
+              -0.217
+            ],
+            [
+              76.57,
+              19.41,
+              -0.258
+            ],
+            [
+              71.37,
+              15.95,
+              -0.183
+            ],
+            [
+              68.52,
+              15.98,
+              -0.147
+            ],
+            [
+              73.9,
+              16.6,
+              -0.278
+            ],
+            [
+              75.64,
+              18.61,
+              -0.304
+            ]
+          ],
+          "northwest": [
+            [
+              58.85,
+              8.86,
+              -0.506
+            ],
+            [
+              59.28,
+              9.82,
+              -0.418
+            ],
+            [
+              60.4,
+              9.47,
+              -0.589
+            ],
+            [
+              60.18,
+              10.97,
+              -0.643
+            ],
+            [
+              58.85,
+              8.86,
+              -0.506
+            ],
+            [
+              57.93,
+              9.67,
+              -0.434
+            ],
+            [
+              57.68,
+              9.23,
+              -0.614
+            ],
+            [
+              58.1,
+              10.8,
+              -0.66
+            ]
+          ],
+          "west": [
+            [
+              39.97,
+              8.28,
+              -0.532
+            ],
+            [
+              43,
+              8.52,
+              -0.477
+            ],
+            [
+              38.48,
+              8.87,
+              -0.616
+            ],
+            [
+              36.66,
+              10.79,
+              -0.651
+            ],
+            [
+              39.97,
+              8.28,
+              -0.532
+            ],
+            [
+              41.53,
+              8.95,
+              -0.467
+            ],
+            [
+              35.8,
+              9.75,
+              -0.59
+            ],
+            [
+              34.65,
+              11.47,
+              -0.629
+            ]
+          ],
+          "southwest": [
+            [
+              25.8,
+              14.54,
+              -0.247
+            ],
+            [
+              29.65,
+              13.36,
+              -0.257
+            ],
+            [
+              22.14,
+              16.2,
+              -0.282
+            ],
+            [
+              19.78,
+              18.98,
+              -0.277
+            ],
+            [
+              25.8,
+              14.54,
+              -0.247
+            ],
+            [
+              28.92,
+              14.25,
+              -0.226
+            ],
+            [
+              21.06,
+              17.86,
+              -0.221
+            ],
+            [
+              19.01,
+              20.24,
+              -0.23
+            ]
+          ]
+        },
+        "andar_acenando": {
+          "south": [
+            [
+              28.3,
+              24.58,
+              0.265
+            ],
+            [
+              32.11,
+              23.56,
+              0.198
+            ],
+            [
+              25.63,
+              25.49,
+              0.251
+            ],
+            [
+              21.66,
+              26.24,
+              0.212
+            ],
+            [
+              26.22,
+              21.4,
+              0.133
+            ],
+            [
+              27.68,
+              22.58,
+              0.115
+            ],
+            [
+              21.14,
+              27.37,
+              0.248
+            ],
+            [
+              20.78,
+              30.58,
+              0.331
+            ]
+          ],
+          "southeast": [
+            [
+              42.31,
+              29.83,
+              0.505
+            ],
+            [
+              42.74,
+              28.06,
+              0.399
+            ],
+            [
+              39.73,
+              32.03,
+              0.542
+            ],
+            [
+              35.8,
+              34.36,
+              0.577
+            ],
+            [
+              36.73,
+              28.25,
+              0.445
+            ],
+            [
+              37.36,
+              28.88,
+              0.405
+            ],
+            [
+              36.93,
+              35.03,
+              0.603
+            ],
+            [
+              39.16,
+              37.9,
+              0.669
+            ]
+          ],
+          "east": [
+            [
+              59.66,
+              28.6,
+              0.449
+            ],
+            [
+              56.69,
+              27.47,
+              0.371
+            ],
+            [
+              58.99,
+              31.66,
+              0.522
+            ],
+            [
+              57.29,
+              35.1,
+              0.608
+            ],
+            [
+              53.84,
+              29.37,
+              0.496
+            ],
+            [
+              53.06,
+              29.92,
+              0.454
+            ],
+            [
+              58.9,
+              34.87,
+              0.6
+            ],
+            [
+              62.52,
+              36.58,
+              0.612
+            ]
+          ],
+          "northeast": [
+            [
+              70.17,
+              21.59,
+              0.13
+            ],
+            [
+              65.54,
+              21.92,
+              0.12
+            ],
+            [
+              71.82,
+              24.25,
+              0.188
+            ],
+            [
+              73.35,
+              27.78,
+              0.278
+            ],
+            [
+              67.53,
+              24.12,
+              0.257
+            ],
+            [
+              65.78,
+              25.31,
+              0.242
+            ],
+            [
+              74.48,
+              27.32,
+              0.252
+            ],
+            [
+              77.37,
+              27.63,
+              0.201
+            ]
+          ],
+          "north": [
+            [
+              67.7,
+              12.92,
+              -0.265
+            ],
+            [
+              63.89,
+              14.88,
+              -0.198
+            ],
+            [
+              70.37,
+              14.49,
+              -0.251
+            ],
+            [
+              74.34,
+              16.93,
+              -0.212
+            ],
+            [
+              69.78,
+              15.57,
+              -0.133
+            ],
+            [
+              68.32,
+              17.55,
+              -0.115
+            ],
+            [
+              74.86,
+              16.48,
+              -0.248
+            ],
+            [
+              75.22,
+              16.06,
+              -0.331
+            ]
+          ],
+          "northwest": [
+            [
+              53.69,
+              7.66,
+              -0.505
+            ],
+            [
+              53.26,
+              10.52,
+              -0.399
+            ],
+            [
+              56.27,
+              8.21,
+              -0.542
+            ],
+            [
+              60.2,
+              9.01,
+              -0.577
+            ],
+            [
+              59.27,
+              8.72,
+              -0.445
+            ],
+            [
+              58.64,
+              11.1,
+              -0.405
+            ],
+            [
+              59.07,
+              8.54,
+              -0.603
+            ],
+            [
+              56.84,
+              8.53,
+              -0.669
+            ]
+          ],
+          "west": [
+            [
+              36.34,
+              8.9,
+              -0.449
+            ],
+            [
+              39.31,
+              11.19,
+              -0.371
+            ],
+            [
+              37.01,
+              8.76,
+              -0.522
+            ],
+            [
+              38.71,
+              8.41,
+              -0.608
+            ],
+            [
+              42.16,
+              7.59,
+              -0.496
+            ],
+            [
+              42.94,
+              9.97,
+              -0.454
+            ],
+            [
+              37.1,
+              8.52,
+              -0.6
+            ],
+            [
+              33.48,
+              9.7,
+              -0.612
+            ]
+          ],
+          "southwest": [
+            [
+              25.83,
+              15.9,
+              -0.13
+            ],
+            [
+              30.46,
+              16.66,
+              -0.12
+            ],
+            [
+              24.18,
+              15.99,
+              -0.188
+            ],
+            [
+              22.65,
+              15.59,
+              -0.278
+            ],
+            [
+              28.47,
+              12.85,
+              -0.257
+            ],
+            [
+              30.22,
+              14.67,
+              -0.242
+            ],
+            [
+              21.52,
+              16.25,
+              -0.252
+            ],
+            [
+              18.63,
+              18.79,
+              -0.201
+            ]
+          ]
+        },
+        "dancar": {
+          "south": [
+            [
+              34.29,
+              33.77,
+              0.493
+            ],
+            [
+              37.28,
+              25.69,
+              0.383
+            ],
+            [
+              39.59,
+              28.36,
+              0.452
+            ],
+            [
+              38.81,
+              45.88,
+              0.493
+            ],
+            [
+              39.79,
+              48.58,
+              0.512
+            ],
+            [
+              39.39,
+              46.14,
+              0.511
+            ],
+            [
+              37.53,
+              46.85,
+              0.511
+            ],
+            [
+              35.43,
+              48.46,
+              0.51
+            ]
+          ],
+          "southeast": [
+            [
+              53.61,
+              35.45,
+              0.569
+            ],
+            [
+              52.31,
+              27.01,
+              0.443
+            ],
+            [
+              56.09,
+              28.43,
+              0.455
+            ],
+            [
+              56.82,
+              45.96,
+              0.497
+            ],
+            [
+              58.08,
+              48.19,
+              0.494
+            ],
+            [
+              57.77,
+              45.9,
+              0.5
+            ],
+            [
+              56.45,
+              47.27,
+              0.53
+            ],
+            [
+              54.95,
+              49.62,
+              0.563
+            ]
+          ],
+          "east": [
+            [
+              69.64,
+              29.8,
+              0.312
+            ],
+            [
+              64.81,
+              22.64,
+              0.244
+            ],
+            [
+              67.85,
+              22.64,
+              0.192
+            ],
+            [
+              69.66,
+              39.65,
+              0.209
+            ],
+            [
+              70.47,
+              41.44,
+              0.187
+            ],
+            [
+              70.43,
+              39.23,
+              0.196
+            ],
+            [
+              70.43,
+              40.87,
+              0.238
+            ],
+            [
+              70.41,
+              43.54,
+              0.286
+            ]
+          ],
+          "northeast": [
+            [
+              73,
+              20.14,
+              -0.128
+            ],
+            [
+              67.47,
+              15.13,
+              -0.098
+            ],
+            [
+              67.98,
+              14.39,
+              -0.184
+            ],
+            [
+              69.82,
+              30.64,
+              -0.201
+            ],
+            [
+              69.7,
+              32.3,
+              -0.23
+            ],
+            [
+              69.95,
+              30.04,
+              -0.222
+            ],
+            [
+              71.27,
+              31.41,
+              -0.193
+            ],
+            [
+              72.73,
+              33.78,
+              -0.158
+            ]
+          ],
+          "north": [
+            [
+              61.71,
+              12.13,
+              -0.493
+            ],
+            [
+              58.72,
+              8.88,
+              -0.383
+            ],
+            [
+              56.41,
+              8.51,
+              -0.452
+            ],
+            [
+              57.19,
+              24.22,
+              -0.493
+            ],
+            [
+              56.21,
+              26.1,
+              -0.512
+            ],
+            [
+              56.61,
+              23.71,
+              -0.511
+            ],
+            [
+              58.47,
+              24.42,
+              -0.511
+            ],
+            [
+              60.57,
+              26.05,
+              -0.51
+            ]
+          ],
+          "northwest": [
+            [
+              42.39,
+              10.45,
+              -0.569
+            ],
+            [
+              43.69,
+              7.55,
+              -0.443
+            ],
+            [
+              39.91,
+              8.45,
+              -0.455
+            ],
+            [
+              39.18,
+              24.14,
+              -0.497
+            ],
+            [
+              37.92,
+              26.49,
+              -0.494
+            ],
+            [
+              38.23,
+              23.95,
+              -0.5
+            ],
+            [
+              39.55,
+              24,
+              -0.53
+            ],
+            [
+              41.05,
+              24.89,
+              -0.563
+            ]
+          ],
+          "west": [
+            [
+              26.36,
+              16.09,
+              -0.312
+            ],
+            [
+              31.19,
+              11.92,
+              -0.244
+            ],
+            [
+              28.15,
+              14.23,
+              -0.192
+            ],
+            [
+              26.34,
+              30.46,
+              -0.209
+            ],
+            [
+              25.53,
+              33.23,
+              -0.187
+            ],
+            [
+              25.57,
+              30.62,
+              -0.196
+            ],
+            [
+              25.57,
+              30.4,
+              -0.238
+            ],
+            [
+              25.59,
+              30.97,
+              -0.286
+            ]
+          ],
+          "southwest": [
+            [
+              23,
+              25.75,
+              0.128
+            ],
+            [
+              28.53,
+              19.44,
+              0.098
+            ],
+            [
+              28.02,
+              22.48,
+              0.184
+            ],
+            [
+              26.18,
+              39.46,
+              0.201
+            ],
+            [
+              26.3,
+              42.38,
+              0.23
+            ],
+            [
+              26.05,
+              39.81,
+              0.222
+            ],
+            [
+              24.73,
+              39.86,
+              0.193
+            ],
+            [
+              23.27,
+              40.73,
+              0.158
+            ]
+          ]
+        },
+        "pular": {
+          "south": [
+            [
+              34.7,
+              41.59,
+              -0.33
+            ],
+            [
+              35.51,
+              32,
+              -0.507
+            ],
+            [
+              33.07,
+              34.11,
+              0.526
+            ],
+            [
+              25.38,
+              27.92,
+              0.214
+            ],
+            [
+              26.17,
+              26.37,
+              0.197
+            ],
+            [
+              28.1,
+              31.64,
+              0.393
+            ],
+            [
+              36.19,
+              59.82,
+              0.478
+            ],
+            [
+              35.15,
+              51.41,
+              0.185
+            ]
+          ],
+          "southeast": [
+            [
+              28.35,
+              48.41,
+              -0.019
+            ],
+            [
+              23.42,
+              39.67,
+              -0.158
+            ],
+            [
+              53.77,
+              36.01,
+              0.612
+            ],
+            [
+              38.65,
+              34.54,
+              0.515
+            ],
+            [
+              38.7,
+              32.81,
+              0.491
+            ],
+            [
+              46.13,
+              36.15,
+              0.598
+            ],
+            [
+              54.49,
+              60.92,
+              0.528
+            ],
+            [
+              44.66,
+              54.76,
+              0.338
+            ]
+          ],
+          "east": [
+            [
+              33.51,
+              55.48,
+              0.303
+            ],
+            [
+              25.73,
+              49.38,
+              0.284
+            ],
+            [
+              71.09,
+              30.04,
+              0.34
+            ],
+            [
+              57.39,
+              34.54,
+              0.515
+            ],
+            [
+              56.67,
+              32.95,
+              0.497
+            ],
+            [
+              65.26,
+              32.96,
+              0.453
+            ],
+            [
+              68.99,
+              55.23,
+              0.269
+            ],
+            [
+              56.12,
+              53.77,
+              0.293
+            ]
+          ],
+          "northeast": [
+            [
+              47.16,
+              58.65,
+              0.447
+            ],
+            [
+              41.08,
+              55.42,
+              0.56
+            ],
+            [
+              74.89,
+              19.68,
+              -0.131
+            ],
+            [
+              70.63,
+              27.91,
+              0.213
+            ],
+            [
+              69.57,
+              26.68,
+              0.212
+            ],
+            [
+              74.27,
+              23.94,
+              0.043
+            ],
+            [
+              71.19,
+              46.08,
+              -0.148
+            ],
+            [
+              62.83,
+              49.01,
+              0.076
+            ]
+          ],
+          "north": [
+            [
+              61.3,
+              56.07,
+              0.33
+            ],
+            [
+              60.49,
+              54.27,
+              0.507
+            ],
+            [
+              62.93,
+              11.02,
+              -0.526
+            ],
+            [
+              70.62,
+              18.54,
+              -0.214
+            ],
+            [
+              69.83,
+              17.7,
+              -0.197
+            ],
+            [
+              67.9,
+              14.38,
+              -0.393
+            ],
+            [
+              59.81,
+              38.83,
+              -0.478
+            ],
+            [
+              60.85,
+              43.28,
+              -0.185
+            ]
+          ],
+          "northwest": [
+            [
+              67.65,
+              49.25,
+              0.019
+            ],
+            [
+              72.58,
+              46.59,
+              0.158
+            ],
+            [
+              42.23,
+              9.12,
+              -0.612
+            ],
+            [
+              57.35,
+              11.92,
+              -0.515
+            ],
+            [
+              57.3,
+              11.25,
+              -0.491
+            ],
+            [
+              49.87,
+              9.87,
+              -0.598
+            ],
+            [
+              41.51,
+              37.73,
+              -0.528
+            ],
+            [
+              51.34,
+              39.93,
+              -0.338
+            ]
+          ],
+          "west": [
+            [
+              62.49,
+              42.18,
+              -0.303
+            ],
+            [
+              70.27,
+              36.89,
+              -0.284
+            ],
+            [
+              24.91,
+              15.1,
+              -0.34
+            ],
+            [
+              38.61,
+              11.92,
+              -0.515
+            ],
+            [
+              39.33,
+              11.12,
+              -0.497
+            ],
+            [
+              30.74,
+              13.06,
+              -0.453
+            ],
+            [
+              27.01,
+              43.42,
+              -0.269
+            ],
+            [
+              39.88,
+              40.92,
+              -0.293
+            ]
+          ],
+          "southwest": [
+            [
+              48.84,
+              39.01,
+              -0.447
+            ],
+            [
+              54.92,
+              30.84,
+              -0.56
+            ],
+            [
+              21.11,
+              25.45,
+              0.131
+            ],
+            [
+              25.37,
+              18.55,
+              -0.213
+            ],
+            [
+              26.43,
+              17.38,
+              -0.212
+            ],
+            [
+              21.73,
+              22.08,
+              -0.043
+            ],
+            [
+              24.81,
+              52.57,
+              0.148
+            ],
+            [
+              33.17,
+              45.68,
+              -0.076
+            ]
+          ]
+        },
+        "sentar_chao": {
+          "south": [
+            [
+              35.84,
+              47.58,
+              0.079
+            ],
+            [
+              35,
+              55.94,
+              0.232
+            ],
+            [
+              35.96,
+              69.31,
+              0.334
+            ],
+            [
+              37.5,
+              76.37,
+              0.411
+            ],
+            [
+              36.13,
+              81.64,
+              0.409
+            ],
+            [
+              34.89,
+              80.71,
+              0.364
+            ],
+            [
+              34.82,
+              78.43,
+              0.366
+            ],
+            [
+              34.8,
+              77.59,
+              0.364
+            ]
+          ],
+          "southeast": [
+            [
+              41.86,
+              51.37,
+              0.252
+            ],
+            [
+              46.01,
+              59.04,
+              0.373
+            ],
+            [
+              49.84,
+              71.42,
+              0.43
+            ],
+            [
+              53.33,
+              77.44,
+              0.46
+            ],
+            [
+              52.31,
+              83.2,
+              0.481
+            ],
+            [
+              50.02,
+              83,
+              0.468
+            ],
+            [
+              50.05,
+              80.73,
+              0.471
+            ],
+            [
+              49.96,
+              79.91,
+              0.47
+            ]
+          ],
+          "east": [
+            [
+              51.48,
+              51.92,
+              0.277
+            ],
+            [
+              58.18,
+              57.34,
+              0.296
+            ],
+            [
+              62.65,
+              68.01,
+              0.274
+            ],
+            [
+              66.05,
+              72.6,
+              0.239
+            ],
+            [
+              65.98,
+              78.58,
+              0.27
+            ],
+            [
+              63.97,
+              79.27,
+              0.299
+            ],
+            [
+              64.07,
+              76.98,
+              0.3
+            ],
+            [
+              63.97,
+              76.2,
+              0.301
+            ]
+          ],
+          "northeast": [
+            [
+              59.06,
+              48.91,
+              0.14
+            ],
+            [
+              64.39,
+              51.84,
+              0.045
+            ],
+            [
+              66.87,
+              61.07,
+              -0.042
+            ],
+            [
+              68.19,
+              64.68,
+              -0.121
+            ],
+            [
+              69.11,
+              70.49,
+              -0.098
+            ],
+            [
+              68.56,
+              71.71,
+              -0.046
+            ],
+            [
+              68.68,
+              69.37,
+              -0.047
+            ],
+            [
+              68.63,
+              68.62,
+              -0.045
+            ]
+          ],
+          "north": [
+            [
+              60.16,
+              44.1,
+              -0.079
+            ],
+            [
+              61,
+              45.75,
+              -0.232
+            ],
+            [
+              60.04,
+              54.66,
+              -0.334
+            ],
+            [
+              58.5,
+              58.32,
+              -0.411
+            ],
+            [
+              59.87,
+              63.66,
+              -0.409
+            ],
+            [
+              61.11,
+              64.73,
+              -0.364
+            ],
+            [
+              61.18,
+              62.36,
+              -0.366
+            ],
+            [
+              61.2,
+              61.61,
+              -0.364
+            ]
+          ],
+          "northwest": [
+            [
+              54.14,
+              40.31,
+              -0.252
+            ],
+            [
+              49.99,
+              42.65,
+              -0.373
+            ],
+            [
+              46.16,
+              52.55,
+              -0.43
+            ],
+            [
+              42.67,
+              57.25,
+              -0.46
+            ],
+            [
+              43.69,
+              62.09,
+              -0.481
+            ],
+            [
+              45.98,
+              62.44,
+              -0.468
+            ],
+            [
+              45.95,
+              60.05,
+              -0.471
+            ],
+            [
+              46.04,
+              59.28,
+              -0.47
+            ]
+          ],
+          "west": [
+            [
+              44.52,
+              39.76,
+              -0.277
+            ],
+            [
+              37.82,
+              44.35,
+              -0.296
+            ],
+            [
+              33.35,
+              55.96,
+              -0.274
+            ],
+            [
+              29.95,
+              62.09,
+              -0.239
+            ],
+            [
+              30.02,
+              66.71,
+              -0.27
+            ],
+            [
+              32.03,
+              66.16,
+              -0.299
+            ],
+            [
+              31.93,
+              63.81,
+              -0.3
+            ],
+            [
+              32.03,
+              63,
+              -0.301
+            ]
+          ],
+          "southwest": [
+            [
+              36.94,
+              42.77,
+              -0.14
+            ],
+            [
+              31.61,
+              49.85,
+              -0.045
+            ],
+            [
+              29.13,
+              62.9,
+              0.042
+            ],
+            [
+              27.81,
+              70.01,
+              0.121
+            ],
+            [
+              26.89,
+              74.8,
+              0.098
+            ],
+            [
+              27.44,
+              73.73,
+              0.046
+            ],
+            [
+              27.32,
+              71.42,
+              0.047
+            ],
+            [
+              27.37,
+              70.58,
+              0.045
+            ]
+          ]
+        },
+        "sentar_cadeira": {
+          "south": [
+            [
+              35.84,
+              47.58,
+              0.077
+            ],
+            [
+              35.49,
+              50.47,
+              0.111
+            ],
+            [
+              35.39,
+              55.9,
+              0.062
+            ],
+            [
+              35.61,
+              59.37,
+              0.072
+            ],
+            [
+              35.48,
+              59.6,
+              -0.037
+            ],
+            [
+              35.49,
+              58.7,
+              -0.042
+            ],
+            [
+              35.48,
+              56.47,
+              -0.043
+            ],
+            [
+              35.48,
+              55.25,
+              -0.042
+            ]
+          ],
+          "southeast": [
+            [
+              41.79,
+              51.38,
+              0.25
+            ],
+            [
+              42.6,
+              54.18,
+              0.28
+            ],
+            [
+              41.01,
+              59.96,
+              0.247
+            ],
+            [
+              41.47,
+              63.28,
+              0.25
+            ],
+            [
+              37.99,
+              64.27,
+              0.175
+            ],
+            [
+              37.85,
+              63.4,
+              0.172
+            ],
+            [
+              37.82,
+              61.17,
+              0.171
+            ],
+            [
+              37.85,
+              59.95,
+              0.172
+            ]
+          ],
+          "east": [
+            [
+              51.37,
+              51.97,
+              0.277
+            ],
+            [
+              52.88,
+              54.29,
+              0.285
+            ],
+            [
+              50.72,
+              60.84,
+              0.287
+            ],
+            [
+              51.16,
+              63.98,
+              0.282
+            ],
+            [
+              46.36,
+              66.69,
+              0.285
+            ],
+            [
+              46.15,
+              65.88,
+              0.285
+            ],
+            [
+              46.12,
+              63.67,
+              0.285
+            ],
+            [
+              46.16,
+              62.43,
+              0.285
+            ]
+          ],
+          "northeast": [
+            [
+              58.98,
+              49,
+              0.141
+            ],
+            [
+              60.3,
+              50.73,
+              0.123
+            ],
+            [
+              58.84,
+              58.03,
+              0.159
+            ],
+            [
+              59,
+              61.05,
+              0.149
+            ],
+            [
+              55.69,
+              65.43,
+              0.228
+            ],
+            [
+              55.54,
+              64.7,
+              0.231
+            ],
+            [
+              55.53,
+              62.5,
+              0.232
+            ],
+            [
+              55.56,
+              61.24,
+              0.231
+            ]
+          ],
+          "north": [
+            [
+              60.16,
+              44.2,
+              -0.077
+            ],
+            [
+              60.51,
+              45.59,
+              -0.111
+            ],
+            [
+              60.61,
+              53.18,
+              -0.062
+            ],
+            [
+              60.39,
+              56.21,
+              -0.072
+            ],
+            [
+              60.52,
+              61.25,
+              0.037
+            ],
+            [
+              60.51,
+              60.55,
+              0.042
+            ],
+            [
+              60.52,
+              58.34,
+              0.043
+            ],
+            [
+              60.52,
+              57.09,
+              0.042
+            ]
+          ],
+          "northwest": [
+            [
+              54.21,
+              40.4,
+              -0.25
+            ],
+            [
+              53.4,
+              41.88,
+              -0.28
+            ],
+            [
+              54.99,
+              49.12,
+              -0.247
+            ],
+            [
+              54.53,
+              52.29,
+              -0.25
+            ],
+            [
+              58.01,
+              56.58,
+              -0.175
+            ],
+            [
+              58.15,
+              55.86,
+              -0.172
+            ],
+            [
+              58.18,
+              53.64,
+              -0.171
+            ],
+            [
+              58.15,
+              52.39,
+              -0.172
+            ]
+          ],
+          "west": [
+            [
+              44.63,
+              39.81,
+              -0.277
+            ],
+            [
+              43.12,
+              41.77,
+              -0.285
+            ],
+            [
+              45.28,
+              48.23,
+              -0.287
+            ],
+            [
+              44.84,
+              51.59,
+              -0.282
+            ],
+            [
+              49.64,
+              54.17,
+              -0.285
+            ],
+            [
+              49.85,
+              53.37,
+              -0.285
+            ],
+            [
+              49.88,
+              51.14,
+              -0.285
+            ],
+            [
+              49.84,
+              49.91,
+              -0.285
+            ]
+          ],
+          "southwest": [
+            [
+              37.02,
+              42.78,
+              -0.141
+            ],
+            [
+              35.7,
+              45.33,
+              -0.123
+            ],
+            [
+              37.16,
+              51.04,
+              -0.159
+            ],
+            [
+              37,
+              54.52,
+              -0.149
+            ],
+            [
+              40.31,
+              55.42,
+              -0.228
+            ],
+            [
+              40.46,
+              54.55,
+              -0.231
+            ],
+            [
+              40.47,
+              52.31,
+              -0.232
+            ],
+            [
+              40.44,
+              51.09,
+              -0.231
+            ]
+          ]
+        },
+        "agachar": {
+          "south": [
+            [
+              35.84,
+              47.58,
+              0.077
+            ],
+            [
+              35.46,
+              51.87,
+              0.098
+            ],
+            [
+              34.77,
+              56.39,
+              0.122
+            ],
+            [
+              34.31,
+              60.32,
+              0.165
+            ],
+            [
+              34.05,
+              63.34,
+              0.207
+            ],
+            [
+              33.78,
+              65.37,
+              0.231
+            ],
+            [
+              33.75,
+              66.39,
+              0.245
+            ],
+            [
+              33.75,
+              65.87,
+              0.252
+            ]
+          ],
+          "southeast": [
+            [
+              41.79,
+              51.38,
+              0.25
+            ],
+            [
+              42.18,
+              55.67,
+              0.271
+            ],
+            [
+              42.44,
+              60.28,
+              0.3
+            ],
+            [
+              43.44,
+              64.1,
+              0.337
+            ],
+            [
+              44.57,
+              66.94,
+              0.371
+            ],
+            [
+              45.12,
+              68.91,
+              0.392
+            ],
+            [
+              45.54,
+              69.85,
+              0.403
+            ],
+            [
+              45.75,
+              69.28,
+              0.407
+            ]
+          ],
+          "east": [
+            [
+              51.37,
+              51.97,
+              0.277
+            ],
+            [
+              52.31,
+              55.98,
+              0.286
+            ],
+            [
+              53.37,
+              60.32,
+              0.301
+            ],
+            [
+              55.24,
+              63.54,
+              0.312
+            ],
+            [
+              57.1,
+              65.77,
+              0.318
+            ],
+            [
+              58.15,
+              67.41,
+              0.324
+            ],
+            [
+              58.77,
+              68.13,
+              0.324
+            ],
+            [
+              59.06,
+              67.46,
+              0.324
+            ]
+          ],
+          "northeast": [
+            [
+              58.98,
+              49,
+              0.141
+            ],
+            [
+              59.92,
+              52.62,
+              0.132
+            ],
+            [
+              61.16,
+              56.49,
+              0.127
+            ],
+            [
+              62.8,
+              58.98,
+              0.104
+            ],
+            [
+              64.3,
+              60.51,
+              0.078
+            ],
+            [
+              65.24,
+              61.73,
+              0.066
+            ],
+            [
+              65.69,
+              62.23,
+              0.056
+            ],
+            [
+              65.89,
+              61.46,
+              0.051
+            ]
+          ],
+          "north": [
+            [
+              60.16,
+              44.2,
+              -0.077
+            ],
+            [
+              60.54,
+              47.56,
+              -0.098
+            ],
+            [
+              61.23,
+              51.02,
+              -0.122
+            ],
+            [
+              61.69,
+              53.08,
+              -0.165
+            ],
+            [
+              61.95,
+              54.25,
+              -0.207
+            ],
+            [
+              62.22,
+              55.22,
+              -0.231
+            ],
+            [
+              62.25,
+              55.62,
+              -0.245
+            ],
+            [
+              62.25,
+              54.8,
+              -0.252
+            ]
+          ],
+          "northwest": [
+            [
+              54.21,
+              40.4,
+              -0.25
+            ],
+            [
+              53.82,
+              43.75,
+              -0.271
+            ],
+            [
+              53.56,
+              47.13,
+              -0.3
+            ],
+            [
+              52.56,
+              49.3,
+              -0.337
+            ],
+            [
+              51.43,
+              50.64,
+              -0.371
+            ],
+            [
+              50.88,
+              51.68,
+              -0.392
+            ],
+            [
+              50.46,
+              52.16,
+              -0.403
+            ],
+            [
+              50.25,
+              51.39,
+              -0.407
+            ]
+          ],
+          "west": [
+            [
+              44.63,
+              39.81,
+              -0.277
+            ],
+            [
+              43.69,
+              43.44,
+              -0.286
+            ],
+            [
+              42.63,
+              47.09,
+              -0.301
+            ],
+            [
+              40.76,
+              49.86,
+              -0.312
+            ],
+            [
+              38.9,
+              51.82,
+              -0.318
+            ],
+            [
+              37.85,
+              53.18,
+              -0.324
+            ],
+            [
+              37.23,
+              53.88,
+              -0.324
+            ],
+            [
+              36.94,
+              53.21,
+              -0.324
+            ]
+          ],
+          "southwest": [
+            [
+              37.02,
+              42.78,
+              -0.141
+            ],
+            [
+              36.08,
+              46.81,
+              -0.132
+            ],
+            [
+              34.84,
+              50.93,
+              -0.127
+            ],
+            [
+              33.2,
+              54.42,
+              -0.104
+            ],
+            [
+              31.7,
+              57.08,
+              -0.078
+            ],
+            [
+              30.76,
+              58.86,
+              -0.066
+            ],
+            [
+              30.31,
+              59.78,
+              -0.056
+            ],
+            [
+              30.11,
+              59.21,
+              -0.051
+            ]
+          ]
+        },
+        "agachar_andar": {
+          "south": [
+            [
+              36.29,
+              63.19,
+              0.386
+            ],
+            [
+              35.9,
+              62.96,
+              0.363
+            ],
+            [
+              34.41,
+              61.95,
+              0.301
+            ],
+            [
+              32.94,
+              60.55,
+              0.233
+            ],
+            [
+              32.18,
+              59.81,
+              0.203
+            ],
+            [
+              32.32,
+              60.88,
+              0.229
+            ],
+            [
+              33.47,
+              62.4,
+              0.295
+            ],
+            [
+              35.19,
+              63.28,
+              0.359
+            ]
+          ],
+          "southeast": [
+            [
+              51.71,
+              64.85,
+              0.461
+            ],
+            [
+              50.72,
+              64.9,
+              0.452
+            ],
+            [
+              47.73,
+              64.82,
+              0.432
+            ],
+            [
+              44.6,
+              64.38,
+              0.408
+            ],
+            [
+              43.12,
+              64.1,
+              0.398
+            ],
+            [
+              44.02,
+              64.95,
+              0.414
+            ],
+            [
+              46.87,
+              65.65,
+              0.442
+            ],
+            [
+              50.09,
+              65.5,
+              0.46
+            ]
+          ],
+          "east": [
+            [
+              64.95,
+              60.57,
+              0.267
+            ],
+            [
+              63.95,
+              61.03,
+              0.275
+            ],
+            [
+              61.22,
+              62.14,
+              0.31
+            ],
+            [
+              58.25,
+              62.96,
+              0.343
+            ],
+            [
+              56.91,
+              63.27,
+              0.36
+            ],
+            [
+              58.05,
+              63.69,
+              0.357
+            ],
+            [
+              60.94,
+              63.2,
+              0.331
+            ],
+            [
+              63.76,
+              61.8,
+              0.292
+            ]
+          ],
+          "northeast": [
+            [
+              68.27,
+              52.86,
+              -0.084
+            ],
+            [
+              67.83,
+              53.62,
+              -0.062
+            ],
+            [
+              66.96,
+              55.47,
+              0.006
+            ],
+            [
+              65.9,
+              57.13,
+              0.077
+            ],
+            [
+              65.49,
+              57.8,
+              0.111
+            ],
+            [
+              66.2,
+              57.84,
+              0.091
+            ],
+            [
+              67.43,
+              56.5,
+              0.026
+            ],
+            [
+              68.21,
+              54.35,
+              -0.047
+            ]
+          ],
+          "north": [
+            [
+              59.71,
+              46.24,
+              -0.386
+            ],
+            [
+              60.1,
+              47.01,
+              -0.363
+            ],
+            [
+              61.59,
+              48.73,
+              -0.301
+            ],
+            [
+              63.06,
+              50.3,
+              -0.233
+            ],
+            [
+              63.82,
+              50.9,
+              -0.203
+            ],
+            [
+              63.68,
+              50.83,
+              -0.229
+            ],
+            [
+              62.53,
+              49.46,
+              -0.295
+            ],
+            [
+              60.81,
+              47.51,
+              -0.359
+            ]
+          ],
+          "northwest": [
+            [
+              44.29,
+              44.58,
+              -0.461
+            ],
+            [
+              45.28,
+              45.07,
+              -0.452
+            ],
+            [
+              48.27,
+              45.86,
+              -0.432
+            ],
+            [
+              51.4,
+              46.48,
+              -0.408
+            ],
+            [
+              52.88,
+              46.61,
+              -0.398
+            ],
+            [
+              51.98,
+              46.76,
+              -0.414
+            ],
+            [
+              49.13,
+              46.22,
+              -0.442
+            ],
+            [
+              45.91,
+              45.29,
+              -0.46
+            ]
+          ],
+          "west": [
+            [
+              31.05,
+              48.86,
+              -0.267
+            ],
+            [
+              32.05,
+              48.94,
+              -0.275
+            ],
+            [
+              34.78,
+              48.54,
+              -0.31
+            ],
+            [
+              37.75,
+              47.9,
+              -0.343
+            ],
+            [
+              39.09,
+              47.45,
+              -0.36
+            ],
+            [
+              37.95,
+              48.01,
+              -0.357
+            ],
+            [
+              35.06,
+              48.67,
+              -0.331
+            ],
+            [
+              32.24,
+              48.99,
+              -0.292
+            ]
+          ],
+          "southwest": [
+            [
+              27.73,
+              56.57,
+              0.084
+            ],
+            [
+              28.17,
+              56.35,
+              0.062
+            ],
+            [
+              29.04,
+              55.21,
+              -0.006
+            ],
+            [
+              30.1,
+              53.73,
+              -0.077
+            ],
+            [
+              30.51,
+              52.92,
+              -0.111
+            ],
+            [
+              29.8,
+              53.86,
+              -0.091
+            ],
+            [
+              28.57,
+              55.37,
+              -0.026
+            ],
+            [
+              27.79,
+              56.44,
+              0.047
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "verification": {
+    "compositeEqualsLayerSum": true,
+    "compositePixelDifference": 0,
+    "framesChecked": 736,
+    "drawOrder": [
+      "ferramenta_tras",
+      "corpo",
+      "calca_botas",
+      "tunica",
+      "gorro",
+      "ferramenta_frente"
+    ]
+  }
+}

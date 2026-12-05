@@ -49,7 +49,7 @@ try {
   await page.evaluate(async () => { window.inspectGame = (await import('/dev/main.js')).inspectMovement; });
   await page.waitForFunction(() => window.inspectGame().server && window.inspectGame().fires >= 1);
   const beforeDimension = await page.evaluate(() => window.inspectGame().dimensionId);
-  await page.locator('.dimension-travel summary').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   const destination = page.locator('#dimension-destinations button:not(:disabled)').first();
   await destination.waitFor({ state: 'visible' });
   const destinationLabel = await destination.textContent();

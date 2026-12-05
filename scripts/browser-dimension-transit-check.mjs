@@ -88,12 +88,12 @@ try{
   }
   await page.waitForFunction(()=>[...document.querySelectorAll('#dimension-destinations button')]
    .some(button=>button.textContent.includes('O Breu')&&!button.disabled),null,{timeout:30000});
-  if(name==='mobile')await page.locator('.mobile-menu-toggle').click();
-  await page.locator('.dimension-travel summary').click();
+  if(name==='mobile')
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   await page.locator('#dimension-destinations button:not([disabled])').filter({hasText:'O Breu'}).first().click();
   await page.waitForTimeout(520);
   const departure=await page.evaluate(async()=>(await import('/dev/main.js')).inspectMovement());
-  console.log('TRANSIT_DEPARTURE_DEBUG',JSON.stringify({dimensionId:departure.dimensionId,teleport:departure.teleport,readiness:departure.readiness,status:await page.locator('.dimension-travel').innerText()}));
+  console.log('TRANSIT_DEPARTURE_DEBUG',JSON.stringify({dimensionId:departure.dimensionId,teleport:departure.teleport,readiness:departure.readiness,status:await page.locator('#dimension-destinations').innerText()}));
   assert.ok(['surface','breu'].includes(departure.dimensionId));
   assert.equal(departure.teleport.local,true);
   assert.equal(departure.teleport.selfHidden,true,'the traveler remains hidden once the source effect reaches its apex');
@@ -128,8 +128,8 @@ try{
 
   await page.waitForFunction(()=>[...document.querySelectorAll('#dimension-destinations button')]
     .some(button=>button.textContent.includes('Bosque das Brasas')&&!button.disabled),null,{timeout:15000});
-  if(name==='mobile')await page.locator('.mobile-menu-toggle').click();
-  await page.locator('.dimension-travel summary').click();
+  if(name==='mobile')
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   await page.getByRole('button',{name:/Bosque das Brasas/}).click();
   try{await page.waitForFunction(()=>document.querySelector('#teleport-travel-overlay')?.dataset.phase==='loading',null,{timeout:10000});}
   catch(error){const state=await page.evaluate(()=>({phase:document.querySelector('#teleport-travel-overlay')?.dataset.phase,movement:window.inspectMovement?.(),buttons:[...document.querySelectorAll('#dimension-destinations button')].map(b=>({text:b.textContent,disabled:b.disabled}))}));console.log('RETURN_START_DEBUG',JSON.stringify({state,notices,readySignals}));throw error;}

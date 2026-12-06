@@ -17,6 +17,12 @@ const BROADLEAF_CANOPY_WEIGHTS=[1,.79,.79,.42];
 const BROADLEAF_CANOPY_LAGS=[0,.28,.12,.48];
 const PINE_CANOPY_WEIGHTS=[1,.88,.74,.60,.46];
 const GRASS_SURFACE_VARIANTS=[0,1,2,3];
+const SHORE_BLEND_EDGES=[
+  {dx:1,dy:0,a:[32,0],b:[0,18],inward:[-.9,-.5]},
+  {dx:0,dy:1,a:[-32,0],b:[0,18],inward:[.9,-.5]},
+  {dx:-1,dy:0,a:[-32,0],b:[0,-18],inward:[.9,.5]},
+  {dx:0,dy:-1,a:[32,0],b:[0,-18],inward:[-.9,.5]},
+];
 const TERRAIN_TILE_ORDER=[];
 for(let diagonal=0;diagonal<=14;diagonal++){
   for(let x=Math.max(0,diagonal-7);x<=Math.min(7,diagonal);x++)TERRAIN_TILE_ORDER.push({x,y:diagonal-x});
@@ -44,7 +50,7 @@ function treeWindEnvelope(time,seed){
 function surface(width,height) { const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;return [canvas,canvas.getContext('2d')]; }
 export function createSceneArt() {
   const terrainCoordinateKey=(cx,cy)=>String(cx)+":"+String(cy);
-  const tiles=new Map(), trees=new Map(), treeCanopies=new Map(), treeCanopyComposites=new Map(), simplifiedTreeImages=new Map(), treeShadowSilhouettes=new Map(), foliageSprites=new Map(), foliageCells=new Map(), groundChunks=new Map(), terrainQueue=[], terrainPlaceholders=new Map(), terrainScenes=new Map(), vegetationReactions=new Map(), pixelatedTerrain=new WeakMap();
+  const tiles=new Map(), trees=new Map(), treeCanopies=new Map(), treeCanopyComposites=new Map(), simplifiedTreeImages=new Map(), treeShadowSilhouettes=new Map(), foliageSprites=new Map(), foliageCells=new Map(), groundChunks=new Map(), terrainQueue=[], terrainPlaceholders=new Map(), terrainScenes=new Map(), vegetationReactions=new Map(), shoreMaterialCache=new Map(), pixelatedTerrain=new WeakMap();
   let completedTerrain=new Map(),terrainCacheHits=0;
   let foliageCellWorldKey='';
   let terrainWorldKey="",terrainWorldDefinition=null;
@@ -180,6 +186,57 @@ export function createSceneArt() {
     }
     ctx.drawImage(tileImage(kind,variant),Math.round(p.x-tx)-1,Math.round(p.y-ty)-1,tx*2+2,ty*2+2);
     ctx.globalAlpha=previousAlpha;
+  }
+  const SHORE_BLEND_PALETTES={
+    water:['#183a4e','#1b4052','#214557'],
+    sand:['#cbb98a','#d8c89b','#ead9a6','#c1ad79'],
+    'shore-dirt':['#756849','#837351','#aa936a','#6d6249'],
+    'shore-gravel':['#777767','#858371','#b3ad98','#6f7063'],
+    'shore-grass':['#3b5542','#425b46','#789261','#36503f'],
+  };
+  const GROUND_BLEND_PALETTES={
+    forest:['#516d25','#71833a','#536b35','#405c32'],dark:['#000000','#10121e','#171b27'],
+    sky:['#8ca5ae','#90a9b1','#879fa9'],magic:['#363c50','#394054','#343b4f'],
+    inferno:['#50362d','#55382e','#4e332c'],giants:['#30473c','#344b3f','#2d4339'],
+    energy:['#294d59','#2c525e','#274a56'],
+  };
+  function shoreBlendPalette(kind){
+    return kind==='ground'?(GROUND_BLEND_PALETTES[getWorldDefinition().theme]||GROUND_BLEND_PALETTES.forest):SHORE_BLEND_PALETTES[kind];
+  }
+  function shoreMaterialAt(x,y){
+    const key=`${x}:${y}`;
+    if(shoreMaterialCache.has(key))return shoreMaterialCache.get(key);
+    const material=waterSurfaceDepthAt(x+.5,y+.5,WATER_OPTIONS)>.08?'water':waterShoreTileAt(x,y,WATER_OPTIONS)||'ground';
+    shoreMaterialCache.set(key,material);
+    if(shoreMaterialCache.size>8192)shoreMaterialCache.delete(shoreMaterialCache.keys().next().value);
+    return material;
+  }
+  function blendShoreMaterial(ctx,p,x,y,kind,tx=32,ty=18){
+    const currentPalette=shoreBlendPalette(kind);
+    if(!currentPalette)return;
+    const transitions=[];
+    for(let edgeIndex=0;edgeIndex<SHORE_BLEND_EDGES.length;edgeIndex++){
+      const edge=SHORE_BLEND_EDGES[edgeIndex],neighbor=shoreMaterialAt(x+edge.dx,y+edge.dy),neighborPalette=shoreBlendPalette(neighbor);
+      if(neighborPalette&&neighbor!==kind)transitions.push({edge,edgeIndex,neighborPalette});
+    }
+    if(!transitions.length)return;
+    ctx.save();ctx.beginPath();ctx.moveTo(p.x,p.y-ty);ctx.lineTo(p.x+tx,p.y);ctx.lineTo(p.x,p.y+ty);ctx.lineTo(p.x-tx,p.y);ctx.closePath();ctx.clip();
+    for(const {edge,edgeIndex,neighborPalette} of transitions){
+      for(let patch=0;patch<7;patch++){
+        const seedX=x+edgeIndex*131+patch*17,seedY=y-edgeIndex*71+patch*29;
+        const along=(patch+.18+random(seedX,seedY)*.64)/7;
+        const depth=.7+random(seedX+11,seedY+7)*5.2;
+        const centerX=p.x+edge.a[0]+(edge.b[0]-edge.a[0])*along+edge.inward[0]*depth;
+        const centerY=p.y+edge.a[1]+(edge.b[1]-edge.a[1])*along+edge.inward[1]*depth;
+        ctx.fillStyle=neighborPalette[Math.floor(random(seedX+23,seedY+13)*neighborPalette.length)];
+        ctx.fillRect(Math.round(centerX),Math.round(centerY),2+Math.floor(random(seedX+37,seedY+19)*4),1+Math.floor(random(seedX+41,seedY+31)*2));
+        if(patch%2===0){
+          ctx.fillStyle=currentPalette[Math.floor(random(seedX+53,seedY+47)*currentPalette.length)];
+          ctx.fillRect(Math.round(centerX+edge.inward[0]*2),Math.round(centerY+edge.inward[1]*2),2,1);
+        }
+      }
+    }
+    ctx.restore();
   }
   function treeImage(index,warm=false) {
     const key='trunk'; if(trees.has(key))return trees.get(key);
@@ -573,7 +630,7 @@ export function createSceneArt() {
     terrainScenes.delete(nextKey);terrainScenes.set(nextKey,completedTerrain);
     while(terrainScenes.size>8)terrainScenes.delete(terrainScenes.keys().next().value);
     for(const entry of groundChunks.values())entry.resolveReady?.(entry);
-    terrainQueue.length=0;groundChunks.clear();terrainVisiblePriority.clear();terrainLookaheadPriority.clear();terrainPrioritySignature='';terrainWorldKey=nextKey;terrainWorldDefinition=definition;
+    terrainQueue.length=0;groundChunks.clear();terrainVisiblePriority.clear();terrainLookaheadPriority.clear();terrainPrioritySignature='';shoreMaterialCache.clear();terrainWorldKey=nextKey;terrainWorldDefinition=definition;
   }
   function displayTerrain(entry,theme) {
     const coordinate=`${entry.cx}:${entry.cy}`;
@@ -654,9 +711,9 @@ export function createSceneArt() {
         &&[[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>forestPathAt(wx+dx,wy+dy));
       if(wx>=0&&wy>=0&&wx<WORLD_SIZE&&wy<WORLD_SIZE){
       tile(entry.context,centre,wx,wy,grassEdge?'grass-edge':'ground',32,18,0);
-      if(water)tile(entry.context,centre,wx,wy,'water',32,18,0,depth);
+      if(water){tile(entry.context,centre,wx,wy,'water',32,18,0,depth);blendShoreMaterial(entry.context,centre,wx,wy,'water');}
       else if(secret||plaza||path)tile(entry.context,centre,wx,wy,secret?'secret-path':plaza?'plaza':'path',32,18,0);
-      else if(shoreTile)tile(entry.context,centre,wx,wy,shoreTile,32,18,0);
+      else if(shoreTile){tile(entry.context,centre,wx,wy,shoreTile,32,18,0);blendShoreMaterial(entry.context,centre,wx,wy,shoreTile);}
       else if(!entry.grassSurface&&getWorldDefinition().theme!=='dark')groundDetails(entry.context,centre,wx,wy,1.4,false);
       }
       entry.nextTile++;rendered++;

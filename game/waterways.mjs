@@ -73,7 +73,7 @@ function makeRoute(route, shiftX, shiftY) {
   });
   const width=route.width||.94;
   const renderWidths=Array.isArray(route.renderWidths)&&route.renderWidths.length===points.length
-    ?route.renderWidths.map(value=>Math.max(.5,Number(value)||width)):points.map(()=>width);
+    ?route.renderWidths.map(value=>Math.max(.5,Number(value)||width)):points.map(()=>width*1.4);
   const directions=[];
   for(let index=0;index<points.length-1;index++){
     const a=points[index],b=points[index+1],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;
@@ -298,8 +298,9 @@ export function waterShoreTileAt(x, y, options = {}) {
   const tileX = Math.floor(x), tileY = Math.floor(y);
   const band = waterShoreBandAt(tileX + .5, tileY + .5, options);
   if (!band) return null;
-  const mix = shoreRandom(Math.floor(tileX / 2), Math.floor(tileY / 2));
-  const gravel = shoreRandom(Math.floor(tileX / 3) + 19, Math.floor(tileY / 3) + 43) < .42;
+  const broadMix = shoreRandom(Math.floor(tileX / 2), Math.floor(tileY / 2));
+  const mix = broadMix * .62 + shoreRandom(tileX + 71, tileY - 37) * .38;
+  const gravel = shoreRandom(tileX + 19, tileY + 43) < .42;
   const soilTile = gravel ? 'shore-gravel' : 'shore-dirt';
   if (band === 1) return 'sand';
   if (band === 2) return mix < .6 ? 'sand' : soilTile;

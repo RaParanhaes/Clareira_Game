@@ -5107,118 +5107,6 @@ function drawWaterMotion(){
  const bounds=getVisibleWorldBounds(),phase=reducedMotion?0:worldClock*.52;
  const waterColors=WATER_PALETTES[dimensionTheme]||WATER_PALETTES.forest;
  const visible=(x,y,pad=4)=>x>=bounds.left-pad&&x<=bounds.right+pad&&y>=bounds.top-pad&&y<=bounds.bottom+pad;
- const shoreColors=({forest:['#91805d','#766d54'],dark:['#696665','#51595a'],sky:['#b6aa86','#89948b'],magic:['#897d70','#657872'],inferno:['#9b7556','#775d4e'],giants:['#8d8159','#6d7658'],energy:['#728c82','#4e7779']})[dimensionTheme]||['#91805d','#766d54'];
- const drawRibbon=(route,geometry,screenPoints,widthScale,extraWidth,color,taperOpenEnds=false,taperConnectedEnd=true)=>{
-  const left=[],right=[];
-  for(let index=0;index<geometry.points.length;index++){
-   const tangent=geometry.tangents[index]||{x:1,y:0};
-   const normalX=-tangent.y,normalY=tangent.x;
-   const screenNormalX=(normalX-normalY)*TILE_X,screenNormalY=(normalX+normalY)*TILE_Y;
-   let taper=1;
-   if(taperOpenEnds&&route.openStart)taper=Math.min(taper,Math.min(1,geometry.distanceAt[index]/5));
-   if(taperOpenEnds&&route.openEnd&&(!route.openEndConnected||taperConnectedEnd))taper=Math.min(taper,Math.min(1,(geometry.totalLength-geometry.distanceAt[index])/6));
-   const halfWidth=((geometry.widths[index]||route.width)*widthScale+extraWidth)*taper,p=screenPoints[index];
-   left.push([p.x+screenNormalX*halfWidth,p.y+screenNormalY*halfWidth]);
-   right.push([p.x-screenNormalX*halfWidth,p.y-screenNormalY*halfWidth]);
-  }
-  ctx.beginPath();
-  left.forEach(([x,y],index)=>index===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
-  for(let index=right.length-1;index>=0;index--)ctx.lineTo(right[index][0],right[index][1]);
-  ctx.closePath();ctx.fillStyle=color;ctx.fill();
-  for(const index of [0,geometry.points.length-1]){
-   if((index===0&&route.openStart)||(index===geometry.points.length-1&&route.openEnd))continue;
-   const tangent=geometry.tangents[index],normalX=-tangent.y,normalY=tangent.x;
-   const screenNormalX=(normalX-normalY)*TILE_X,screenNormalY=(normalX+normalY)*TILE_Y;
-   const halfWidth=(geometry.widths[index]||route.width)*widthScale+extraWidth;
-   const radius=Math.hypot(screenNormalX,screenNormalY)*halfWidth,p=screenPoints[index];
-   const flowX=(tangent.x-tangent.y)*TILE_X,flowY=(tangent.x+tangent.y)*TILE_Y;
-   ctx.beginPath();ctx.ellipse(p.x,p.y,radius*.58,radius,Math.atan2(flowY,flowX),0,Math.PI*2);ctx.fill();
-  }
- };
- const drawRoute=route=>{
-  if(route.bounds.right<bounds.left-6||route.bounds.left>bounds.right+6||route.bounds.bottom<bounds.top-6||route.bounds.top>bounds.bottom+6)return;
-  const geometry=waterRenderGeometry(route),screenPoints=geometry.points.map(sample=>point(sample.x,sample.y));
-  if(route.id!=='surface-river-main'){
-   // Other waterways retain their existing rendering.
-   drawRibbon(route,geometry,screenPoints,1,WATER_BANK_WIDTH,shoreColors[0]+'24');
-   drawRibbon(route,geometry,screenPoints,1,WATER_BANK_WIDTH*.74,shoreColors[0]+'38');
-   drawRibbon(route,geometry,screenPoints,1,WATER_BANK_WIDTH*.46,shoreColors[1]+'50');
-   drawRibbon(route,geometry,screenPoints,1,WATER_BANK_WIDTH*.2,waterColors[2]+'58');
-   drawRibbon(route,geometry,screenPoints,1,.08,waterColors[1]+'66');
-   drawRibbon(route,geometry,screenPoints,1,0,waterColors[0]+'f0');
-  }
-  const path=waterFishRoute(route);
-  if(!reducedMotion&&path.total>0){
-   const rippleCount=Math.max(8,Math.min(24,Math.floor(path.total/15)));
-   const spacing=path.total/rippleCount,flow=(worldClock*(.58+route.speed*.58))%spacing;
-   ctx.save();ctx.lineCap='round';ctx.lineWidth=Math.max(1,spriteScale*.82);
-   for(let ripple=0;ripple<rippleCount;ripple++){
-    const distance=(ripple*spacing+flow)%path.total,sample=path.sample(distance);
-    let flowFade=1;
-    if(route.openStart)flowFade=Math.min(flowFade,Math.min(1,distance/4));
-    if(route.openEnd)flowFade=Math.min(flowFade,Math.min(1,(path.total-distance)/6));
-    if(flowFade<=.02)continue;
-    const visualWidth=route.id==='surface-river-main'?sample.width:route.width;
-    const side=Math.sin(ripple*4.13+geometry.points.length)*visualWidth*.34;
-    const p=point(sample.x-sample.dy*side,sample.y+sample.dx*side);
-    const tangentX=(sample.dx-sample.dy)*TILE_X,tangentY=(sample.dx+sample.dy)*TILE_Y,tangentLength=Math.hypot(tangentX,tangentY)||1;
-    const normalX=-tangentY/tangentLength,normalY=tangentX/tangentLength;
-    const angle=Math.atan2(tangentY,tangentX),textureKind=ripple%3;
-    if(textureKind===1){
-     const halfLength=Math.max(1.5,Math.min(6*spriteScale,visualWidth*tangentLength*.24));
-     const bend=(ripple%2?1:-1)*1.8*spriteScale;
-     ctx.globalAlpha=.28*flowFade;
-     ctx.strokeStyle=waterColors[1];ctx.beginPath();ctx.moveTo(p.x-normalX*halfLength,p.y-normalY*halfLength);
-     ctx.quadraticCurveTo(p.x+tangentX/tangentLength*bend,p.y+tangentY/tangentLength*bend,
-       p.x+normalX*halfLength,p.y+normalY*halfLength);ctx.stroke();
-    }else{
-     ctx.globalAlpha=(textureKind===0?.3:.24)*flowFade;
-     ctx.fillStyle=textureKind===0?waterColors[1]:waterColors[0];
-     const length=(2.2+(ripple%4)*.45)*spriteScale;
-     ctx.beginPath();ctx.ellipse(p.x,p.y,length,Math.max(1,spriteScale*1.15),angle,0,Math.PI*2);ctx.fill();
-    }
-   }
-   ctx.restore();
-  }
-  for(const fall of route.waterfalls){
-   if(!visible(fall.x,fall.y,route.width+2))continue;
-   let nearest=0,nearestDistance=Infinity;
-   for(let index=0;index<geometry.points.length;index++){
-    const dx=geometry.points[index].x-fall.x,dy=geometry.points[index].y-fall.y,distance=dx*dx+dy*dy;
-    if(distance<nearestDistance){nearest=index;nearestDistance=distance;}
-   }
-   const tangent=geometry.tangents[nearest],normalX=-tangent.y,normalY=tangent.x;
-   const acrossX=(normalX-normalY)*TILE_X,acrossY=(normalX+normalY)*TILE_Y,acrossLength=Math.hypot(acrossX,acrossY)||1;
-   const p=point(fall.x,fall.y),halfWidth=(geometry.widths[nearest]||route.width)*acrossLength*.58;
-   const height=Math.max(8,Math.round(fall.drop*HEIGHT_PIXELS*spriteScale*1.8));
-   const flowX=(tangent.x-tangent.y)*TILE_X,flowY=(tangent.x+tangent.y)*TILE_Y;
-   const flowAngle=Math.atan2(flowY,flowX),poolY=Math.round(p.y+height);
-   ctx.save();ctx.globalAlpha=.48;ctx.fillStyle=waterColors[0];
-   ctx.fillRect(Math.round(p.x-halfWidth),Math.round(p.y-1),Math.round(halfWidth*2),Math.round(height));
-   ctx.globalAlpha=.34;ctx.fillStyle=waterColors[1];
-   ctx.fillRect(Math.round(p.x-halfWidth*.56),Math.round(p.y),Math.max(1,Math.round(halfWidth*1.12)),Math.round(height));
-   ctx.globalAlpha=.78;ctx.fillStyle=waterColors[2];
-   for(let stripe=0;stripe<3;stripe++){
-    const offset=(stripe-1)*halfWidth*.48,dropShift=reducedMotion?0:Math.floor((worldClock*8+stripe*height/3)%Math.max(5,height));
-    ctx.fillRect(Math.round(p.x+offset),Math.round(p.y+dropShift),Math.max(2,Math.round(spriteScale*1.5)),Math.max(3,Math.round(height*.48)));
-   }
-   ctx.globalAlpha=.68;ctx.fillStyle=waterColors[2];
-   for(let lip=0;lip<2;lip++){
-    const segmentWidth=Math.round(halfWidth*.72),segmentX=Math.round(p.x-halfWidth+lip*halfWidth*1.28);
-    ctx.fillRect(segmentX,Math.round(p.y-1),segmentWidth,Math.max(1,Math.round(spriteScale)));
-   }
-   ctx.globalAlpha=.38;ctx.fillStyle=waterColors[1];
-   ctx.beginPath();ctx.ellipse(p.x,poolY,Math.max(4,halfWidth*.86),Math.max(2,spriteScale*2.2),flowAngle,0,Math.PI*2);ctx.fill();
-   ctx.globalAlpha=.94;ctx.strokeStyle=waterColors[2];ctx.lineWidth=Math.max(1,spriteScale*1.2);
-   ctx.beginPath();ctx.ellipse(p.x,poolY,Math.max(3,halfWidth*.72),Math.max(1,spriteScale*1.35),flowAngle,0,Math.PI*2);ctx.stroke();
-   ctx.fillStyle=waterColors[2];
-   for(let spray=0;spray<4;spray++){
-    const side=spray%2===0?-1:1,offset=side*halfWidth*(.52+Math.floor(spray/2)*.24);
-    ctx.fillRect(Math.round(p.x+offset),Math.round(poolY-spriteScale*(1+spray%2)),Math.max(1,Math.round(spriteScale)),Math.max(1,Math.round(spriteScale)));
-   }
-   ctx.restore();
-  }
- };
  if(worldDimensionId==='surface'){
   const pondX=(SOLID_WATER.left+SOLID_WATER.right)/2,pondY=(SOLID_WATER.top+SOLID_WATER.bottom)/2;
   const gust=reducedMotion?0:windSwayAt(pondX,pondY,worldClock)*windStrengthAt(pondX,pondY);
@@ -5248,7 +5136,6 @@ function drawWaterMotion(){
   ctx.quadraticCurveTo(p.x+sideX*.5,p.y+sideY*.5,p.x+screenX/screenLength*width/2,p.y+screenY/screenLength*width/2);ctx.stroke();ctx.restore();
   }
  }
- for(const route of waterRenderRoutes())drawRoute(route);
  drawWaterFish(waterColors,visible,visibleLakes);
 }
 
@@ -5279,55 +5166,26 @@ function drawNaturalTerrain(){
 }
 function drawWaterReflections(){
  if(worldLocation!=='clearing')return;
- const bounds=getVisibleWorldBounds(),waterColors=WATER_PALETTES[dimensionTheme]||WATER_PALETTES.forest;
+ if(gameDay.night<=.01)return;
+ const bounds=getVisibleWorldBounds();
  for(const route of waterRenderRoutes()){
   if(route.bounds.right<bounds.left-6||route.bounds.left>bounds.right+6||route.bounds.bottom<bounds.top-6||route.bounds.top>bounds.bottom+6)continue;
-  const path=waterFishRoute(route),count=Math.max(12,Math.min(72,Math.floor(path.total/6)));
+  const path=waterFishRoute(route);
   if(path.total<=0)continue;
-  const spacing=path.total/count,flow=reducedMotion?0:(worldClock*(.8+route.speed*.65))%spacing;
   ctx.save();
-  for(let index=0;index<count;index++){
-   const distance=(index*spacing+flow)%path.total,sample=path.sample(distance);
-   let flowFade=1;
-   if(route.openStart)flowFade=Math.min(flowFade,Math.min(1,distance/4));
-   if(route.openEnd)flowFade=Math.min(flowFade,Math.min(1,(path.total-distance)/6));
-   if(flowFade<=.02)continue;
-   const visualWidth=route.id==='surface-river-main'?sample.width:route.width;
-   const side=Math.sin(index*3.7+route.points.length)*visualWidth*.34;
-   const p=point(sample.x-sample.dy*side,sample.y+sample.dx*side);
-   if(p.x<-5||p.x>viewWidth+5||p.y<-5||p.y>viewHeight+5)continue;
-   const tangentX=(sample.dx-sample.dy)*TILE_X,tangentY=(sample.dx+sample.dy)*TILE_Y;
-   const angle=Math.atan2(tangentY,tangentX),length=(1.7+(index%4)*.38)*spriteScale;
-   const height=(.9+(index%3)*.25)*spriteScale;
-   // Small, varied teal flecks drift with the current and read as water texture rather than streaks.
-   ctx.globalAlpha=(.19+(index%4)*.035)*flowFade;ctx.fillStyle=index%5===0?waterColors[0]:waterColors[1];
-   ctx.beginPath();ctx.ellipse(p.x,p.y,length,height,angle,0,Math.PI*2);ctx.fill();
-   if(index%5===2){
-    const sideX=-(tangentY/(Math.hypot(tangentX,tangentY)||1)),sideY=tangentX/(Math.hypot(tangentX,tangentY)||1);
-    ctx.globalAlpha=.14*flowFade;ctx.fillStyle=waterColors[1];
-    ctx.beginPath();ctx.ellipse(p.x+sideX*2.2*spriteScale,p.y+sideY*2.2*spriteScale,
-      length*.56,height*.82,angle,0,Math.PI*2);ctx.fill();
-   }
+  const starColor=({forest:'#d7e9ce',dark:'#d6e5f5',sky:'#efffff',magic:'#eadcff',inferno:'#ffd0a0',giants:'#f1f1d2',energy:'#c5fbff'})[dimensionTheme]||'#d7e9ce';
+  const routeSeed=hash(route.points[0]?.x||0,route.points.at(-1)?.y||0);
+  ctx.globalCompositeOperation='screen';
+  for(let index=0;index<6;index++){
+   const seed=hash(index+routeSeed*31,route.points.length+17);
+   const distance=seed*path.total,sample=path.sample(distance);
+   const across=(hash(index+9,routeSeed+43)-.5)*sample.width*.18;
+   const p=point(sample.x-sample.dy*across,sample.y+sample.dx*across);
+   if(p.x<-3||p.x>viewWidth+3||p.y<-3||p.y>viewHeight+3)continue;
+   ctx.globalAlpha=gameDay.night*.055;ctx.fillStyle=starColor;
+   ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);
   }
-  if(gameDay.night>.01){
-   const starColor=({forest:'#d7e9ce',dark:'#d6e5f5',sky:'#efffff',magic:'#eadcff',inferno:'#ffd0a0',giants:'#f1f1d2',energy:'#c5fbff'})[dimensionTheme]||'#d7e9ce';
-   const routeSeed=hash(route.points[0]?.x||0,route.points.at(-1)?.y||0);
-   ctx.globalCompositeOperation='screen';
-   for(let index=0;index<12;index++){
-    const seed=hash(index+routeSeed*31,route.points.length+17);
-    const drift=reducedMotion?0:worldClock*.018;
-    const distance=((seed+drift)%1)*path.total;
-    const sample=path.sample(distance),visualWidth=route.id==='surface-river-main'?sample.width:route.width,
-    across=(hash(index+9,routeSeed+43)-.5)*visualWidth*.28;
-    const p=point(sample.x-sample.dy*across,sample.y+sample.dx*across);
-    if(p.x<-3||p.x>viewWidth+3||p.y<-3||p.y>viewHeight+3)continue;
-    const twinkle=reducedMotion ? .65 : .5+.5*Math.sin(worldClock*1.35+index*2.17+routeSeed*Math.PI*2);
-    ctx.globalAlpha=gameDay.night*(.07+.11*twinkle);ctx.fillStyle=starColor;
-    const size=index%5===0?2:1;
-    ctx.fillRect(Math.round(p.x-size/2),Math.round(p.y),size,1);
-   }
-   ctx.globalCompositeOperation='source-over';
-  }
+  ctx.globalCompositeOperation='source-over';
   ctx.restore();
  }
 }
@@ -5989,21 +5847,37 @@ function drawWaterReeds() {
   }
 }
 
+function waterwayChannelAt(x,y){
+  for(const route of waterRenderRoutes())for(let index=0;index<route.points.length-1;index++){
+    const a=route.points[index],b=route.points[index+1],dx=b.x-a.x,dy=b.y-a.y,lengthSquared=dx*dx+dy*dy||1;
+    const along=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/lengthSquared));
+    const distance=Math.hypot(x-a.x-dx*along,y-a.y-dy*along);
+    const startWidth=route.renderWidths?.[index]??route.width,endWidth=route.renderWidths?.[index+1]??route.width;
+    if(distance<=(startWidth+(endWidth-startWidth)*along)*.56)return true;
+  }
+  return false;
+}
+
 function drawWaterSplashes() {
   for(let index=waterSplashes.length-1;index>=0;index--){
     const splash=waterSplashes[index],age=worldClock-splash.born;
     if(age<0||age>.48||splash.dimensionId!==worldDimensionId||splash.location!==worldLocation){waterSplashes.splice(index,1);continue;}
     const p=point(splash.x,splash.y),progress=age/.48,strength=splash.strength||1;
-    const themeWater=WATER_PALETTES[dimensionTheme]?.[2]||WATER_PALETTES.forest[2];
-    ctx.save();ctx.globalAlpha=(1-progress)*.72;
-    ctx.strokeStyle=themeWater;ctx.lineWidth=Math.max(1,spriteScale);
-    ctx.beginPath();ctx.ellipse(p.x,p.y+1,Math.max(2,(4+progress*12)*strength),Math.max(1,(1+progress*2.5)*strength),0,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle=themeWater;
-    const drift=progress*5*strength;
-    for(let drop=0;drop<3;drop++){
-      const side=drop-1,phase=drop*2.1+(splash.seed||0);
-      const x=p.x+Math.sin(phase)*drift*1.3+side*2,y=p.y-2-drift*(.7+(drop%2)*.35);
-      ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(spriteScale)),Math.max(1,Math.round(spriteScale)));
+    ctx.save();
+    if(splash.flowingWaterway){
+      const deepWater=WATER_PALETTES[dimensionTheme]?.[0]||WATER_PALETTES.forest[0];
+      ctx.globalAlpha=(1-progress)*.24;ctx.strokeStyle=deepWater;ctx.lineWidth=Math.max(.7,spriteScale*.45);
+      ctx.beginPath();ctx.ellipse(p.x,p.y+1,Math.max(2,(3+progress*6)*strength),Math.max(1,(.8+progress*1.3)*strength),0,0,Math.PI*2);ctx.stroke();
+    }else{
+      const themeWater=WATER_PALETTES[dimensionTheme]?.[2]||WATER_PALETTES.forest[2];
+      ctx.globalAlpha=(1-progress)*.72;ctx.strokeStyle=themeWater;ctx.lineWidth=Math.max(1,spriteScale);
+      ctx.beginPath();ctx.ellipse(p.x,p.y+1,Math.max(2,(4+progress*12)*strength),Math.max(1,(1+progress*2.5)*strength),0,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=themeWater;const drift=progress*5*strength;
+      for(let drop=0;drop<3;drop++){
+        const side=drop-1,phase=drop*2.1+(splash.seed||0);
+        const x=p.x+Math.sin(phase)*drift*1.3+side*2,y=p.y-2-drift*(.7+(drop%2)*.35);
+        ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(spriteScale)),Math.max(1,Math.round(spriteScale)));
+      }
     }
     ctx.restore();
   }
@@ -6926,10 +6800,10 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
   const waterTransition=Boolean(previous&&previous.wet!==wet);
   const swimTransition=Boolean(previous&&previous.swimming!==swimming);
   if(!reducedMotion&&(waterTransition||swimTransition)){
-    waterSplashes.push({x:position.x,y:position.y,born:time,strength:wet?(swimming ? .72 : 1.2):.78,seed:player.id?.length||0,dimensionId:worldDimensionId,location:worldLocation});
+    waterSplashes.push({x:position.x,y:position.y,born:time,strength:wet?(swimming ? .72 : 1.2):.78,seed:player.id?.length||0,dimensionId:worldDimensionId,location:worldLocation,flowingWaterway:waterwayChannelAt(position.x,position.y)});
     if(waterSplashes.length>32)waterSplashes.shift();
   } else if(footstep&&wet&&!swimming){
-    waterSplashes.push({x:position.x,y:position.y,born:time,strength:.72,seed:phase,dimensionId:worldDimensionId,location:worldLocation});
+    waterSplashes.push({x:position.x,y:position.y,born:time,strength:.72,seed:phase,dimensionId:worldDimensionId,location:worldLocation,flowingWaterway:waterwayChannelAt(position.x,position.y)});
     if(waterSplashes.length>32)waterSplashes.shift();
   } else if(footstep){
     footDust.push({x:position.x,y:position.y,born:time,room:worldLocation==='room'});

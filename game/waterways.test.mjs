@@ -55,6 +55,30 @@ test('visual channel width expands while river depth and collision width stay un
   }
 });
 
+test('every surface river and themed stream gets the wider visual profile without changing physical width', () => {
+  const previous = getWorldDefinition();
+  try {
+    setWorldDefinition(emptyWorldDefinition('surface'));
+    for (const route of waterwayRoutesForDimension('surface')) {
+      assert.ok(route.renderWidths.every(width => width >= route.width * 1.4 - 1e-6),
+        `${route.id} uses the shared visual-width scale`);
+      assert.ok(route.segments.every(segment => Math.abs(segment.right - Math.max(segment.a.x, segment.b.x) - route.width) < 1e-6),
+        `${route.id} movement bounds still use its physical width`);
+    }
+
+    for (const theme of ['forest', 'dark', 'sky', 'magic', 'inferno', 'giants', 'energy']) {
+      const dimensionId = `visual-stream-${theme}`;
+      setWorldDefinition(normalizeWorldDefinition({ ...emptyWorldDefinition(dimensionId), theme }));
+      const route = waterwayRoutesForDimension(dimensionId, theme)[0];
+      assert.ok(route.renderWidths.every(width => Math.abs(width - route.width * 1.4) < 1e-6),
+        `${theme} stream uses the shared visual-width scale`);
+      assert.ok(route.width < route.renderWidths[0], `${theme} stream keeps gameplay width separate`);
+    }
+  } finally {
+    setWorldDefinition(previous);
+  }
+});
+
 test('shore sand width scales with water size and four bands progressively transition to grass', () => {
   const previous = getWorldDefinition();
   try {

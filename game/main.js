@@ -42,6 +42,7 @@ import { MEDIEVAL_FURNITURE, MEDIEVAL_FURNITURE_CATEGORIES } from './medieval-fu
 import { mergeQueuedState } from './state-inbox.mjs';
 import { createOverlayReleaseGuard, createRevealOnce, createSceneReadiness, finishStuckReveal, sceneInputReady } from './scene-loading.mjs';
 import { calculateInitialMiniProgress, createLoadingProgress, initialLoadingMiniStage } from './loading-progress.mjs';
+import { initialPreparationReady, sceneLoadingFadeDelay } from './initial-loading-gate.mjs';
 import {getNaturalPatches,NATURAL_PATCHES,TERRAIN_BOUNDS} from './natural-terrain.mjs';
 import {buildWorldMapDetailFeatures,initialForestMapBounds} from './initial-forest-map-features.mjs';
 import {worldDefinitionChangesGeometry,worldHasRelief} from './world-edits.mjs';
@@ -1676,6 +1677,7 @@ function beginSceneLoading(text, { fade = false, genericTitle = false, showOverl
   loadingProgress = null;
   clearMovement(); sceneReadiness.reset();
   const transitOwnsLoading=teleportEffects.localTransit;
+  clearTimeout(sceneLoadingFadeTimer); sceneLoadingFadeTimer = null; delete loadingScreen.dataset.leaving;
   loadingScreen.hidden = !showOverlay||transitOwnsLoading;
   document.documentElement.classList.remove('cache-verifying');
   window.__clareiraLoadingPhrase?.(); updateLoadingDesign();
@@ -1753,8 +1755,21 @@ function revealLoginScreen() {
   }));
 }
 
+// 100% só com preparo real: tarefas da cena, cache verificado e iluminação pronta.
+// A iluminação é conferida aqui (e não só no primeiro quadro) porque lightmaps
+// ainda faltando faziam a barra chegar a 100% com trabalho em segundo plano.
+function initialLoadingReadyForCompletion() {
+  const lightingReady = paintSceneLightmaps(null, 0);
+  if (lightingReady) loadingProgress?.complete('lightmaps');
+  return initialPreparationReady({
+    progressFinished: loadingProgress?.snapshot().finished === true,
+    cacheComplete: window.__clareiraInitialCacheProgress?.complete === true,
+    lightingReady,
+  });
+}
 function markInitialLoadingComplete() {
   if ((initialSceneRevealed && !firstWorldLoadAfterGate) || loadingScreen.dataset.context !== 'login') return false;
+  if (!initialLoadingReadyForCompletion()) return false;
   loadingScreen.dataset.phase = 'complete';
   loadingScreen.dataset.progressMode = 'determinate';
   loadingScreen.dataset.progressFloor = '100';
@@ -1779,8 +1794,20 @@ function hideSceneLoading({ worldReady = true } = {}) {
     markInitialLoadingComplete();
     initialSceneRevealed = true;
   }
-  loadingScreen.hidden = true;
+  fadeOutSceneLoading();
   ui.shell.inert = false; ui.shell.removeAttribute('aria-busy');
+}
+// Esvanece a tela de carregamento em vez de cortá-la: o mundo já desenhado aparece por trás.
+let sceneLoadingFadeTimer = null;
+function fadeOutSceneLoading() {
+  if (loadingScreen.hidden || loadingScreen.dataset.leaving === 'true') return;
+  loadingScreen.dataset.leaving = 'true';
+  clearTimeout(sceneLoadingFadeTimer);
+  sceneLoadingFadeTimer = setTimeout(() => {
+    sceneLoadingFadeTimer = null;
+    delete loadingScreen.dataset.leaving;
+    loadingScreen.hidden = true;
+  }, sceneLoadingFadeDelay(reducedMotion));
 }
 // A ready scene must not stay behind the overlay forever: if a reveal step never
 // settles, release the overlay and the controls together after this limit.
@@ -1870,6 +1897,13 @@ function revealLoadedScene() {
     loadingProgress?.complete('first-frame');
     const finish=()=>{
       if(!sceneReady||generation!==loadingGeneration||revealOnce.finished)return;
+      // The first world waits here until its preparation really finishes. The overlay
+      // guard (4 s) still releases the scene if preparation never settles.
+      if(loadingScreen.dataset.context==='login'&&!(initialSceneRevealed&&!firstWorldLoadAfterGate)&&!initialLoadingReadyForCompletion()){
+        processLightmapQueue(5,2048);
+        requestAnimationFrame(finish);
+        return;
+      }
       const initialCompletion=markInitialLoadingComplete();
       initialCompletionSeen = initialCompletion || initialCompletionSeen;
       const reveal=()=>revealOnce.run(initialCompletion);
@@ -2016,6 +2050,7 @@ function prepareSceneAssets(scene, appearance, position=localPosition, dimension
     ...(warmClearing&&!initialWarmup?[{id:'shared-art',label:'Preparando a arte do bosque',stage:'scene'}]:[]),
     ...worldChunks.map(({cx,cy})=>({id:`world:${cx},${cy}`,label:'Organizando os elementos do bosque',stage:'scene'})),
     ...visibleTerrain.map(({cx,cy})=>({id:`terrain:${cx},${cy}`,label:'Preparando o terreno visível',stage:'scene'})),
+    ...(initialWarmup?[{id:'lightmaps',label:'Preparando a luz do bosque',stage:'scene'}]:[]),
     {id:'first-frame',label:'Abrindo o local',stage:'scene'},
   ];
   if (!initialSceneRevealed && loadingScreen.dataset.context === 'login') {

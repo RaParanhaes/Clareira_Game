@@ -19,7 +19,7 @@ test('preparing a requested zoom covers the committed viewport despite pixel rou
 test('destination readiness is acknowledged only after a complete drawn frame',()=>{
  const reveal=source.slice(source.indexOf('function revealLoadedScene()'),source.indexOf('function clearingWorldChunkCoordinates('));
  const callbacks=[],events=[],timers=[];let draws=0,lightingReady=false;
- const context={authenticated:true,snapshotReady:true,assetsReady:true,predictionReady:true,sceneReady:false,loadingGeneration:1,dimensionArrivalStartedAt:0,
+ const context={authenticated:true,snapshotReady:true,assetsReady:true,predictionReady:true,sceneReady:false,loadingGeneration:1,loadingScreen:{dataset:{context:"world"}},dimensionArrivalStartedAt:0,
   teleportEffects:{prepare:()=>Promise.resolve(true),finishLocalScene:()=> 'test-transit'},dimensionList:[],worldDimensionId:'surface',arrivalTravelPending:false,
   performance:{now:()=>0},lightingRevealStartedAt:null,gameDay:{},getGameDayState:()=>({}),gameDayTimestampMs:()=>0,applySkyToDay:day=>day,currentSky:()=>({}),dimensionTheme:'forest',lightingRevealScheduled:false,
   paintSceneLightmaps:()=>lightingReady,processLightmapQueue:()=>{lightingReady=true;},
@@ -42,7 +42,7 @@ test('destination readiness is acknowledged only after a complete drawn frame',(
 test('optional lighting cannot deadlock entry while the authoritative scene still requires a complete frame',()=>{
  const reveal=source.slice(source.indexOf('function revealLoadedScene()'),source.indexOf('function clearingWorldChunkCoordinates('));
  const callbacks=[],events=[];let now=0,frameReady=false;
- const context={authenticated:true,snapshotReady:true,assetsReady:true,predictionReady:true,sceneReady:false,loadingGeneration:1,
+ const context={authenticated:true,snapshotReady:true,assetsReady:true,predictionReady:true,sceneReady:false,loadingGeneration:1,loadingScreen:{dataset:{context:"world"}},
   dimensionArrivalStartedAt:0,teleportEffects:{prepare:()=>Promise.resolve(true),finishLocalScene:()=>null},
   dimensionList:[],worldDimensionId:'surface',arrivalTravelPending:false,gameDay:{},getGameDayState:()=>({}),applySkyToDay:day=>day,currentSky:()=>({}),
   gameDayTimestampMs:()=>0,dimensionTheme:'forest',lightingRevealScheduled:false,lightingRevealStartedAt:null,performance:{now:()=>now},

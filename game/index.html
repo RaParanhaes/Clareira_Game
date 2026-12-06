@@ -10,6 +10,7 @@
   <style id="loading-critical-css">/* Tela de entrada enxuta: preto, wordmark em pixels, estado e progresso. */
 html.cache-verifying body{background:#000!important}html.cache-verifying .shell{visibility:hidden}.scene-loading{--loading-accent:#d5b878;--loading-scene-progress:0;position:fixed;inset:0;z-index:1200;display:grid;place-items:center;overflow:hidden;padding:20px;background:#000;color:#eee4cb}
 .scene-loading[hidden],#loading-reload[hidden]{display:none}
+.scene-loading[data-leaving="true"]{opacity:0;pointer-events:none;transition:opacity .6s ease}
 .loading-clearing{position:absolute;right:0;bottom:0;left:0;z-index:0;width:100%;height:min(44vh,390px);overflow:hidden;opacity:calc(.92 * (1 - var(--loading-scene-progress)));pointer-events:none;transition:opacity .35s ease}
 .loading-clearing img{display:block;width:100%;height:100%;object-fit:fill;animation:loading-clearing-breathe 8s steps(6,end) infinite}
 .loading-tree-layer{position:absolute;right:0;bottom:0;left:0;z-index:1;width:100%;height:min(44vh,390px);overflow:hidden;opacity:calc(.92 * (1 - var(--loading-scene-progress)));pointer-events:none;transition:opacity .35s ease}

@@ -20,3 +20,11 @@ A cópia do passo 4 e a troca da página de manutenção na VPS precisam de back
 
 ## Mudar o texto
 O texto do cartão está no HTML. Para outro tipo de aviso, use a documentação de avisos em `docs/ui/avisos-e-paineis.md`.
+
+## Trava de dependências (corrigida em 2026-12-02)
+O script `infra/clareira-preview-update.sh` (instalado em `/usr/local/bin/` na VPS, com `infra/clareira-preview-update.service` e `.timer`) só atualiza por fast-forward e não instala dependências. Por isso ele aborta quando as **dependências** mudam e pede atualização manual.
+- Bloqueia: mudança em `package-lock.json`, em `dependencies`, `devDependencies`, `optionalDependencies`, `peerDependencies`, `overrides` ou `engines` do `package.json`, ou impossibilidade de comparar.
+- Não bloqueia: mudança em `scripts`, nome, versão e outros campos do `package.json`.
+- Antes da correção, qualquer mudança no `package.json` bloqueava. A PR #50 (só scripts npm) travou o preview em 2026-11-20 e ele ficou na versão de 2026-11-19 até 2026-12-02.
+- Como conferir: `tail /var/log/clareira-preview-update.log` na VPS. A mensagem "dependências mudaram; atualização manual necessária" repetida a cada 10 minutos indica trava.
+- Teste da regra: `node --test scripts/vps-update-guard.test.mjs`. Backup do script anterior na VPS: `/usr/local/bin/clareira-preview-update.sh.bak-2026-12-02` (para voltar, copie-o sobre o script).

@@ -23,6 +23,24 @@ export const PAPERDOLL_ACTIONS = Object.freeze({
 // (combinações com aceno no ar ou sentado): continuam no renderizador antigo.
 export const PAPERDOLL_UNSUPPORTED_ACTIONS = Object.freeze(['jump-wave', 'sit-ground-wave', 'sit-chair-wave']);
 
+// Distância andada (em tiles) por ciclo de 8 quadros, só para o paper doll. O classic usa o valor do catálogo
+// (character-catalog.mjs: andar 2,56, correr 1,8); o paper doll tem passada própria, bem mais curta que isso.
+//  andar : a arte A8 paga, por ciclo, 1,29 (L/O), 1,22 (diagonais) e 1,08 (S/N) tiles (2 x passo x escala; ver
+//          ~/clareira-evidencias/2026-12-02-character-andar-passada/relatorio.md). A perna (0,83 m) não permite
+//          pagar os 2,56 do classic. Com 1,8: à velocidade de andar do jogo (PLAYER_SPEED 3,2 tiles/s, world.mjs)
+//          a cadência fica 3,2 / 1,8 = 1,78 ciclos/s (14,2 quadros/s; classic 1,25 ciclo/s = 10 quadros/s). Medido no
+//          jogo real (relatorio.md, seção "Jogo real"): o pé de apoio desliza ~30-40% do passo do corpo por quadro
+//          (2,3-3,1 px de tela), contra ~48-57% com 2,56 e ~100% do classic e do A7. É um compromisso entre pé
+//          plantado (~1,2, que daria 2,7 ciclos/s, quase a corrida) e cadência de caminhada.
+//  correr: igual ao classic (1,8); a corrida do paper doll será refeita depois.
+export const PAPERDOLL_CYCLE_DISTANCE = Object.freeze({ andar: 1.8, correr: 1.8 });
+
+/** Distância por ciclo (tiles) da animação do paper doll; `fallback` se não houver valor próprio para `anim`. */
+export function paperdollCycleDistance(anim, fallback) {
+  const value = Number(PAPERDOLL_CYCLE_DISTANCE[anim]);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
 // Como cada animação escolhe o quadro:
 //  clock  - laço pelo relógio (ou por `elapsedMs` desde o início do gesto); aceita `frame`, exceto parado
 //           (o idle do jogo tem 1 quadro, então o `frame` 0 dele não pode congelar o fôlego do parado).

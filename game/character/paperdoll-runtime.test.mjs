@@ -12,20 +12,22 @@ const manifest = parsePaperdollManifest(readManifestSync());
 const storageWith = value => ({ getItem: key => (key === 'clareira.avatar' ? value : null) });
 const throwingStorage = { getItem() { throw new Error('bloqueado'); } };
 
-test('a flag liga por ?avatar=paperdoll e por localStorage, e ?avatar=classic desliga', () => {
+test('ligado por padrão; ?avatar=classic e localStorage classic desligam; a URL vence o armazenamento', () => {
+  assert.equal(readPaperdollFlag({}), true);
+  assert.equal(readPaperdollFlag({ search: '' }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=paperdoll' }), true);
-  assert.equal(readPaperdollFlag({ search: '?x=1&avatar=paperdoll' }), true);
+  assert.equal(readPaperdollFlag({ search: '?x=1&avatar=classic' }), false);
+  assert.equal(readPaperdollFlag({ search: '', storage: storageWith('classic') }), false);
   assert.equal(readPaperdollFlag({ search: '', storage: storageWith('paperdoll') }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=classic', storage: storageWith('paperdoll') }), false);
   assert.equal(readPaperdollFlag({ search: '?avatar=paperdoll', storage: storageWith('classic') }), true);
 });
 
-test('sem flag, valor desconhecido ou armazenamento que lança: desligada', () => {
-  assert.equal(readPaperdollFlag({}), false);
-  assert.equal(readPaperdollFlag({ search: '?avatar=outro' }), false);
+test('valor desconhecido, sem armazenamento ou armazenamento que lança: fica o padrão (ligado)', () => {
+  assert.equal(readPaperdollFlag({ search: '?avatar=outro' }), true);
   assert.equal(readPaperdollFlag({ search: '?avatar=outro', storage: storageWith('classic') }), false);
-  assert.equal(readPaperdollFlag({ search: '', storage: throwingStorage }), false);
-  assert.equal(readPaperdollFlag({ search: '', storage: null }), false);
+  assert.equal(readPaperdollFlag({ search: '', storage: throwingStorage }), true);
+  assert.equal(readPaperdollFlag({ search: '', storage: null }), true);
 });
 
 test('o mapeamento leva o estado do jogo à entrada de selectPaperdollFrame', () => {
@@ -125,7 +127,7 @@ test('as animações novas carregam sob demanda: no primeiro quadro seguram o pa
   assert.ok(runtime.stats().evictedAnimations >= 1, 'nove animações novas não cabem juntas');
 });
 
-test('animação descartada pelo LRU é pedida de novo no próximo desenho', async () => {
+test('animação descartada pelo LRU: quadro já montado desenha do cache; quadro novo pede o atlas de novo', async () => {
   const MIB = 1024 * 1024;
   const calls = [];
   const { createCanvas } = createFakeCanvasFactory();
@@ -150,11 +152,15 @@ test('animação descartada pelo LRU é pedida de novo no próximo desenho', asy
   assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, wave), true);
   const before = calls.filter(url => url.includes('/correr/')).length;
   assert.equal(runtime.getRenderer().isReady('correr'), false, 'correr saiu para caber acenar');
-  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'recarrega; enquanto isso segura o parado, sem voltar ao desenho antigo');
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true, 'quadro já montado desenha do cache');
+  assert.equal(calls.filter(url => url.includes('/correr/')).length, before, 'sem recarregar o atlas por um quadro já montado');
+  const runOther = { ...run, phase: 5 };
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, runOther), true, 'quadro novo recarrega; enquanto isso segura o parado, sem voltar ao desenho antigo');
+  assert.ok(calls.filter(url => url.includes('/correr/')).length > before, 'o quadro novo pediu o atlas');
   assert.equal(runtime.getRenderer().isReady('correr'), false);
   await runtime.preload(DEFAULT_APPEARANCE, { anims: ['correr'] }); // junta-se à carga já em andamento
   assert.equal(calls.filter(url => url.includes('/correr/')).length - before, 4, 'pediu os 4 atlas de novo, uma vez');
-  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, run), true);
+  assert.equal(runtime.tryDraw(ctx, 80, 120, DEFAULT_APPEARANCE, runOther), true);
   assert.equal(runtime.getRenderer().isReady('parado') && runtime.getRenderer().isReady('andar'), true);
 });
 
@@ -307,12 +313,61 @@ test('aquece o cache HTTP uma só vez, depois do primeiro desenho, com os atlas 
   assert.ok(urls.every(url => !url.includes('/parado/') && !url.includes('/andar/')), 'parado e andar já estão quentes');
 });
 
-test('game/main.js entrega ao runtime o quadro, a transição, a altura e a velocidade vertical que o jogo já calcula', () => {
+test('game/main.js entrega ao runtime o quadro, a transição, a altura, a velocidade vertical, a luz e as auras que o jogo já calcula', () => {
   const source = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
   const line = source.split('\n').find(text => text.includes('const paperdollInfo='));
   assert.ok(line, 'main.js monta paperdollInfo');
   for (const piece of ['isPaperdollEnabled()?', 'action:selected.action', 'frame:selected.frame', 'transition:motionState.transition',
-    'transitionProgress:motionState.transitionProgress', 'z:position.z', 'vz:position.vz??player.vz', ':null;']) {
+    'transitionProgress:motionState.transitionProgress', 'z:position.z', 'vz:position.vz??player.vz', 'surfaceLight,',
+    "beforeBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-back']",
+    "afterBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front']", ':null;']) {
     assert.ok(line.includes(piece), `paperdollInfo contém ${piece}`);
   }
+});
+
+// ---- distância por ciclo da passada (andar do paper doll) ----
+const peasant = { ...DEFAULT_APPEARANCE, outfitId: 'outfit.commoner' };
+const mage = { ...DEFAULT_APPEARANCE, outfitId: 'outfit.mage-robe' };
+
+test('paper doll ligado + traje camponês: andar usa a distância própria e correr fica igual ao classic', async () => {
+  const { PAPERDOLL_CYCLE_DISTANCE, paperdollCycleDistance } = await import('./paperdoll-frames.mjs');
+  const { gaitCycleDistance } = await import('./paperdoll-runtime.mjs');
+  assert.equal(PAPERDOLL_CYCLE_DISTANCE.andar, 1.8);
+  assert.equal(PAPERDOLL_CYCLE_DISTANCE.correr, 1.8);
+  assert.equal(Object.isFrozen(PAPERDOLL_CYCLE_DISTANCE), true);
+  assert.equal(paperdollCycleDistance('andar', 2.56), 1.8);
+  assert.equal(paperdollCycleDistance('outra', 2.56), 2.56);
+  assert.equal(gaitCycleDistance(peasant, { running: false }, 2.56, { enabled: true }), 1.8);
+  assert.equal(gaitCycleDistance(peasant, { running: true }, 1.8, { enabled: true }), 1.8);
+  assert.equal(gaitCycleDistance({ ...DEFAULT_APPEARANCE, outfitId: 'outfit.white-base' }, {}, 2.56, { enabled: true }), 1.8);
+  assert.equal(gaitCycleDistance({ ...DEFAULT_APPEARANCE, outfit: 'white-base', outfitId: undefined }, {}, 2.56, { enabled: true }), 1.8);
+});
+
+test('distância por ciclo: flag desligada, traje não camponês e runtime em falha ficam no valor do classic', async () => {
+  const { gaitCycleDistance } = await import('./paperdoll-runtime.mjs');
+  for (const running of [false, true]) {
+    const classic = running ? 1.8 : 2.56;
+    assert.equal(gaitCycleDistance(peasant, { running }, classic, { enabled: false }), classic);
+    assert.equal(gaitCycleDistance(mage, { running }, classic, { enabled: true }), classic);
+    assert.equal(gaitCycleDistance(peasant, { running }, classic, { enabled: true, failed: true }), classic);
+    assert.equal(gaitCycleDistance(null, { running }, classic, { enabled: true }), classic);
+  }
+});
+
+test('distância por ciclo: andar agachado e andar acenando (arte antiga) não mudam de cadência', async () => {
+  const { gaitCycleDistance } = await import('./paperdoll-runtime.mjs');
+  assert.equal(gaitCycleDistance(peasant, { crouching: true }, 2.56, { enabled: true }), 2.56);
+  assert.equal(gaitCycleDistance(peasant, { gesture: 'wave' }, 2.56, { enabled: true }), 2.56);
+  assert.equal(gaitCycleDistance(peasant, { crouching: true, running: true }, 1.8, { enabled: true }), 1.8);
+});
+
+test('o jogo usa a distância por ciclo do runtime em um único ponto (todos os atores)', async () => {
+  const main = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
+  assert.match(main, /const gaitCycleDistance=paperdollGaitCycleDistance\(appearance,\{running,crouching,gesture:pose\.gesture\},running\?runCycleDistance:walkCycleDistance\);/);
+  assert.match(main, /advanceAvatarSpritePhase\(previous\?\.phase\|\|0,[^;]*,reducedMotion,gaitCycleDistance\)/);
+  assert.equal((main.match(/advanceAvatarSpritePhase\(/g) || []).length, 1); // único uso: jogador, remotos e NPCs passam por drawAvatar
+  const { paperdollGaitCycleDistance } = await import('./paperdoll-runtime.mjs');
+  // Em Node não há location/localStorage: o runtime do jogo nasce ligado, então o camponês usa o valor próprio.
+  assert.equal(paperdollGaitCycleDistance(peasant, {}, 2.56), 1.8);
+  assert.equal(paperdollGaitCycleDistance(mage, {}, 2.56), 2.56);
 });

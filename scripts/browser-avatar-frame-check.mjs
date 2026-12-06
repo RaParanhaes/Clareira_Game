@@ -121,7 +121,7 @@ try {
   };
 
   const inspect = () => page.evaluate(() => window.checkMovement());
-  const openPlayerMenu = () => page.locator('.player-menu').evaluate(menu => { menu.open = true; });
+  const openPlayerMenu = async () => {};
   const assertAction = async (action, message) => {
     await page.waitForFunction(expected => window.checkMovement().avatarFrame?.action === expected, action);
     const current = await inspect();
@@ -376,7 +376,7 @@ try {
   await page.waitForFunction(() => window.checkMovement().appearance?.outfitId === 'outfit.commoner');
 
   await openPlayerMenu();
-  await page.locator('#appearance-open').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-personagem').click();
   await page.waitForTimeout(250);
   const outfitControl = await page.locator('#appearance-form [name="outfit"]').evaluate(control => ({
     disabled: control.disabled,
@@ -402,7 +402,7 @@ try {
   assert.deepEqual(composition.layers.map(layer => layer.slot), ['full-avatar'],
     'the renderer uses the complete costume PNG to avoid white-body leaks');
   await openPlayerMenu();
-  await page.locator('#appearance-open').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-personagem').click();
   await page.waitForTimeout(250);
   await page.waitForFunction(() => document.querySelector('#caderno-dialog .caderno-corpo').scrollTop === 0);
   await page.waitForFunction(() => [...window.avatarFrameFiles].some(file => file.endsWith('/atlases/outfits/commoner/female/idle.png')));
@@ -582,7 +582,7 @@ try {
 
   const rosterMotionChecks = [];
   await page.locator('#caderno-close').click();
-  await page.locator('.player-menu').evaluate(menu => { menu.open = false; });
+  await page.keyboard.press('Escape');
   await page.locator('#world').focus();
   const roster = [
     ...['male', 'female'].map(body => ({ archetypeId: 'character.base', body, outfitId: 'outfit.white-base' })),

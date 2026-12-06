@@ -24,7 +24,7 @@ import { appearanceRecolorKey, buildMapping, isIdentityMapping, mappingKey, reco
 const MIB = 1024 * 1024;
 export const PAPERDOLL_CACHE_LIMITS = Object.freeze({
   maxFrames: 256,
-  maxRecoloredCells: 192,
+  maxRecoloredCells: 384,
   maxMappingSets: 256,
   maxAtlasBytes: 54 * MIB,
   pinnedAnims: Object.freeze(['parado', 'andar']),
@@ -76,6 +76,7 @@ export function createPaperdollRenderer({
   const lastUse = new Map(); // anim -> contador de uso (maior = mais recente)
   let useTick = 0;
   let scratch = null;
+  let litScratch = null; // quadro com luz aplicada; nunca entra no cache
 
   const imageBytesOf = entry => (entry.image.width || entry.image.naturalWidth || 0) * (entry.image.height || entry.image.naturalHeight || 0) * 4;
   const isPinned = anim => config.pinnedAnims.includes(anim);
@@ -90,9 +91,9 @@ export function createPaperdollRenderer({
   }
 
   function evictAnimation(anim) {
+    // Só o atlas sai. Quadros e células já montados ficam (têm LRU própria e desenham sem o atlas): assim quem
+    // alterna entre mais gestos do que cabem não remonta tudo nem cai no parado a cada troca.
     for (const [url, entry] of images) if (entry.anim === anim && entry.state === 'ready') images.delete(url);
-    frames.deleteWhere(keyHasAnim(anim));
-    recolored.deleteWhere(keyHasAnim(anim));
     lastUse.delete(anim);
     counters.evictedAnimations++;
   }
@@ -239,16 +240,32 @@ export function createPaperdollRenderer({
      * Retorna false (sem desenhar) se a seleção não é suportada ou se os atlas ainda carregam;
      * nesse caso o chamador usa o renderizador antigo, como com drawAvatarSprite.
      */
-    draw(context, x, y, appearance, selection, { scale = 1, omit = [] } = {}) {
+    draw(context, x, y, appearance, selection, { scale = 1, omit = [], postProcess = null, beforeBody = null, afterBody = null } = {}) {
       if (!context || !selection?.supported) return false;
-      const canvas = frameCanvas(appearance, selection, omit);
+      let canvas = frameCanvas(appearance, selection, omit);
       if (!canvas) return false;
+      // postProcess(ctx, largura, altura) altera uma cópia do quadro (luz de janela), sem tocar o cache.
+      if (typeof postProcess === 'function') {
+        litScratch ??= createCanvas(CW, CH);
+        const lit = litScratch.getContext('2d');
+        lit.setTransform?.(1, 0, 0, 1, 0, 0);
+        lit.globalCompositeOperation = 'source-over';
+        lit.globalAlpha = 1;
+        lit.imageSmoothingEnabled = false;
+        lit.clearRect(0, 0, CW, CH);
+        lit.drawImage(canvas, 0, 0, CW, CH, 0, 0, CW, CH);
+        postProcess(lit, CW, CH);
+        canvas = litScratch;
+      }
+      // beforeBody/afterBody só rodam quando o corpo é de fato desenhado (auras do jogo em volta do corpo).
+      beforeBody?.();
       context.save();
       context.imageSmoothingEnabled = false;
       context.translate(Math.round(x), Math.round(y));
       context.scale(scale, scale);
       context.drawImage(canvas, -PAPERDOLL_PIVOT.x, -PAPERDOLL_PIVOT.y, CW, CH);
       context.restore();
+      afterBody?.();
       return true;
     },
 

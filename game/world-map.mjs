@@ -3,8 +3,8 @@ export const WORLD_MAP_FILTERS = Object.freeze(['trails','water','fires','places
 export const WORLD_MAP_MAX_ZOOM = 256;
 // A wide phone viewport must not lose detail just because one side exceeds 320.
 // Bound the total survey work instead of silently dropping the entire layer.
-export function worldMapDetailBounds(transform,{width,height,worldSize}){
- if(transform.scale<.7)return null;
+export function worldMapDetailBounds(transform,{width,height,worldSize,minScale=.7}){
+ if(transform.scale<minScale)return null;
  const a=screenToWorldMap({x:12,y:12},transform),b=screenToWorldMap({x:width-12,y:height-12},transform);
  const align=32,margin=8;
  const bounds={left:Math.max(0,Math.floor((a.x-margin)/align)*align),top:Math.max(0,Math.floor((a.y-margin)/align)*align),right:Math.min(worldSize,Math.ceil((b.x+margin)/align)*align),bottom:Math.min(worldSize,Math.ceil((b.y+margin)/align)*align)};
@@ -271,13 +271,15 @@ function drawMarkerCluster(ctx,group){
  ctx.beginPath();ctx.rect(-radius,-radius,radius*2,radius*2);ctx.fill();ctx.stroke();
  ctx.fillStyle="#17232b";ctx.font="bold 10px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,0);ctx.restore();
 }
-export function drawWorldMap(ctx,{overview,width,height,view={zoom:1,panX:0,panY:0},player=null,waypoint=null,markers=null,filters={},search="",selectedId=null,discoveredChunks=null,revealAll=false,compact=false,detailFeatures=null}={}) {
+export function drawWorldMap(ctx,{overview,width,height,view={zoom:1,panX:0,panY:0},player=null,waypoint=null,markers=null,filters={},search="",selectedId=null,discoveredChunks=null,revealAll=false,compact=false,detail=!compact,detailMinScale=.7,detailFeatures=null}={}) {
  const w=Math.max(1,width),h=Math.max(1,height),size=overview?.worldSize||1,cols=overview?.columns||1,rows=overview?.rows||1,chunk=overview?.chunkSize||size/Math.max(cols,rows);
  ctx.clearRect(0,0,w,h);ctx.fillStyle="#111e27";ctx.fillRect(0,0,w,h);
  const transform=worldMapTransform({worldSize:size,width:w,height:h,...view}),known=discoveredChunks instanceof Set?discoveredChunks:null;
  const shown=visibleWorldMapMarkers(markers||mapMarkers(overview),overview,known,{filters,search,revealAll}),groups=clusterWorldMapMarkers(shown,transform,{selectedId});
  const cell=chunk*transform.scale,raster=terrainRasterFor(overview,filters.water===false,ctx.canvas?.ownerDocument);
  ctx.save();ctx.beginPath();ctx.rect(12,12,w-24,h-24);ctx.clip();
+ // O terreno só existe dentro do mundo: a grade de chunks passa um pouco da borda e isso não pode pintar.
+ ctx.beginPath();ctx.rect(transform.originX,transform.originY,size*transform.scale,size*transform.scale);ctx.clip();
  if(raster){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.drawImage(raster.canvas,transform.originX,transform.originY,cols*cell,rows*cell);
@@ -296,7 +298,7 @@ export function drawWorldMap(ctx,{overview,width,height,view={zoom:1,panX:0,panY
   }
  }
  const detailLayers=Array.isArray(detailFeatures)?detailFeatures:detailFeatures?[detailFeatures]:[];
- if(!compact&&transform.scale>=.7)for(const detailFeatures of detailLayers){
+ if(detail&&transform.scale>=detailMinScale)for(const detailFeatures of detailLayers){
   const detailTerrain=localDetailTerrainRasterFor(detailFeatures,ctx.canvas?.ownerDocument,filters.water===false);
   if(detailTerrain){const bounds=detailFeatures.bounds;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(detailTerrain,transform.originX+bounds.left*transform.scale,transform.originY+bounds.top*transform.scale,detailTerrain.width*transform.scale,detailTerrain.height*transform.scale);ctx.restore();}
  }
@@ -305,7 +307,7 @@ export function drawWorldMap(ctx,{overview,width,height,view={zoom:1,panX:0,panY
   if(fog){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(fog.canvas,transform.originX,transform.originY,cols*cell,rows*cell);ctx.restore();}
   else{ctx.fillStyle="#030609f2";for(const c of overview?.chunks||[])if(!known.has(c.y*cols+c.x))ctx.fillRect(Math.floor(transform.originX+c.x*cell),Math.floor(transform.originY+c.y*cell),Math.ceil(cell)+1,Math.ceil(cell)+1);}
  }
- if(!compact&&transform.scale>=.7)for(const detailFeatures of detailLayers){
+ if(detail&&transform.scale>=detailMinScale)for(const detailFeatures of detailLayers){
   const region=detailFeatures.bounds;
   const visible={left:(12-transform.originX)/transform.scale,right:(w-12-transform.originX)/transform.scale,top:(12-transform.originY)/transform.scale,bottom:(h-12-transform.originY)/transform.scale};
   const knownAt=(x,y)=>!known||revealAll||known.has(worldMapCellIndex({x,y},overview));

@@ -1544,10 +1544,22 @@ export function createPrototypeServer({
   };
   const announceDimensionTransitReady = transit => {
     if (!transit || activeDimensionTransits.get(transit.id) !== transit || Number.isFinite(transit.destinationStartAt)) return false;
-    transit.destinationStartAt = Math.max(performance.now() + 80, transit.transferAt + DIMENSION_TRANSIT_BLACK_MIN_MS);
+    transit.destinationStartAt = Math.max(performance.now() + 80, transit.transferAt + (transit.universalTeleport ? transit.arrivalDelayMs : DIMENSION_TRANSIT_BLACK_MIN_MS));
     clearDimensionTransitTimer(`ready:${transit.id}`);
     scheduleDimensionTransitExpiry(transit);
     return true;
+  };
+  const finishDimensionTransit = (player, transit) => {
+    player.dimensionTravelCooldownUntil = transit.staffDimensionTravel ? 0
+      : transit.destinationStartAt + transit.durationMs + (transit.travelCooldownMs || DIMENSION_TRAVEL_COOLDOWN_MS);
+    broadcast(false);
+    const unlockTimer=setTimeout(()=>{
+      dimensionTransitTimers.delete('unlock:'+transit.id);
+      if(player.pendingDimensionTransitId!==transit.id)return;
+      delete player.pendingDimensionTransitId;player.input={x:0,y:0};player.commands=[];player.moving=false;
+      broadcast(false);
+    },Math.max(0,transit.destinationStartAt+transit.apexMs+80-performance.now()));
+    dimensionTransitTimers.set('unlock:'+transit.id,unlockTimer);
   };
   const scheduleResourceCooldown = (dimensionId, cooldown, delayOverride = null) => {
     const state = resourceState(dimensionId);
@@ -2238,19 +2250,10 @@ export function createPrototypeServer({
       }
       if (message.type === 'dimensionTransitReady') {
         const transit = activeDimensionTransits.get(String(message.transitId || ''));
-        if (transit && transit.actorId === player.id && player.location === 'clearing'
+        if (transit && !transit.universalTeleport && transit.actorId === player.id && player.location === 'clearing'
             && player.dimensionId === transit.destinationDimensionId && player.pendingDimensionTransitId === transit.id
             && announceDimensionTransitReady(transit)) {
-          player.dimensionTravelCooldownUntil = transit.staffDimensionTravel ? 0
-            : transit.destinationStartAt + transit.durationMs + (transit.travelCooldownMs || DIMENSION_TRAVEL_COOLDOWN_MS);
-          broadcast(false);
-          const unlockTimer=setTimeout(()=>{
-            dimensionTransitTimers.delete('unlock:'+transit.id);
-            if(player.pendingDimensionTransitId!==transit.id)return;
-            delete player.pendingDimensionTransitId;player.input={x:0,y:0};player.commands=[];player.moving=false;
-            broadcast(false);
-          },Math.max(0,transit.destinationStartAt+transit.apexMs+80-performance.now()));
-          dimensionTransitTimers.set('unlock:'+transit.id,unlockTimer);
+          finishDimensionTransit(player, transit);
         }
         return;
       }
@@ -2339,7 +2342,7 @@ export function createPrototypeServer({
               || isPlayerDowned(player)
               || !peers.has(socket) || socket.readyState !== WebSocket.OPEN) return;
           player.dimensionId = targetDimension.id;
-          player.arrivalTutorial = isPersonalArrivalDimensionId(targetDimension.id) ? { phase: 'welcome', step: 0, completed: false } : null;
+          if (!universalTeleport) player.arrivalTutorial = isPersonalArrivalDimensionId(targetDimension.id) ? { phase: 'welcome', step: 0, completed: false } : null;
           player.location = 'clearing'; player.roomKey = player.homeRoomKey;
           player.roomState = player.homeRoomState; player.roomFurniture = player.roomState.furniture;
           player.position = { ...safe, vx: 0, vy: 0, z: 0, vz: 0, jumpHeld: false, running: false, crouching: false };
@@ -2348,6 +2351,7 @@ export function createPrototypeServer({
           indexPlayer(socket, player); registration?.update({ location: player.location, contextId: playerContextId(player) });
           void persistPlayerLocation(player, true);
           void persistPlayerDimensionPosition(player,targetDimension.id,safe,true);
+          if (universalTeleport && announceDimensionTransitReady(transit)) finishDimensionTransit(player, transit);
           const arrivedFromPersonalTutorial = isPersonalArrivalDimensionId(transit.sourceDimensionId)
             && targetDimension.id === 'surface';
           const arrivalText = arrivedFromPersonalTutorial

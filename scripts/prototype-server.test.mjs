@@ -2314,6 +2314,13 @@ test('Teleporte Universal leva a conta para outro ponto seguro da mesma dimensã
   assert.notDeepEqual({ x: transit.destinationX, y: transit.destinationY }, { x: origin.x, y: origin.y });
   assert.ok(Math.hypot(transit.destinationX - requested.x, transit.destinationY - requested.y) <= 64,
     'server adjusts the requested point only as needed to find safe ground');
+  const arrived = await waitFor(player, message => message.type === 'state'
+    && message.dimensionTransits?.some(entry => entry.id === transit.id && Number.isFinite(entry.destinationStartAt)),
+  6500, 'same-world arrival without a scene-ready acknowledgment');
+  const arrival = arrived.dimensionTransits.find(entry => entry.id === transit.id);
+  assert.ok(arrival.destinationStartAt >= transit.transferAt);
+  assert.ok(arrival.destinationStartAt - transit.transferAt < 2000, 'arrival skips the dimension blackout');
+
 });
 
 test('dimension arrival starts only after the traveler reports the destination scene ready', async t => {

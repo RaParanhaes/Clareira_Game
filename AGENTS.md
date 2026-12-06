@@ -84,6 +84,19 @@
 - Nenhuma dependência é instalada sem autorização do dono.
 - PostgreSQL é a fonte de dados persistentes. Redis é só cache e presença.
 
+## 10. Consulta ao grafo (graphify)
+
+O grafo do código fica em `graphify-out/` (local, fora do Git). Antes de ler arquivos inteiros, use o grafo para achar o lugar certo; é mais barato em tokens.
+
+- Localizar uma definição: `graphify def NOME`.
+- Quem chama ou o que uma função chama: `graphify callers NOME` e `graphify callees NOME`.
+- Estrutura de um arquivo sem abri-lo: `graphify outline ARQUIVO`.
+- Pergunta ampla sobre um fluxo entre arquivos: `graphify query "pergunta"`. Se a resposta vier só de documentação, confirme no código antes de usar.
+- Texto literal, valores de configuração e comentários: use `grep`/`rg`, não o grafo.
+- Os números de linha do grafo valem só depois de uma atualização. Se mexeu em arquivos, confira a linha com `sed -n` antes de citar.
+- Atualizar o grafo é decisão do dono ou de quem fez a entrega; não atualize sem pedido, porque o custo de documentação passa por modelo.
+- O grafo não substitui o teste: ele ajuda a localizar, e a validação continua sendo a da seção 7.
+
 ## Histórico desta versão
 
 - Sol de verão: PR #11, integrada em `main` pelo merge `c5aac3b`, com `MODIFICACOES.md` atualizado.

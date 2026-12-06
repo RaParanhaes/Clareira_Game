@@ -144,6 +144,13 @@
   color: var(--cdn-texto);
 }
 .vitals-note[hidden] { display: none !important; }
+/* Avisos temporizados de desmaio e morte (comportamento da PR #46). */
+.vitals-note.is-timed { animation: vitals-note-out 6s linear forwards; }
+@keyframes vitals-note-out { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+.vitals-note.is-death { max-width: min(86vw, 360px); padding: 12px 18px; border-color: var(--cdn-vermelho-texto); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.vitals-note.is-death.is-timed { animation: vitals-death-out 3.5s linear forwards; }
+@keyframes vitals-death-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
 @keyframes hud-vida-pisca { 50% { opacity: 0.45; } }
 
 /* ---------- Minimapa: moldura de vidro e latão (nada de madeira) ---------- */

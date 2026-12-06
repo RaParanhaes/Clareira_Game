@@ -404,11 +404,11 @@ function chooseBehavior(animal, definition, context, events) {
   const fixedPost=definition.fixed?{x:animal.homeX??animal.shelterX,y:animal.homeY??animal.shelterY}:null;
   const fixedLeash=definition.fixed?(LAIRS[animal.lairId]?.leash??0):0;
   const fixedWake=definition.fixed?(LAIRS[animal.lairId]?.wakeRadius??0):0;
-  // Guardião fixo dorme no posto até um jogador entrar no raio de despertar (wakeRadius).
-  // Desperto, persegue dentro da coleira (leash) e volta a dormir quando ninguém fica nela.
+  // Guardiões fixos mantêm o posto; o raio de despertar depende do estado atual.
   const guardReach=animal.awake?fixedLeash:fixedWake;
   const player=definition.fixed
-    ?closest(context.players,animal,Infinity,candidate=>distance(candidate.position||candidate,fixedPost)<=guardReach)
+    ?closest(context.players,animal,Infinity,candidate=>distance(candidate.position||candidate,fixedPost)<=guardReach
+      &&!(definition.aggression!=='monster'&&context.isDownedPlayer?.(candidate)))
     :closest(context.players, animal, Math.max(definition.senses.sight, definition.senses.hearing, definition.senses.smell) + 1,
       candidate => playerPerception(animal, candidate, definition, {isOccluded:context.isOccluded,windNoise:context.windNoise,night:context.night}).seen);
   if(definition.fixed){
@@ -423,6 +423,16 @@ function chooseBehavior(animal, definition, context, events) {
     }
     if(Math.hypot(animal.x-post.x,animal.y-post.y)>1.5){animal.state='voltando-ao-abrigo';animal.targetX=post.x;animal.targetY=post.y;}
     else {animal.state='vigiando';animal.targetX=post.x;animal.targetY=post.y;animal.vx=0;animal.vy=0;}
+    return;
+  }
+  // Ao desmaiar, animais comuns deixam o alvo e se afastam; monstros continuam atacando.
+  if(player&&definition.aggression!=='monster'&&context.isDownedPlayer?.(player.item)){
+    if(animal.provokedBy===player.item.id){animal.provokedUntil=0;animal.provokedBy=null;}
+    const threat=player.item.position||player.item;
+    const dx=animal.x-threat.x,dy=animal.y-threat.y,length=Math.hypot(dx,dy)||1;
+    animal.state='fugindo';animal.fleeUntil=context.now+3600;
+    animal.targetX=Math.max(1,Math.min(context.worldSize-1,animal.x+dx/length*6));
+    animal.targetY=Math.max(1,Math.min(context.worldSize-1,animal.y+dy/length*6));
     return;
   }
   if(player){
@@ -583,7 +593,7 @@ function chooseBehavior(animal, definition, context, events) {
 }
 
 export function stepWildlifePopulation(population, {dimensionId='surface', players=[], now=Date.now(), deltaSeconds=1/30,
-  night=false, hours=12, worldSize=1000, canOccupy=()=>true, isOccluded=()=>false, findWater=()=>null, windNoise=0,
+  night=false, hours=12, worldSize=1000, canOccupy=()=>true, isOccluded=()=>false, findWater=()=>null, windNoise=0, isDownedPlayer=()=>false,
   playerRadius=.25, maxActiveDistance=42, populationLimit=WILDLIFE_POPULATION_LIMIT, profile=null} = {}) {
   const animals=[...population.values()].filter(animal=>animal.dimensionId===dimensionId);
   const activePlayers=players.filter(player=>player.location==='clearing'&&(player.dimensionId||'surface')===dimensionId);
@@ -610,7 +620,7 @@ export function stepWildlifePopulation(population, {dimensionId='surface', playe
   };
   const groupMembers=new Map();
   for(const animal of animals){const members=groupMembers.get(animal.groupId)||[];members.push(animal);groupMembers.set(animal.groupId,members);}
-  const context={animals:activeAnimals,population,players:activePlayers,playerRadius,now,worldSize,night,hours,windNoise,
+  const context={animals:activeAnimals,population,players:activePlayers,playerRadius,now,worldSize,night,hours,windNoise,isDownedPlayer,
     cellSize,nearbyGrid,nearbyAnimals,groupMembers,
     canOccupy:profileStats?(...args)=>{profileStats.canOccupyCalls=(profileStats.canOccupyCalls||0)+1;return canOccupy(...args);}:canOccupy,
     isOccluded:profileStats?(...args)=>{profileStats.isOccludedCalls=(profileStats.isOccludedCalls||0)+1;return isOccluded(...args);}:isOccluded,

@@ -28,7 +28,7 @@
  },
  "anims": {
   "parado": {
-   "frames": 6,
+   "frames": 8,
    "fps": 4,
    "loop": true
   },
@@ -41,10 +41,10 @@
    "frames": 8,
    "fps": 12,
    "loop": false,
-   "golpe_quadro": 3
+   "golpe_quadro": 4
   },
   "morrer": {
-   "frames": 8,
+   "frames": 10,
    "fps": 12,
    "loop": false
   }
@@ -127,5 +127,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "aranha tetradactila em dois grupos alternados de quatro; patas em quatro segmentos afinados, patas com apoio por fases; po cinza-areia e olhos vermelhos; alfa binario; sombra com meia-tinta (xadrez de pixels) e nucleo solido."
+ "nota": "aranha magra em 2 partes (cefalotorax e abdomen), 8 patas em 2 segmentos, po cinza-areia e olhos vermelhos; alfa binario; sombra com meia-tinta (xadrez de pixels) e nucleo solido."
 }

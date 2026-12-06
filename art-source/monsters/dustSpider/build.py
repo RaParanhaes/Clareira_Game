@@ -5,8 +5,8 @@ Escala FISICA do personagem A7 (43,92 px/m na celula 96), sem autofit: extensao 
 jogador), menor que a gosma-de-musgo. Sem espelho: a luz da biblioteca e assimetrica.
 
 Render: 4 direcoes radiais (SE, NE, SO, NO). O corpo inteiro gira com a direcao (olhos na frente).
-Animacoes: parado 6 (respira), andar 8 (tetradactila com passos escalonados), atacar 8 (3 antecipacao, golpe
-no quadro 4, 4 recuperacao), morrer 8 (tomba e recolhe as patas).
+Animacoes: parado 4 (respira), andar 6 (passada alternada em tripe), atacar 4 (bote com as patas dianteiras,
+golpe no quadro 2), morrer 6 (vira de costas e encolhe as patas).
 Saida: uma folha crua por animacao (linhas = direcoes na ordem de RADIAL4, colunas = quadros) em OUTDIR, e
 spec.json ao lado deste arquivo.
 
@@ -163,7 +163,6 @@ for i, (c, r) in enumerate(OLHOS):
 ANCORAS = [-0.10, -0.07, -0.03, 0.00]                  # posicao em Y das 4 insercoes no cefalotorax
 ESPALHO = [-0.13, -0.05, 0.04, 0.12]                  # deslocamento em Y do pe em relacao a insercao
 k = 0
-ordem_grupo = {"A": 0, "B": 0}
 for lado in (-1, 1):
     for i in range(4):
         ya, sp = ANCORAS[i], ESPALHO[i]
@@ -172,13 +171,10 @@ for lado in (-1, 1):
         J = (lado * 0.17, ya + 0.5 * sp, 0.11)
         TARS = (lado * 0.26, ya + 0.92 * sp, 0.045)
         P = (lado * 0.29, ya + 1.15 * sp, 0.012)
-        grupo = "A" if (lado == -1 and i in (0, 2)) or (lado == 1 and i in (1, 3)) else "B"
-        inicio_passo = (5 if grupo == "A" else 1) + ordem_grupo[grupo]
-        ordem_grupo[grupo] += 1
-        PERNAS.append(dict(A=A, C=C, J=J, T=TARS, P=P, lado=lado, dianteira=i < 2, desfase=i % 2,
-                           grupo=grupo, inicio_passo=inicio_passo % 8))
-        segmentos = (("coxa", A, C, 0.025, 0.020), ("femur", C, J, 0.025, 0.018),
-                     ("tibia", J, TARS, 0.018, 0.010), ("tarso", TARS, P, 0.010, 0.008))
+        PERNAS.append(dict(A=A, C=C, J=J, T=TARS, P=P, lado=lado, dianteira=i < 2,
+                           grupo="A" if (lado == -1 and i in (0, 2)) or (lado == 1 and i in (1, 3)) else "B"))
+        segmentos = (("coxa", A, C, 0.022, 0.018), ("femur", C, J, 0.022, 0.016),
+                     ("tibia", J, TARS, 0.016, 0.008), ("tarso", TARS, P, 0.008, 0.006))
         for nome, a, b, ra, rb in segmentos:
             malha = tubo(a, b, ra, 12, rb)
             add("perna%d_%s" % (k, nome), "corpo", "perna", 10 + k, malha, "perna", perna=k, segmento=nome)
@@ -202,34 +198,33 @@ def Ry_em(a, p):
     return T(p) @ Matrix.Rotation(a, 4, "Y") @ T((-p[0], -p[1], -p[2]))
 
 
-ANIMS = {"parado": (6, 4, True), "andar": (8, 12, True), "atacar": (8, 12, False), "morrer": (8, 12, False)}
+ANIMS = {"parado": (8, 4, True), "andar": (8, 12, True), "atacar": (8, 12, False), "morrer": (10, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 3}
-FLEXAO_MORTE = [0.0, 0.30, 0.62, 0.95, 1.22, 1.30, 1.30, 1.30]
-VIRAR_MORTE = [0.0, 0.18, 0.48, 0.92, 1.36, 1.60, 1.658, 1.658]
+GOLPE_QUADRO = {"atacar": 4}
+FLEXAO_MORTE = [0.0, 0.35, 0.55, 0.75, 0.95, 1.10, 1.20, 1.22, 1.22, 1.22]
+VIRAR_MORTE = [0.0, 0.12, 0.30, 0.58, 0.88, 1.18, 1.42, 1.58, 1.658, 1.658]
 PIVO_MORTE = (0.0, 0.0, 0.09)
 
 
 def local_corpo(anim, f):
     if anim == "parado":
-        z = 1.0 + 0.005 * math.sin(2 * math.pi * f / 6)
+        z = 1.0 + 0.005 * math.sin(2 * math.pi * f / 8)
         return Matrix.Diagonal(Vector((1 / math.sqrt(z), 1 / math.sqrt(z), z, 1)))
     if anim == "andar":
         return T((0, 0, [0.0, 0.002, 0.004, 0.0, 0.0, 0.002, 0.004, 0.0][f]))
     if anim == "atacar":
-        return T((0, [0.0, 0.01, 0.02, -0.07, -0.04, -0.02, 0.0, 0.0][f], [0,0,-0.01,0,0.015,0,0,0][f]))
+        return T((0, [0.0, 0.01, 0.02, 0.0, -0.04, -0.07, -0.04, 0.0][f], [0,0,-0.01,0,0.015,0,0,0][f]))
     return Matrix.Identity(4)                          # morrer: so o giro global
 
 
 def angulo_perna(p, anim, f):
-    """Passada tetradactila, ligeiramente escalonada entre patas do mesmo grupo."""
+    """Giro limitado da coxa; a marcha em grupos evita abrir todas as patas juntas."""
     if anim == "andar":
-        phase = (f - p["inicio_passo"]) % 8
-        if phase in (0, 1, 2):
-            return math.radians(18) * (0.35 if phase in (0, 2) else 0.70)
-        return 0.0
+        swing = (f in (5, 6, 7)) if p["grupo"] == "A" else (f in (1, 2, 3))
+        k = (f - (5 if p["grupo"] == "A" else 1)) % 8
+        return math.radians(12) * (math.sin(math.pi * k / 3) if swing else math.cos(math.pi * f / 4))
     if anim == "atacar" and p["dianteira"]:
-        vals = [0.12, 0.45, 0.61, -0.45, -0.20, -0.08, 0.0, 0.0]
+        vals = [0.12, 0.45, 0.61, 0.35, -0.45, -0.20, 0.0, 0.0]
         return vals[f] * (1 if p["lado"] > 0 else 0.8)
     if anim == "morrer":
         return -p["lado"] * FLEXAO_MORTE[f]
@@ -253,10 +248,10 @@ def matrizes(anim, f):
         else:
             leg = PERNAS[p["perna"]]
             base = Rz_em(angulo_perna(leg, anim, f), leg["A"])
-            fase_passo = (f - leg["inicio_passo"]) % 8
-            joint = (math.radians(25) if anim == "andar" and fase_passo == 1 else 0.0)
+            joint = (math.radians(25) if anim == "andar" and
+                     ((leg["grupo"] == "A" and f == 6) or (leg["grupo"] == "B" and f == 2)) else 0.0)
             if anim == "atacar" and leg["dianteira"]:
-                joint += math.radians(35 if f <= 2 else -10 if f == 3 else 0)
+                joint += math.radians(35 if f <= 2 else -10 if f in (3, 4) else 0)
             if anim == "morrer":
                 joint += FLEXAO_MORTE[f]
             femur = base @ Rz_em(joint, leg["C"])
@@ -264,13 +259,10 @@ def matrizes(anim, f):
             tarso = tibia @ Rz_em(-joint * 0.35, leg["T"])
             lift = drift = 0.0
             if anim == "andar":
-                if fase_passo in (0, 1, 2):
-                    lift = (0.025, 0.095, 0.025)[fase_passo]
-                    drift = -0.03 + 0.03 * fase_passo
-                else:
-                    lift = 0.0
-                    # Apoio: a ponta permanece na mesma marca ate o proximo passo.
-                    drift = 0.03
+                lift_seq = ([0,0,0,0,0,0.015,0.03,0.015] if leg["grupo"] == "A" else
+                            [0,0.015,0.03,0.015,0,0,0,0])
+                lift = lift_seq[f]
+                drift = [0.03,0.02,0,-0.02,-0.03,-0.02,0,0.02][f]
             elif anim == "atacar" and leg["dianteira"]:
                 lift = [0,0,0,0.015,0.015,0.008,0,0][f]
             if p.get("segmento") in ("coxa", "femur"):
@@ -407,7 +399,7 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
                       **({"golpe_quadro": GOLPE_QUADRO[a]} if a in GOLPE_QUADRO else {})} for a in ANIMS},
         "paleta": sorted([list(c) for c in ESTILO.paleta]),
         "paleta_max": PP.PALETA_MAX,
-        "nota": "aranha tetradactila em dois grupos alternados de quatro; patas em quatro segmentos afinados, patas com apoio por fases; po cinza-areia e olhos "
+        "nota": "aranha magra em 2 partes (cefalotorax e abdomen), 8 patas em 2 segmentos, po cinza-areia e olhos "
                 "vermelhos; alfa binario; sombra com meia-tinta (xadrez de pixels) e nucleo solido.",
     }
     with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as fh:

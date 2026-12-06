@@ -7,6 +7,12 @@ export function isInteractiveKeyboardTarget(target) {
   return Boolean(target.closest?.(INTERACTIVE_ROLES));
 }
 
+// Com um botão focado, só Enter, Espaço e Tab continuam com o controle (ativar ou navegar).
+// Letras e números seguem para os atalhos do mundo (I, N, E, 1–9...).
+export function controlOwnsKey(event) {
+  return event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar' || event.key === 'Tab';
+}
+
 // Text fields retain their native keys; ordinary game buttons must not trap WASD.
 export function isTextEntryTarget(target) {
   if (!target) return false;

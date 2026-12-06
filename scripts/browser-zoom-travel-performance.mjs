@@ -43,9 +43,7 @@ try{
   }
   await page.screenshot({path:`${output}/${name}-zoom70.png`});
   for(const [target,label]of [['breu','Breu'],['surface','Bosque']]){
-   const menu=page.locator('.mobile-menu-toggle');
-   if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
-   await page.evaluate(()=>{document.querySelector('.dimension-travel').open=true;});
+   await page.evaluate(()=>{document.querySelector('#caderno-toggle').click();document.querySelector('#caderno-tab-mapa').click();});
    const button=page.locator(`#dimension-destinations button[data-dimension-id="${target}"]`);
    await page.waitForFunction(id=>[...document.querySelectorAll('#dimension-destinations button')].some(b=>b.dataset.dimensionId===id&&!b.disabled),target,{timeout:90000});
    const before=await snapshot(),started=Date.now();await button.click();

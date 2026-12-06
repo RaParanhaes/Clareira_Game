@@ -70,7 +70,6 @@ attachDialogDrag(document);
 const SVG_NS='http://www.w3.org/2000/svg';
 import { isCabin } from './cabin-access.mjs';
 import { AXE_TOOL_IDS, AXE_TOOL_SPECS, PICKAXE_TOOL_IDS, PICKAXE_TOOL_SPECS, axeToolFor, pickaxeToolFor } from './tool-progression.mjs';
-import { createDraggableHud } from './draggable-hud.mjs';
 import { createDoorTriggerState, stepDoorTrigger, DOOR_LOCK_MS, DOOR_TRIGGER_RADIUS } from './door-proximity.mjs';
 import { createBottomStackMeasure, createConversaHud, createLocalHud, createTouchStackMeasure } from './hud-ui.mjs';
 import { climaLinha } from './hud.mjs';

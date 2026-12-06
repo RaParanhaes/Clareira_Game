@@ -14,6 +14,7 @@ import { createDatabasePool } from './pool.mjs';
 import { createPostgresStore } from './store.mjs';
 import { createStaffManagementStore } from './staff-management.mjs';
 import { createRoomChestStore } from './room-chest-store.mjs';
+import { createJsonLairClaimStore, createLairClaimStore } from './lair-claim-store.mjs';
 import { createJsonCampfireStore, createJsonWorldStore } from '../scripts/world-store.mjs';
 import { createJsonPlayerLocationStore } from '../scripts/player-location-store.mjs';
 import { createJsonDimensionStore } from '../scripts/dimension-store.mjs';
@@ -75,6 +76,7 @@ export function createStorageAdapter({
     const interactions = createJsonInteractionStore(directory);
     return {
       accounts,
+      lairClaims: createJsonLairClaimStore(directory),
       ...interactions,
       ...createJsonObjectStore(directory),
       ...createJsonWorldStore(directory),
@@ -123,7 +125,8 @@ export function createStorageAdapter({
           });
         }
         const wallet = await accounts.creditWallet(accountId, amount);
-        await saveAccountProgress(directory, accountId, inventory);
+        try { await saveAccountProgress(directory, accountId, inventory); }
+        catch (error) { await accounts.debitWallet(accountId, amount).catch(() => {}); throw error; }
         return wallet;
       },
       getVillageJobReplay: async (profileId, runId) => {
@@ -175,6 +178,7 @@ export function createStorageAdapter({
     ...createPropertyMarketStatisticsStore(pool),
     staffManagement: createStaffManagementStore(pool),
     roomChests: createRoomChestStore(pool),
+    lairClaims: createLairClaimStore(pool),
     ready: async () => {
       const { rows } = await pool.query("SELECT max(version) AS version, to_regclass('village_job_completions') AS jobs_table FROM schema_migrations");
       if (Number(rows[0]?.version) < 39 || !rows[0]?.jobs_table) throw new Error('Aplique todas as migrações PostgreSQL antes de iniciar o jogo.');

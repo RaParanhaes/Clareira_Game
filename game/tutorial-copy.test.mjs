@@ -5,14 +5,14 @@ import { isTouchInput, TOUCH_INPUT_QUERY } from './input-mode.mjs';
 
 const everyText = steps => Object.values(steps).flatMap(([, title, text]) => [title, text]);
 
-test('a lição 3 aponta para Jogador > Aparência do personagem, nunca para Configurações', () => {
+test('a lição 3 aponta para o Caderno e a aba Personagem, nunca para Configurações ou Jogador', () => {
   for (const touch of [false, true]) {
     const [, , text] = arrivalTutorialSteps({ touch }).appearance;
-    assert.match(text, /Jogador/);
-    assert.match(text, /Aparência do personagem/);
-    assert.doesNotMatch(text, /Configurações/);
+    assert.match(text, /Caderno/);
+    assert.match(text, /Personagem/);
+    assert.doesNotMatch(text, /Configurações|Jogador/);
   }
-  assert.match(arrivalTutorialSteps({ touch: true }).appearance[2], /Menu/);
+  assert.match(arrivalTutorialSteps({ touch: true }).appearance[2], /Toque em Caderno/);
 });
 
 test('com toque, as lições falam em tocar no chão e não em teclas nem em clique', () => {

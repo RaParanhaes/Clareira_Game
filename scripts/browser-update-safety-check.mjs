@@ -131,7 +131,7 @@ try {
     'the player position survives the automatic refresh');
 
   const beforeDimension = await page.evaluate(() => window.inspectGame().dimensionId);
-  await page.locator('.dimension-travel summary').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   const destination = page.locator('#dimension-destinations button:not(:disabled)').first();
   await destination.waitFor({ state: 'visible' });
   const destinationTitle = await destination.evaluate(button => button.textContent.match(/^↗ (.*?) · /)?.[1]);
@@ -148,7 +148,7 @@ try {
   assert.ok(afterDimension.loadedWorldChunkRange.includes(afterDimension.dimensionId),
     'the selected dimension prepares its world chunks before showing the scene');
 
-  await page.locator('.dimension-travel summary').click();
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-mapa').click();
   await page.locator('#dimension-destinations button').filter({ hasText: 'Bosque das Brasas' }).click();
   await page.waitForFunction(() => window.inspectGame().dimensionId === 'surface'
     && !document.querySelector('#scene-loading').hidden);

@@ -137,7 +137,7 @@ test('controles focados conservam a ativação nativa pela barra de espaço', as
   const keydown = main.match(/window\.addEventListener\('keydown', event => \{([\s\S]*?)\n\}\);/u)?.[1];
   assert.ok(keydown, 'o cliente registra o teclado do jogo');
   const interactiveCheck = keydown.indexOf('const interactive = isInteractiveKeyboardTarget(event.target)');
-  const interactiveGuard = keydown.indexOf('if (movementKey ? !canHandleMovementKey(event) : interactive) return;');
+  const interactiveGuard = keydown.indexOf('if (movementKey ? !canHandleMovementKey(event) : (interactive && controlOwnsKey(event))) return;');
   const preventDefault = keydown.indexOf('event.preventDefault()', interactiveGuard);
   assert.ok(interactiveCheck >= 0 && interactiveCheck < interactiveGuard && interactiveGuard < preventDefault,
     'o controle focado deve sair do handler antes de cancelar a tecla');
@@ -171,4 +171,10 @@ test('physical movement keys survive Shift, Caps Lock and layout changes between
   assert.equal(movementKeyForEvent({key:'Shift',code:'ShiftRight'}),'Shift');
   assert.equal(movementKeyForEvent({key:'A',code:''}),'a','synthetic/older keyboards retain a key fallback');
   assert.equal(movementKeyForEvent({key:'i',code:'KeyI'}),null,'non-movement shortcuts remain separate');
+});
+
+test('com um botão focado, só Enter, Espaço e Tab ficam com o controle; letras e números vão ao mundo', async () => {
+  const { controlOwnsKey } = await import('./input.mjs');
+  for (const key of ['Enter', ' ', 'Spacebar', 'Tab']) assert.equal(controlOwnsKey({ key }), true, key);
+  for (const key of ['i', 'I', 'n', 'N', 'e', 'F1', '1', 'Escape']) assert.equal(controlOwnsKey({ key }), false, key);
 });

@@ -97,6 +97,7 @@ O grafo do código fica em `graphify-out/` (local, fora do Git). Antes de ler ar
 - Os números de linha do grafo valem só depois de uma atualização. Se mexeu em arquivos, confira a linha com `sed -n` antes de citar.
 - Atualizar o grafo é decisão do dono ou de quem fez a entrega; não atualize sem pedido, porque o custo de documentação passa por modelo.
 - O grafo não substitui o teste: ele ajuda a localizar, e a validação continua sendo a da seção 7.
+- Quando usar cada comando e o fluxo antes e depois de uma mudança: `docs/infra/grafo-guia.md`.
 
 ## Histórico desta versão
 

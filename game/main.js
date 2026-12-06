@@ -1168,6 +1168,7 @@ const loadingPercent = document.querySelector('#loading-percent');
 const loadingReload = document.querySelector('#loading-reload');
 const INITIAL_LOADING_COMPLETE_HOLD_MS = 1000;
 const INITIAL_LOADING_MINI_FILL_MS = 420;
+const INITIAL_LOADING_PREPARATION_LIMIT_MS = 30_000;
 const loadingMiniStep = document.querySelector('[data-loading-step="current"]');
 window.__clareiraStopInitialProgress?.();
 window.__clareiraMainLoadingProgressReady = true;
@@ -1812,12 +1813,16 @@ function fadeOutSceneLoading() {
 // A ready scene must not stay behind the overlay forever: if a reveal step never
 // settles, release the overlay and the controls together after this limit.
 let activeReveal = null;
+let overlayReleaseWarningGeneration = null;
 const overlayRelease = createOverlayReleaseGuard({
   limitMs: 4000,
   onRelease: ({ limitMs }) => {
     if (!sceneReady || loadingScreen.hidden) return;
-    console.warn(`[clareira] overlay de carga ainda visível ${limitMs} ms após a cena ficar pronta; liberando controles.`,
-      { phase: loadingScreen.dataset.phase, context: loadingScreen.dataset.context, stage: loadingScreen.dataset.loadingStage || null });
+    if (overlayReleaseWarningGeneration !== loadingGeneration) {
+      console.warn(`[clareira] overlay de carga ainda visível ${limitMs} ms após a cena ficar pronta; verificando a etapa de preparo.`,
+        { phase: loadingScreen.dataset.phase, context: loadingScreen.dataset.context, stage: loadingScreen.dataset.loadingStage || null });
+      overlayReleaseWarningGeneration = loadingGeneration;
+    }
     // Same finalization as the normal reveal, run at most once for this generation.
     if (activeReveal?.generation === loadingGeneration) activeReveal.force();
     else hideSceneLoading();
@@ -1851,6 +1856,7 @@ function revealLoadedScene() {
   lastFrame = 0; accumulator = 0; lastCameraFrame = 0;
   resizeCanvas(); draw(1);
   const generation = loadingGeneration;
+  const initialPreparationStartedAt = performance.now();
   let initialCompletionSeen = false;
   const revealFinish = initialCompletion => {
     if (!sceneReady || generation !== loadingGeneration) return;
@@ -1888,17 +1894,31 @@ function revealLoadedScene() {
     generation,
     force: () => {
       if (revealOnce.finished || !sceneReady || generation !== loadingGeneration) return;
+      const firstWorldStillPreparing = loadingScreen.dataset.context === 'login'
+        && !(initialSceneRevealed && !firstWorldLoadAfterGate)
+        && !initialLoadingReadyForCompletion();
+      if (firstWorldStillPreparing) {
+        if (loadingScreen.dataset.phase === 'error') return;
+        if (performance.now() - initialPreparationStartedAt >= INITIAL_LOADING_PREPARATION_LIMIT_MS) {
+          showLoadingFailure('A preparação da Clareira está demorando. Você pode tentar novamente sem sair da sessão.');
+          return;
+        }
+        // A drawable scene can precede the cache/task gate. Keep input locked and
+        // retry the watchdog for a bounded time; then offer the existing retry UI.
+        overlayRelease.arm();
+        return;
+      }
       finishStuckReveal({ transition: roomTransition, reveal: revealOnce, initialCompletion: initialCompletionSeen || markInitialLoadingComplete() });
     },
   };
   requestAnimationFrame(function revealReadyFrame() {
-    if (!sceneReady || generation !== loadingGeneration) return;
+    if (!sceneReady || generation !== loadingGeneration || loadingScreen.dataset.phase === 'error') return;
     if(!draw(1)){requestAnimationFrame(revealReadyFrame);return;}
     loadingProgress?.complete('first-frame');
     const finish=()=>{
-      if(!sceneReady||generation!==loadingGeneration||revealOnce.finished)return;
-      // The first world waits here until its preparation really finishes. The overlay
-      // guard (4 s) still releases the scene if preparation never settles.
+      if(!sceneReady||generation!==loadingGeneration||revealOnce.finished||loadingScreen.dataset.phase==='error')return;
+      // The first world stays covered until initial preparation finishes; the
+      // watchdog offers a retry if cache, tasks, or lighting stay pending too long.
       if(loadingScreen.dataset.context==='login'&&!(initialSceneRevealed&&!firstWorldLoadAfterGate)&&!initialLoadingReadyForCompletion()){
         processLightmapQueue(5,2048);
         requestAnimationFrame(finish);

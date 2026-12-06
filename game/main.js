@@ -36,6 +36,7 @@ import { FALLEN_TREE_HALF_LENGTH, FALLEN_TREE_HEIGHT, FALLEN_TREE_RADIUS } from 
 import { assetScenesFor, createAssetLoader } from './content-assets.mjs';
 import { furnitureVisual,furnitureUse,roomFurnitureBedOccupantDepth,roomFurnitureDepthAnchor,roomFurnitureDrawLayers,roomFurnitureFootprintRadius,roomFurnitureRadius } from './furniture.mjs';
 import { compareSceneDepth } from './depth-order.mjs';
+import { LAIR_CHEST_PATH_RADIUS, drawLairChest, drawLairMouthLayer, findLairChestAtPoint, findNearestLairChest, lairPromptText, lairSceneThings, lairStatusText } from './lair-art.mjs';
 import { contentById } from './content-catalog.mjs';
 import { MEDIEVAL_FURNITURE, MEDIEVAL_FURNITURE_CATEGORIES } from './medieval-furniture.mjs';
 import { mergeQueuedState } from './state-inbox.mjs';
@@ -56,15 +57,21 @@ import { buildingAvatarDepthAnchor, buildingExteriorAvatarDepthAnchor, buildingC
 import { VILLAGE_BUILDINGS, RECEPTION_BUILDING, villageBuildingsInBounds } from './village-buildings.mjs';
 import { nearestPlaceService, placeServicePoints, placeServiceAllowsAction, CABIN_EXTERIOR_SERVICES } from './place-services.mjs';
 import { createPanelController } from './panel-controller.mjs';
+import { CADERNO_TABS, applyCadernoTab, appearancePreviewState, confirmationKeyAction, edgeTab, escAction, getLastTab, isCadernoTab, nextTab, setLastTab, tabForShortcut } from './caderno.mjs';
 import { discoverWorldMapCells, mergeWorldMapExploration, isWorldMapCellKnown, worldMapCellIndex, worldMapExplorationLabel, zoomWorldMapAround, preloadWorldMapCaches } from './world-map.mjs';
+import { chunkKeyFor, shouldRedrawMiniMap, shouldFlashMiniMapUpdate, miniMapViewFor, miniMapCellKeyFor, playerMarkerOffset, miniMapMarkerScreenPosition, MINI_MAP_UPDATING_MS, MINI_MAP_UPDATING_LABEL, miniMapVisibleCells, MINI_MAP_DETAIL_MIN_SCALE } from './mini-map-refresh.mjs';
 import { createPlacePanel } from './place-panel.mjs';
+import { createVillageJobHud } from './village-jobs-view.mjs';
+import { drawVillageJobMark, villageJobMarkThing } from './village-jobs-render.mjs';
+import { VILLAGE_JOB_POINTS } from './village-jobs.mjs';
+import { villageJobsPacketSnapshot } from './village-jobs-client.mjs';
 import { attachDialogDrag } from './dialog-drag.mjs';
 attachDialogDrag(document);
 const SVG_NS='http://www.w3.org/2000/svg';
-function svgIcon(id){const svg=document.createElementNS(SVG_NS,'svg');svg.setAttribute('class','ico');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');const use=document.createElementNS(SVG_NS,'use');use.setAttribute('href',`#${id}`);svg.append(use);return svg;}
 import { isCabin } from './cabin-access.mjs';
 import { AXE_TOOL_IDS, AXE_TOOL_SPECS, PICKAXE_TOOL_IDS, PICKAXE_TOOL_SPECS, axeToolFor, pickaxeToolFor } from './tool-progression.mjs';
-import { createDraggableHud } from './draggable-hud.mjs';
+import { createBottomStackMeasure, createConversaHud, createLocalHud, createTouchStackMeasure } from './hud-ui.mjs';
+import { climaLinha } from './hud.mjs';
 const geometryCache = createGeometryCache();
 const canopyGeometryCache=createGeometryCache(16);
 const resourceGeometryCache = createGeometryCache(64);
@@ -120,7 +127,7 @@ import {
 } from './world.mjs';
 import { advanceFacingDirection, getAvatarFacing, getAvatarPose, getFacingFromMotion, getFacingIntent, getLocalAvatarView } from './avatar.mjs';
 import { limitChatInput, normalizeChatMessage, wrapChatMessage } from './chat.mjs';
-import { clearHeldInputs, getWorldInput, isInteractiveKeyboardTarget, isTextEntryTarget, movementKeyForEvent, canHandleMovementKey } from './input.mjs';
+import { clearHeldInputs, controlOwnsKey, getWorldInput, isInteractiveKeyboardTarget, isTextEntryTarget, movementKeyForEvent, canHandleMovementKey } from './input.mjs';
 import { appendPositionSample, interpolatePosition } from './interpolation.mjs';
 import { advanceRemotePlayback, createRemotePlayback, observeRemoteSnapshot } from './remote-interpolation.mjs';
 import { getCollisionFeedbackFrame, updateCollisionFeedback } from './collision-feedback.mjs';
@@ -135,6 +142,7 @@ import { decayRenderCorrection, reconcilePrediction, renderCorrectionOffset, sho
 import { createSceneArt } from './scene-art.mjs';
 import {centerWorldMapOn,drawWorldMap,hitTestWorldMapMarker,mapMarkers,screenToWorldMap,visibleWorldMapMarkers,worldMapTransform,worldMapDetailBounds,worldMapDetailTiles,WORLD_MAP_MAX_ZOOM} from './world-map.mjs';
 import {AVATAR_SPRITE_SPEC,AVATAR_SPRITE_WORLD_SCALE,advanceAvatarSpritePhase,drawAvatarSprite,getAvatarComposition,getAvatarSpriteVariant,preloadAvatarAnimationActions,preloadAvatarIdle,preloadAvatarSprites,selectAvatarFrame,setAvatarSpritesReadyListener} from './avatar-sprites.mjs';
+import {isPaperdollEnabled,paperdollGaitCycleDistance,preloadPaperdoll,setPaperdollReadyListener,tryDrawPaperdollAvatar} from './character/paperdoll-runtime.mjs';
 import {advanceAvatarMotion} from './avatar-motion.mjs';
 import {canvasAvatarCacheStats,drawCanvasAvatar} from './canvas-avatar.mjs';
 import { WILDLIFE_BY_ID, wildlifeCollisionBodies, canObserveWildlifeShelter } from './wildlife.mjs';
@@ -151,7 +159,7 @@ import { ENTRY_COPY_VARIANTS, getDailyEntryCopy } from './entry-copy.mjs';
 import { windDescriptionAt, windDirectionAt, windStrengthAt, windSwayAt, setWeatherWind } from './wind.mjs';
 import { WATER_BANK_WIDTH, WATER_WADING_DEPTH, waterBankDepthAt, waterStateAt, waterSurfaceBankDepthAt, waterSurfaceDepthAt, waterwayRoutesForDimension } from './waterways.mjs';
 import { getGameDayState } from './day-night.mjs';
-import { gameDateTimeLabel } from './game-calendar.mjs';
+import { gameClockLabel, gameDateTimeLabel } from './game-calendar.mjs';
 import { dailyWeatherAt, moonAt, weatherLabel, windLevelAt, windLabel } from './game-weather.mjs';
 import { applySkyToDay, effectiveWeatherAt, skyTimestamp } from './world-overrides.mjs';
 import { createStaffSky } from './staff-sky-ui.mjs';
@@ -179,13 +187,12 @@ try {
   }
 } catch {}
 const ui = {
-  gold: document.querySelector('#gold-count'), silver: document.querySelector('#silver-count'), bronze: document.querySelector('#bronze-count'),
-  bagGold: document.querySelector('#bag-gold-count'), bagSilver: document.querySelector('#bag-silver-count'), bagBronze: document.querySelector('#bag-bronze-count'),
+  cadernoGold: document.querySelector('#caderno-gold-count'), cadernoSilver: document.querySelector('#caderno-silver-count'), cadernoBronze: document.querySelector('#caderno-bronze-count'), cadernoPlayer: document.querySelector('#caderno-player-line'),
   dot: document.querySelector('#connection-dot'), connection: document.querySelector('#connection-label'),
   players: document.querySelector('#player-count'), name: document.querySelector('#player-name'), nameLabel: document.querySelector('.name-label'),
   toolStatus: document.querySelector('#tool-status'),
-  quickbar: document.querySelector('#quickbar'), inventoryDialog: document.querySelector('#inventory-dialog'), inventoryToggle: document.querySelector('#inventory-toggle'),
-  inventoryClose: document.querySelector('#inventory-close'), progressionBadge: document.querySelector('#progression-points-badge'), inventoryGrid: document.querySelector('#inventory-grid'), inventoryQuickGrid: document.querySelector('#inventory-quick-grid'), inventoryPages: document.querySelector('#inventory-pages'), inventoryCapacity: document.querySelector('#inventory-capacity'), attributePoints: document.querySelector('#attribute-points'), attributeList: document.querySelector('#attribute-list'), skillPoints: document.querySelector('#skill-points'), skillList: document.querySelector('#skill-list'),
+  quickbar: document.querySelector('#quickbar'), inventoryPanel: document.querySelector('#caderno-panel-mochila'),
+  inventoryGrid: document.querySelector('#inventory-grid'), inventoryQuickGrid: document.querySelector('#inventory-quick-grid'), inventoryPages: document.querySelector('#inventory-pages'), inventoryCapacity: document.querySelector('#inventory-capacity'), attributePoints: document.querySelector('#attribute-points'), attributeList: document.querySelector('#attribute-list'), skillPoints: document.querySelector('#skill-points'), skillList: document.querySelector('#skill-list'),
   inventoryDetailIcon: document.querySelector('#inventory-detail-image'), inventoryDetailName: document.querySelector('#inventory-detail-name'), inventoryDetailMeta: document.querySelector('#inventory-detail-meta'), inventoryDetailUse: document.querySelector('#inventory-detail-use'), inventoryEquip: document.querySelector('#inventory-equip'), inventoryEquipment: document.querySelector('#inventory-equipment'),
   objective: document.querySelector('#objective-text'), toast: document.querySelector('#toast'), sound: document.querySelector('#sound-toggle'), authSound: document.querySelector('#auth-sound-toggle'),
   chatForm: document.querySelector('#chat-form'), chatText: document.querySelector('#chat-text'), chatStatus: document.querySelector('#chat-status'),
@@ -203,12 +210,18 @@ const ui = {
   contextAction: document.querySelector('[data-action="context"]'),
   lodgingDialog: document.querySelector('#lodging-dialog'), lodgingOptions: document.querySelector('#lodging-options'),
   lodgingStatus: document.querySelector('#lodging-status'),
-  worldMapToggle: document.querySelector('#world-map-toggle'),
 };
 
-ui.worldMapToggle.hidden=true;
-const mapUi={dialog:document.querySelector('#world-map-dialog'),canvas:document.querySelector('#world-map-canvas'),miniMap:document.querySelector('#mini-map-toggle'),miniCanvas:document.querySelector('#mini-map-canvas'),miniStatus:document.querySelector('#mini-map-exploration-status'),revealAll:document.querySelector('#world-map-reveal-all'),search:document.querySelector('#world-map-search'),dimension:document.querySelector('#world-map-dimension'),results:document.querySelector('#world-map-results'),placeName:document.querySelector('#world-map-place-name'),placeMeta:document.querySelector('#world-map-place-meta'),placeCoords:document.querySelector('#world-map-place-coords'),go:document.querySelector('#world-map-go'),teleport:document.querySelector('#world-map-teleport'),teleportNote:document.querySelector('#world-map-teleport-note'),status:document.querySelector('#world-map-status')};
+const mapUi={panel:document.querySelector('#caderno-panel-mapa'),frame:document.querySelector('#caderno-panel-mapa .world-map-frame'),aviso:document.querySelector('#caderno-mapa-aviso'),canvas:document.querySelector('#world-map-canvas'),miniMap:document.querySelector('#mini-map-toggle'),miniCanvas:document.querySelector('#mini-map-canvas'),playerMarker:document.querySelector('#mini-map-player-marker'),miniStatus:document.querySelector('#mini-map-exploration-status'),revealAll:document.querySelector('#world-map-reveal-all'),search:document.querySelector('#world-map-search'),dimension:document.querySelector('#world-map-dimension'),results:document.querySelector('#world-map-results'),placeName:document.querySelector('#world-map-place-name'),placeMeta:document.querySelector('#world-map-place-meta'),placeCoords:document.querySelector('#world-map-place-coords'),go:document.querySelector('#world-map-go'),teleport:document.querySelector('#world-map-teleport'),teleportNote:document.querySelector('#world-map-teleport-note'),status:document.querySelector('#world-map-status')};
 const arrivalUi={panel:document.querySelector('#arrival-tutorial'),step:document.querySelector('#arrival-tutorial-step'),title:document.querySelector('#arrival-tutorial-title'),text:document.querySelector('#arrival-tutorial-text'),next:document.querySelector('#arrival-tutorial-next'),skip:document.querySelector('#arrival-tutorial-skip')};
+const hudConversa=createConversaHud(document.querySelector('#hud-conversa'),{onFocusWorld:()=>canvas.focus({preventScroll:true})});
+const hudLocal=createLocalHud(document.querySelector('.hud-local'));
+const hudMiniNome=document.querySelector('#mini-map-nome');
+createTouchStackMeasure(document.querySelector('.mobile-input'));
+createBottomStackMeasure([document.querySelector('#craft-hint'), document.querySelector('#hud-conversa'), document.querySelector('#quickbar')]);
+document.querySelector('[data-touch-chat]')?.addEventListener('click', () => { clearMovement(); hudConversa.open({ focus: true }); });
+// O arrastar dos painéis saiu: a posição salva da versão anterior não tem mais uso.
+try{localStorage.removeItem('clareira:hud-layout:v1');}catch{}
 let arrivalTutorial=null,arrivalTravelPending=false,arrivalGuideAsked=false,arrivalDepartureAsked=false,arrivalTypingText='',arrivalLastDistance=Infinity,arrivalTutorialPhaseSeen='',arrivalPhaseStartedAt=0;
 const keys = new Set();
 const touchDirections = new Map();
@@ -344,6 +357,8 @@ let lastMovementAckDiagnosticAt=0,lastFrameGapDiagnosticAt=0,lastSendFailureDiag
 const worldMapExplorationByDimension=new Map();
 const worldMapGrid={worldSize:WORLD_SIZE,chunkSize:Math.ceil(WORLD_SIZE/48),columns:48,rows:48};
 let worldMapRevealAll=false,worldMapStatusNotice='',miniMapRedrawPending=false,miniMapRedrawAt=0,miniMapView={zoom:5,panX:0,panY:0};
+// Estado do último desenho do minimapa (null = ainda não desenhou ou ficou oculto). Ver mini-map-refresh.mjs.
+let miniMapState=null,miniMapDialogWasOpen=false,miniMapStatusTimer=0;
 let worldMapCanvasSize=null;
 let worldMapView={zoom:32,panX:0,panY:0};
 const worldMapFilters={trails:true,water:true,fires:true,places:true,resources:true,trees:true,grid:false};
@@ -362,9 +377,18 @@ let worldRoomBuildingId = null;
 let activeLodgingClaim = null;
 let activeLodgingLease = null;
 let lodgingClaims = [], lodgingLeases = [], propertyRequests = [], propertyRentalListings = [];
+let villageJobs = null;
+const villageJobHud = createVillageJobHud();
+// Mesma atualização para o pacote normal de estado e para o pacote avulso villageJobs.
+function applyVillageJobsSnapshot(snapshot) {
+  villageJobs = snapshot || null;
+  const jobNotice = villageJobHud.update(villageJobs);
+  if (jobNotice) announce(jobNotice, 4500);
+}
 let recurringLeasesAvailable = false;
 let worldRoomLodgingMode = null;
 let cabinKeys = [], issuedCabinKeys = [], cabinOccupancy = [], propertyListings = [];
+let lairs = [];
 const warmedCabinsNearby=new Set();
 let resourceContracts = [];
 let marketQuotes = {};
@@ -721,6 +745,8 @@ function updateVisibleWorldChunks() {
     };
     if (worldDimensionId === 'surface') {
       addStaticThing(CLEARING_HOME_THING);
+      // Marcas dos ofícios entram na fila de profundidade na própria posição, fora do cache da Recepção.
+      for (const jobPoint of VILLAGE_JOB_POINTS) addStaticThing(villageJobMarkThing(jobPoint));
       const receptionCanopy=buildingArchitecture(RECEPTION_BUILDING).canopy;
       if(receptionCanopy)addStaticThing({type:'building-canopy',x:receptionCanopy.right,y:receptionCanopy.bottom,
         canopy:receptionCanopy,building:RECEPTION_BUILDING});
@@ -1036,7 +1062,8 @@ function getCachedWorldMapOverview(dimensionId,definition){
       preloadWorldMapCaches(overview,document);requestMiniMapRedraw();
       if(pendingWorldMapOpen?.key===key){
         const pending=pendingWorldMapOpen;pendingWorldMapOpen=null;
-        if(worldDimensionId===dimensionId&&!panels.isOpen)openWorldMap(pending.options);
+        // O Caderno já está aberto na aba Mapa (openWorldMap não espera o cache): só desenha.
+        if(worldDimensionId===dimensionId&&cadernoTabVisible('mapa'))showWorldMapTab(pending.options);
       }
     }else requestAnimationFrame(pump);
   };
@@ -2060,6 +2087,7 @@ function prepareSceneAssets(scene, appearance, position=localPosition, dimension
       if(isCurrentLoad())progress.complete('avatar:idle');
     });
     const avatarAssets=preloadAvatarSprites(appearance).then(()=>{if(isCurrentLoad())progress.complete('avatar:sprites')});
+    if(isPaperdollEnabled())void preloadPaperdoll(appearance).catch(()=>{});
     // Emote/action frames are optional: decode them during the first load without blocking entry.
     if(initialWarmup&&!reducedMotion){
       const animationVariant=getAvatarSpriteVariant(appearance);
@@ -2306,6 +2334,11 @@ function connect() {
       if (message.sound) playEffect(message.sound);
       return;
     }
+    if (message.type === 'villageJobs') {
+      const jobsSnapshot = villageJobsPacketSnapshot(message);
+      if (jobsSnapshot !== undefined) applyVillageJobsSnapshot(jobsSnapshot);
+      return;
+    }
     if (message.type !== 'state') return;
     loadingReceivedStates++;loadingProcessingPhase=2;
     const statePayloadChars=typeof event.data==='string'?event.data.length:0;
@@ -2406,6 +2439,7 @@ function connect() {
         if (remoteAvatarVariants.get(player.id) !== avatarVariant) {
           remoteAvatarVariants.set(player.id, avatarVariant);
           void preloadAvatarSprites(player.appearance).catch(() => {});
+          if (isPaperdollEnabled()) void preloadPaperdoll(player.appearance).catch(() => {});
         }
       }
       let samples = remotePositions.get(player.id) || [];
@@ -2498,11 +2532,13 @@ function connect() {
     if (Object.hasOwn(message, 'propertyRentalListings')) propertyRentalListings=message.propertyRentalListings || [];
     if (Object.hasOwn(message, 'lodgingClaims')) lodgingClaims = message.lodgingClaims || [];
     if (Object.hasOwn(message, 'lodgingLeases')) lodgingLeases = message.lodgingLeases || [];
+    if (Object.hasOwn(message, 'villageJobs')) applyVillageJobsSnapshot(message.villageJobs);
     if (Object.hasOwn(message, 'lodgingClaim')) activeLodgingClaim = message.lodgingClaim || null;
     if (Object.hasOwn(message, 'lodgingLease')) activeLodgingLease = message.lodgingLease || null;
     if (typeof message.recurringLeasesAvailable === 'boolean') recurringLeasesAvailable = message.recurringLeasesAvailable;
     if (Object.hasOwn(message, 'roomLodgingMode')) worldRoomLodgingMode = message.roomLodgingMode || null;
     if (Array.isArray(message.cabinKeys)) cabinKeys = message.cabinKeys;
+    if (Array.isArray(message.lairs)) lairs = message.lairs;
     if (Array.isArray(message.issuedCabinKeys)) issuedCabinKeys = message.issuedCabinKeys;
     if (Array.isArray(message.cabinOccupancy)) cabinOccupancy = message.cabinOccupancy;
     if (Array.isArray(message.propertyListings)) propertyListings = message.propertyListings;
@@ -2554,8 +2590,9 @@ function connect() {
           : worldRoomKind === 'lodging' ? roomOwnerName || 'Sua hospedagem'
             : roomCanEdit ? 'Seu quarto' : `Quarto de ${roomOwnerName || 'outra pessoa'}`
         : (message.dimension?.name || dimensionList.find(dimension => dimension.id === worldDimensionId)?.name || contentById('place.clearing').label));
+      if(hudMiniNome)hudMiniNome.textContent=message.dimension?.name||dimensionList.find(dimension=>dimension.id===worldDimensionId)?.name||'Clareira';
       ui.roomBuildTools.hidden = worldLocation !== 'room'||!roomCanEdit;
-      ui.worldMapToggle.hidden=worldLocation!=='clearing';mapUi.miniMap.hidden=worldLocation!=='clearing';requestMiniMapRedraw();
+      mapUi.miniMap.hidden=worldLocation!=='clearing';if(mapUi.miniMap.hidden)miniMapState=null;requestMiniMapRedraw();
         ui.roomBuildToggle.hidden=!roomCanEdit;
         for(const element of [ui.roomPlace,ui.roomCategory,ui.roomKind,ui.roomMove,ui.roomRotate,ui.roomRemove])element.hidden=!roomCanEdit;
       canvas.setAttribute('aria-label', worldLocation === 'room'
@@ -2638,12 +2675,9 @@ function connect() {
       });
     }
     setHudText(ui.players, `${livePlayers.size} aqui`);
-    if (ui.gold) setHudText(ui.gold, String(localInventory.gold || 0));
-    if (ui.silver) setHudText(ui.silver, String(localInventory.silver || 0));
-    if (ui.bronze) setHudText(ui.bronze, String(localInventory.bronze || 0));
-    if (ui.bagGold) setHudText(ui.bagGold, String(localInventory.gold || 0));
-    if (ui.bagSilver) setHudText(ui.bagSilver, String(localInventory.silver || 0));
-    if (ui.bagBronze) setHudText(ui.bagBronze, String(localInventory.bronze || 0));
+    if (ui.cadernoGold) setHudText(ui.cadernoGold, String(localInventory.gold || 0));
+    if (ui.cadernoSilver) setHudText(ui.cadernoSilver, String(localInventory.silver || 0));
+    if (ui.cadernoBronze) setHudText(ui.cadernoBronze, String(localInventory.bronze || 0));
     if (ui.toolStatus) {
       const equippedTool = selectedLocalItem();
       const ownedAxe = axeToolFor(localInventory), ownedPickaxe = pickaxeToolFor(localInventory);
@@ -3035,6 +3069,10 @@ function setWalkDestination(event) {
     sendPlayerCommand({type:'action',name:{remove:'removeFurniture',rotate:'rotateFurniture'}[roomBuildMode],id:item.id});
     roomBuildMode=null;ui.roomBuildOptions.hidden=true;ui.roomBuildToggle.setAttribute('aria-expanded','false');updateRoomBuildButtons();updateRoomObjectCard(item);return;
   }
+  if (worldLocation === 'clearing') {
+    const chestLair = lairChestAtPointer(event);
+    if (chestLair) { touchLairChest(chestLair); return; }
+  }
   const editing=worldLocation==='room'&&(roomBuildMode==='place'||roomBuildMode==='move'&&roomMovingId);
   const targetStarted=renderProfiler?performance.now():0;
   const target=worldTargetAt(event.clientX,event.clientY,editing);
@@ -3239,7 +3277,7 @@ let renderedInventorySelection;
 function renderInventorySelection(force = false) {
   if (!force && renderedInventorySelection === inventorySelectionIndex) return;
   renderedInventorySelection = inventorySelectionIndex;
-  for (const slot of ui.inventoryDialog.querySelectorAll('[data-inventory-slot]')) {
+  for (const slot of ui.inventoryPanel.querySelectorAll('[data-inventory-slot]')) {
     slot.classList.toggle('item-selected', Number(slot.dataset.inventorySlot) === inventorySelectionIndex);
   }
   renderInventoryDetails();
@@ -3327,7 +3365,7 @@ function renderInventory(forcePanel = false) {
   if (!ui.quickbar || !ui.inventoryGrid) return;
   craftingGuideView.update(localInventory, { dismissedStage: craftHintDismissedStage, canCraft: worldLocation === 'clearing' });
   const hudKey=JSON.stringify([localInventory,inventorySelectionIndex,inventoryDragSource]);
-  if(!forcePanel&&!ui.inventoryDialog.open&&hudKey===inventoryHudRenderKey){
+  if(!forcePanel&&!cadernoTabVisible('mochila')&&!cadernoTabVisible('personagem')&&hudKey===inventoryHudRenderKey){
     // Cooldowns depend on time; inventory, recipes and slot DOM do not.
     if(localAbilityCooldownUntil.size)renderAbilityCooldowns();
     return;
@@ -3336,17 +3374,9 @@ function renderInventory(forcePanel = false) {
   const attributePointsAvailable = localInventory.attributePoints || 0;
   const skillPointsAvailable = localInventory.skillPoints || 0;
   const totalPointsAvailable = attributePointsAvailable + skillPointsAvailable;
-  if (ui.progressionBadge) {
-    ui.progressionBadge.hidden = totalPointsAvailable <= 0;
-    ui.progressionBadge.textContent = totalPointsAvailable > 0 ? String(totalPointsAvailable) : '';
-    const pointSummary = [];
-    if (attributePointsAvailable) pointSummary.push(attributePointsAvailable + (attributePointsAvailable === 1 ? ' ponto de atributo' : ' pontos de atributo'));
-    if (skillPointsAvailable) pointSummary.push(skillPointsAvailable + (skillPointsAvailable === 1 ? ' ponto de habilidade' : ' pontos de habilidade'));
-    const label = totalPointsAvailable > 0
-      ? 'Abrir Inventário. ' + pointSummary.join(' e ') + ' disponíveis para distribuir.'
-      : 'Abrir Inventário';
-    ui.inventoryToggle.setAttribute('aria-label', label);
-    ui.inventoryToggle.title = label;
+  for (const badge of document.querySelectorAll('#caderno-points-badge, #character-points-badge')) {
+    badge.hidden = totalPointsAvailable <= 0;
+    badge.textContent = totalPointsAvailable > 0 ? String(totalPointsAvailable) : '';
   }
   renderXpPotionRecipes();
   const learnedAbilities = new Set(localInventory.learnedAbilities || []);
@@ -3376,19 +3406,16 @@ function renderInventory(forcePanel = false) {
   }
   renderAbilityCooldowns();
   syncInventoryGrid(ui.quickbar, Array.from({length:9}, (_, slot) => slot), {quick:true});
-  if (!forcePanel && !ui.inventoryDialog.open) return;
+  if (!forcePanel && !cadernoTabVisible('mochila') && !cadernoTabVisible('personagem')) return;
   const signature = JSON.stringify([localInventory.slots, localInventory.selectedSlot, localInventory.level, localInventory.xp, localInventory.attributePoints, localInventory.skillPoints, localInventory.attributes, localInventory.learnedAbilities, inventoryStoragePage, inventoryDragSource, localInventory.axeSharpness, localInventory.axeDurability, localInventory.pickaxeDurability, localInventory.gold, localInventory.silver, localInventory.bronze, localInventory.equipment]);
   if (signature === inventoryRenderKey) { renderInventorySelection(); return; }
   const active = document.activeElement;
   const activeSlot = active?.closest?.('[data-inventory-slot]');
-  const focusGroup = activeSlot && ui.inventoryDialog.contains(activeSlot)
+  const focusGroup = activeSlot && ui.inventoryPanel.contains(activeSlot)
     ? activeSlot.closest('#inventory-quick-grid') ? 'quick' : 'bag' : null;
   const focusIndex = focusGroup ? activeSlot.dataset.inventorySlot : null;
   const focusEquipAction = active?.id === 'inventory-equip';
   inventoryRenderKey = signature;
-  setHudText(ui.bagGold, String(localInventory.gold || 0));
-  setHudText(ui.bagSilver, String(localInventory.silver || 0));
-  setHudText(ui.bagBronze, String(localInventory.bronze || 0));
   syncInventoryGrid(ui.inventoryQuickGrid, Array.from({length:9}, (_, slot) => slot));
   renderEquipmentSlots(ui.inventoryEquipment, localInventory, slot => sendPlayerCommand({ type:'action', name:'unequipItem', slot }));
   const unlockedPages = storagePageCountForLevel(localInventory.level || 1);
@@ -3465,7 +3492,7 @@ function renderInventory(forcePanel = false) {
     row.append(detail, learn); skillRows.append(row);
   }
   ui.skillList.replaceChildren(skillRows);
-  const inventoryEyebrow = ui.inventoryDialog.querySelector('.inventory-dialog-head .eyebrow');
+  const inventoryEyebrow = ui.inventoryPanel.querySelector('.inventory-eyebrow');
   const currentLevel = localInventory.level || 1;
   if (inventoryEyebrow) inventoryEyebrow.textContent = currentLevel >= MAX_PLAYER_LEVEL
     ? `NÍVEL ${currentLevel} · NÍVEL MÁXIMO`
@@ -3529,12 +3556,11 @@ function selectHotbarSlot(slot) {
 function openInventory() {
   inventorySelectionIndex = localInventory.selectedSlot || 0;
   inventoryDragSource = null;
-  renderInventory(true);
-  panels.open('inventory');
+  openCaderno('mochila');
 }
 
 function closeInventory() {
-  if (panels.current === 'inventory') panels.close();
+  closeCaderno();
 }
 
 function moveInventorySlot(from, to) {
@@ -3631,11 +3657,78 @@ function serviceContextKey() {
 }
 
 const panels = createPanelController({ beforeOpen: () => clearMovement(), fallbackFocus: () => canvas });
-panels.register('inventory', ui.inventoryDialog, { initialFocus: '#inventory-close' });
-const settingsDialog = document.querySelector('#settings-dialog');
-panels.register('settings', settingsDialog, { initialFocus: '#settings-close' });
+// Caderno: um diálogo com cinco abas. As abas são estado interno (não empilham rotas).
+const cadernoDialog = document.querySelector('#caderno-dialog');
+const cadernoToggle = document.querySelector('#caderno-toggle');
+const cadernoTabs = CADERNO_TABS.map(({ id }) => ({
+  id, tab: document.querySelector(`#caderno-tab-${id}`), panel: document.querySelector(`#caderno-panel-${id}`),
+}));
+// Traz a aba ativa para dentro da fita rolável (celular); no desktop não rola nada.
+function revealCadernoTab() {
+  cadernoTabs.find(({ id }) => id === getLastTab())?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function syncCadernoTabs({ focus = false } = {}) {
+  applyCadernoTab(cadernoTabs, getLastTab());
+  if (focus) cadernoTabs.find(({ id }) => id === getLastTab())?.tab.focus({ preventScroll: true });
+  revealCadernoTab();
+}
+// Mochila e Mapa só desenham com a própria aba visível (Caderno aberto nela).
+function cadernoTabVisible(id) {
+  return panels.isOpen && panels.current === 'caderno' && getLastTab() === id;
+}
+// Conteúdo que depende de medida ou de estado é preparado só quando a aba aparece.
+function showCadernoTabContent(id, mapOptions) {
+  if (cadernoTabVisible(id)) {
+    if (id === 'mochila') renderInventory(true);
+    else if (id === 'mapa') showWorldMapTab(mapOptions);
+    else if (id === 'personagem') renderInventory(true);
+  }
+  syncAppearancePreview();
+}
+function selectCadernoTab(id, { focus = false, mapOptions } = {}) {
+  if (!isCadernoTab(id)) return;
+  setLastTab(id);
+  syncCadernoTabs({ focus });
+  showCadernoTabContent(id, mapOptions);
+}
+function openCaderno(tab = getLastTab(), mapOptions) {
+  if (isCadernoTab(tab)) setLastTab(tab);
+  syncCadernoTabs();
+  panels.open('caderno');
+  syncPlayerNameField();
+  if (getLastTab() === 'personagem') fillAppearanceForm();
+  showCadernoTabContent(getLastTab(), mapOptions);
+  revealCadernoTab();
+  cadernoToggle.setAttribute('aria-expanded', 'true');
+}
+function closeCaderno() {
+  if (panels.current === 'caderno') panels.close();
+}
+panels.register('caderno', cadernoDialog, {
+  initialFocus: '[role="tab"][aria-selected="true"]',
+  // O controlador devolve o foco à origem (ou ao mundo) logo depois deste aviso.
+  onClose: () => {
+    inventoryDragSource = null;
+    cadernoToggle.setAttribute('aria-expanded', 'false');
+  },
+});
+// Ao fechar, o minimapa volta a ser desenhado (o mapa grande deixou de ser visível).
+cadernoDialog.addEventListener('close', () => { miniMapDialogWasOpen = true; requestMiniMapRedraw(); syncAppearancePreview(); });
+cadernoToggle.addEventListener('click', () => openCaderno());
+document.querySelector('#caderno-close').addEventListener('click', closeCaderno);
+for (const { id, tab } of cadernoTabs) tab.addEventListener('click', () => selectCadernoTab(id, { focus: true }));
+document.querySelector('#caderno-tabs').addEventListener('keydown', event => {
+  const current = getLastTab();
+  const next = event.key === 'ArrowLeft' ? nextTab(current, -1)
+    : event.key === 'ArrowRight' ? nextTab(current, 1)
+      : event.key === 'Home' ? edgeTab('first')
+        : event.key === 'End' ? edgeTab('last') : null;
+  if (!next) return;
+  event.preventDefault();
+  selectCadernoTab(next, { focus: true });
+});
 const staffTools = {
-  toggle: document.querySelector('#staff-tools-toggle'), dialog: document.querySelector('#staff-tools-dialog'),
+  optionsToggle: document.querySelector('#staff-tools-open'), dialog: document.querySelector('#staff-tools-dialog'),
   home: document.querySelector('#staff-tools-home'), wallet: document.querySelector('#staff-tools-wallet'),
   review: document.querySelector('#staff-tools-review'), walletOpen: document.querySelector('#staff-wallet-open'),
   audit: document.querySelector('#staff-tools-audit'), auditOpen: document.querySelector('#staff-audit-open'),
@@ -3651,7 +3744,7 @@ const staffSky = createStaffSky({ dialog: staffTools.dialog, panels, sendCommand
 function clearStaffTools() {
   staffSessionGeneration++; staffOverviewRequest++; staffModeration.reset();
   document.querySelector('#staff-player-form').reset(); document.querySelector('#staff-player-result').replaceChildren(); document.querySelector('#staff-market-result').replaceChildren();
-  staffCapabilities = null; staffModeration.sync(null); staffWalletDraft = null; staffTools.toggle.hidden = true;
+  staffCapabilities = null; staffModeration.sync(null); staffWalletDraft = null; setStaffToolsHidden(true);
   staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true; staffTools.form.reset(); staffTools.status.textContent = '';
   staffAuditRequest++; staffAuditBefore = null; staffTools.auditList.replaceChildren(); staffTools.auditStatus.textContent = ''; staffTools.auditMore.hidden = true;
   if (panels.current === 'staff-tools') panels.close();
@@ -3664,7 +3757,7 @@ async function refreshStaffCapabilities() {
     const result = response.ok ? await response.json() : null;
     if (generation !== staffSessionGeneration || !authenticated) return false;
     staffCapabilities = result?.capabilities && Object.values(result.capabilities).some(value => value === true) ? result.capabilities : null;
-    staffTools.toggle.hidden = !staffCapabilities;
+    setStaffToolsHidden(!staffCapabilities);
     staffTools.walletOpen.hidden = !staffCapabilities?.adjustEconomy;
     document.querySelector('#staff-player-open').hidden = !staffCapabilities?.inspectPlayers;
     document.querySelector('#staff-market-open').hidden = !staffCapabilities?.adjustEconomy;
@@ -3673,7 +3766,7 @@ async function refreshStaffCapabilities() {
     return Boolean(staffCapabilities);
   } catch {
     if (generation === staffSessionGeneration) {
-      staffCapabilities = null; staffTools.toggle.hidden = true; staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true;
+      staffCapabilities = null; setStaffToolsHidden(true); staffTools.walletOpen.hidden = true; staffTools.auditOpen.hidden = true;
       if (panels.current === 'staff-tools') panels.close();
     }
     return false;
@@ -3691,9 +3784,9 @@ panels.register('staff-tools', staffTools.dialog, {
   },
   onClose() { staffModeration.reset(); staffWalletDraft = null; staffOverviewRequest++; document.querySelector('#staff-player-form').reset(); document.querySelector('#staff-player-result').replaceChildren(); document.querySelector('#staff-market-result').replaceChildren(); staffAuditRequest++; staffAuditBefore = null; staffTools.auditList.replaceChildren(); staffTools.auditStatus.textContent = ''; staffTools.auditMore.hidden = true; },
 });
-staffTools.toggle.addEventListener('click', async () => {
-  if (await refreshStaffCapabilities()) panels.open('staff-tools');
-});
+async function openStaffTools() { if (await refreshStaffCapabilities()) panels.open('staff-tools'); }
+function setStaffToolsHidden(hidden) { staffTools.optionsToggle.hidden = hidden; document.querySelector('#caderno-team-section').hidden = hidden; }
+staffTools.optionsToggle.addEventListener('click', openStaffTools);
 document.querySelector('#staff-tools-close').addEventListener('click', () => panels.close());
 staffTools.walletOpen.addEventListener('click', () => { staffTools.status.textContent = ''; panels.navigate('wallet'); });
 document.querySelector('#staff-player-open').addEventListener('click', () => panels.navigate('player'));
@@ -3826,7 +3919,6 @@ staffTools.confirm.addEventListener('click', async () => {
   }
 });
 
-panels.register('world-map',mapUi.dialog,{initialFocus:'#world-map-search',render:drawWorldMapPanel});
 function currentWorldMapMarkers(){
  const result=mapMarkers(worldMapOverview),ids=new Set(result.map(marker=>marker.id));
  if(worldDimensionId==='surface')for(const building of VILLAGE_BUILDINGS){
@@ -3848,15 +3940,111 @@ function activeMapExploration(dimensionId=worldDimensionId){
 function updateMapExploration(position,dimensionId=worldDimensionId){
  if(worldLocation!=='clearing'||!Number.isFinite(position?.x)||!Number.isFinite(position?.y))return;
  const explored=activeMapExploration(dimensionId),added=discoverWorldMapCells(position,worldMapGrid,explored,mapDiscoveryRadiusForAbilities(localInventory.learnedAbilities));
- if(added.length){worldMapStatusNotice='';requestMiniMapRedraw();if(mapUi.dialog.open)requestWorldMapRedraw();}
+ if(added.length){worldMapStatusNotice='';requestMiniMapRedraw();if(cadernoTabVisible('mapa'))requestWorldMapRedraw();}
 }
 function mergeMapExploration(message){
  if(typeof message.dimensionId!=='string'||!Array.isArray(message.chunks))return;
  const explored=activeMapExploration(message.dimensionId),added=mergeWorldMapExploration(explored,message.chunks,worldMapGrid);
- if(added.length){requestMiniMapRedraw();if(mapUi.dialog.open&&message.dimensionId===worldDimensionId)requestWorldMapRedraw();}
+ if(added.length){requestMiniMapRedraw();if(cadernoTabVisible('mapa')&&message.dimensionId===worldDimensionId)requestWorldMapRedraw();}
 }
-function drawMiniMap(){
- if(!sceneReady||!mapUi.miniMap||mapUi.miniMap.hidden||mapUi.dialog.open||worldLocation!=='clearing')return;
+// Marcador do jogador: DOM sobreposto ao canvas, movido por translate3d sem tocar no canvas.
+// Escondido com o minimapa oculto, Caderno na aba Mapa aberta ou fora da clareira.
+let lastMiniMapView=null,miniMapMarkerLeft=NaN,miniMapMarkerTop=NaN,miniMapMarkerSourceX=NaN,miniMapMarkerSourceY=NaN;
+// Métricas de layout do canvas, lidas fora do frame (após desenhar e no ResizeObserver).
+// O frame nunca lê layout: usa só este cache.
+let miniMapCanvasMetrics=null;
+function measureMiniMapCanvasMetrics(){
+ const canvas=mapUi.miniCanvas;
+ if(!canvas||canvas.clientWidth<1||canvas.clientHeight<1)return;
+ miniMapCanvasMetrics={offsetLeft:canvas.offsetLeft,offsetTop:canvas.offsetTop,clientLeft:canvas.clientLeft,clientTop:canvas.clientTop,clientWidth:canvas.clientWidth,clientHeight:canvas.clientHeight};
+ miniMapMarkerLeft=NaN;miniMapMarkerSourceX=NaN;
+}
+if(typeof ResizeObserver==='function'&&mapUi.miniCanvas)new ResizeObserver(()=>{if(!mapUi.miniMap.hidden)measureMiniMapCanvasMetrics();}).observe(mapUi.miniCanvas);
+// Só propriedades de estado (sem layout): mostra ou esconde o marcador.
+function syncMiniMapMarkerVisibility(){
+ const marker=mapUi.playerMarker;
+ if(!marker)return;
+ const hidden=!sceneReady||!lastMiniMapView||mapUi.miniMap.hidden||cadernoTabVisible('mapa')||worldLocation!=='clearing';
+ if(marker.hidden===hidden)return;
+ marker.hidden=hidden;
+ if(hidden){miniMapMarkerLeft=NaN;miniMapMarkerTop=NaN;}
+ miniMapMarkerSourceX=NaN;miniMapMarkerSourceY=NaN;
+}
+// Posiciona o marcador com as métricas em cache e a projeção do minimapa. Sem leitura de layout.
+function updateMiniMapPlayerMarker(){
+ const marker=mapUi.playerMarker;
+ if(!marker||marker.hidden||!lastMiniMapView||!miniMapCanvasMetrics)return;
+ const point=playerMarkerOffset(localRenderPosition,lastMiniMapView.view,lastMiniMapView);
+ const pos=miniMapMarkerScreenPosition(point,lastMiniMapView,miniMapCanvasMetrics);
+ if(!pos)return;
+ if(pos.left===miniMapMarkerLeft&&pos.top===miniMapMarkerTop)return;
+ miniMapMarkerLeft=pos.left;miniMapMarkerTop=pos.top;
+ marker.style.transform=`translate3d(${pos.left.toFixed(2)}px,${pos.top.toFixed(2)}px,0)`;
+}
+function miniMapSelectionKey(){
+ if(!worldMapSelection)return null;
+ return worldMapSelection.marker?.id??`${worldMapSelection.x},${worldMapSelection.y}`;
+}
+function miniMapRedrawInputs(){
+ const explored=activeMapExploration(),prev=miniMapState;
+ return {
+  prevChunkKey:prev?.chunkKey??null,
+  nextChunkKey:miniMapCellKeyFor(localPosition),
+  dimensionChanged:!!prev&&prev.dimensionId!==worldDimensionId,
+  explorationGainedChunk:!!prev&&prev.explorationRevision!==(explored.revision||0),
+  dialogJustClosed:miniMapDialogWasOpen&&!cadernoTabVisible('mapa'),
+  overviewChanged:!!prev&&prev.overviewKey!==worldMapKeyFor(worldDimensionId,getWorldDefinition()),
+  firstDraw:!prev,
+  detailReady:miniMapDetailArrived,
+  selectionChanged:!!prev&&prev.selectionKey!==miniMapSelectionKey(),
+  revealAllChanged:!!prev&&prev.revealAll!==worldMapRevealAll,
+ };
+}
+function flashMiniMapUpdating(){
+ if(!mapUi.miniStatus)return;
+ mapUi.miniStatus.textContent=MINI_MAP_UPDATING_LABEL;
+ clearTimeout(miniMapStatusTimer);
+ miniMapStatusTimer=setTimeout(()=>{
+  miniMapStatusTimer=0;
+  if(mapUi.miniStatus.textContent===MINI_MAP_UPDATING_LABEL&&worldMapOverview)mapUi.miniStatus.textContent=worldMapExplorationLabel(activeMapExploration(),worldMapOverview,{revealAll:worldMapRevealAll});
+ },MINI_MAP_UPDATING_MS);
+}
+// Minimapa com a mesma pintura do Caderno: os chunks da vista ficam em cor (a névoa só cobre o resto)
+// e as camadas de detalhe (terreno, copas, caminhos, prédios) vêm do mesmo cache de tiles do Caderno.
+let miniMapDetailPendingKey='',miniMapDetailArrived=false,miniMapLastLayers=[],miniMapLastLayersDimension=null;
+function miniMapKnown(view,explored,rect){
+ const known=new Set(explored);
+ for(const cell of miniMapVisibleCells(view,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height,chunkSize:worldMapGrid.chunkSize,columns:worldMapGrid.columns,rows:worldMapGrid.rows}))known.add(cell);
+ return known;
+}
+function miniMapDetailLayers(view,rect){
+ if(miniMapLastLayersDimension!==worldDimensionId){miniMapLastLayers=[];miniMapLastLayersDimension=worldDimensionId;}
+ const worldSize=worldMapOverview.worldSize,transform=worldMapTransform({worldSize,width:rect.width,height:rect.height,...view});
+ const bounds=worldMapDetailBounds(transform,{width:rect.width,height:rect.height,worldSize,minScale:MINI_MAP_DETAIL_MIN_SCALE});
+ if(!bounds){miniMapLastLayers=[];return [];}
+ const prefix=`${worldDimensionId}:${objectCatalogRevision()}:${worldGeometryCacheKey(getWorldDefinition())}:`;
+ const layers=[];let missing=null;
+ for(const tile of worldMapDetailTiles(bounds,worldSize)){
+  const key=prefix+`${tile.left}:${tile.top}:${tile.right}:${tile.bottom}`;
+  const cached=worldMapDetailCache.get(key);
+  if(cached){worldMapDetailCache.delete(key);worldMapDetailCache.set(key,cached);layers.push(cached);}
+  else if(!missing)missing={key,bounds:tile};
+ }
+ if(missing&&!miniMapDetailPendingKey){
+  const dimension=worldDimensionId,key=missing.key;
+  miniMapDetailPendingKey=key;
+  void buildWorldMapDetailFeatures(missing.bounds,{shouldCancel:()=>worldDimensionId!==dimension})
+   .then(features=>{worldMapDetailCache.set(key,features);while(worldMapDetailCache.size>96)worldMapDetailCache.delete(worldMapDetailCache.keys().next().value);})
+   .catch(()=>{})
+   .finally(()=>{if(miniMapDetailPendingKey===key)miniMapDetailPendingKey='';miniMapDetailArrived=true;requestMiniMapRedraw();});
+ }
+ // O que já estava pronto antes continua desenhado (coordenadas do mundo): nada de fundo liso enquanto carrega.
+ const previous=miniMapLastLayers.filter(item=>!layers.includes(item));
+ miniMapLastLayers=[...layers,...previous].slice(0,48);
+ return miniMapLastLayers;
+}
+function drawMiniMap(inputs={}){
+ if(!sceneReady||!mapUi.miniMap||mapUi.miniMap.hidden||cadernoTabVisible('mapa')||worldLocation!=='clearing')return;
  const definition=getWorldDefinition(),key=worldMapKeyFor(worldDimensionId,definition);
  if(key!==worldMapOverviewKey){
   const overview=getCachedWorldMapOverview(worldDimensionId,definition);
@@ -3868,17 +4056,27 @@ function drawMiniMap(){
  const ratio=Math.min(1.25,window.devicePixelRatio||1),width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio));
  if(mapUi.miniCanvas.width!==width||mapUi.miniCanvas.height!==height){mapUi.miniCanvas.width=width;mapUi.miniCanvas.height=height;}
  const context=mapUi.miniCanvas.getContext('2d');if(!context)return;context.setTransform(ratio,0,0,ratio,0,0);
- const view=centerWorldMapOn({...miniMapView,zoom:5},localPosition,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});
+ // Vista fixa: centro do chunk atual. O ponto do jogador é um marcador DOM (updateMiniMapPlayerMarker).
+ const view=miniMapViewFor(localPosition,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});
+ if(!view)return;
+ lastMiniMapView={view,worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height};
  const explored=activeMapExploration(),selectedMarkerId=worldMapSelection?.marker?.id;
  const miniMarkers=selectedMarkerId?worldMapMarkers.filter(marker=>marker.id!==selectedMarkerId):worldMapMarkers;
  const waypoint=worldMapSelection?{x:worldMapSelection.x,y:worldMapSelection.y}:null;
- drawWorldMap(context,{overview:worldMapOverview,width:rect.width,height:rect.height,view,player:localPosition,waypoint,markers:miniMarkers,filters:worldMapFilters,discoveredChunks:explored,revealAll:worldMapRevealAll,compact:true});
+ drawWorldMap(context,{overview:worldMapOverview,width:rect.width,height:rect.height,view,player:null,waypoint,markers:miniMarkers,filters:worldMapFilters,discoveredChunks:miniMapKnown(view,explored,rect),revealAll:worldMapRevealAll,compact:true,detail:true,detailMinScale:MINI_MAP_DETAIL_MIN_SCALE,detailFeatures:miniMapDetailLayers(view,rect)});miniMapDetailArrived=false;
+ measureMiniMapCanvasMetrics();updateMiniMapPlayerMarker();
  mapUi.miniStatus.textContent=worldMapExplorationLabel(explored,worldMapOverview,{revealAll:worldMapRevealAll});
  mapUi.miniMap.setAttribute('aria-label',worldMapSelection?`Abrir minimapa e mapa completo. Destino marcado: ${worldMapSelection.name}.`:'Abrir minimapa e mapa completo');
+ if(shouldFlashMiniMapUpdate({prevChunkKey:miniMapState?.regionKey??null,nextChunkKey:chunkKeyFor(localPosition,worldMapGrid.chunkSize),dimensionChanged:inputs.dimensionChanged,firstDraw:inputs.firstDraw}))flashMiniMapUpdating();
+ miniMapState={dimensionId:worldDimensionId,overviewKey:key,chunkKey:inputs.nextChunkKey??null,regionKey:chunkKeyFor(localPosition,worldMapGrid.chunkSize),explorationRevision:explored.revision||0,selectionKey:miniMapSelectionKey(),revealAll:worldMapRevealAll};
+ miniMapDialogWasOpen=false;
 }
+// Chamado a cada snapshot: só redesenha quando shouldRedrawMiniMap disser que há motivo.
 function requestMiniMapRedraw(){
- if(!sceneReady||!mapUi.miniMap||mapUi.miniMap.hidden||mapUi.dialog.open||miniMapRedrawPending)return;
- miniMapRedrawPending=true;requestAnimationFrame(()=>{miniMapRedrawPending=false;const now=performance.now(),wait=Math.max(0,100-(now-miniMapRedrawAt));if(wait){setTimeout(requestMiniMapRedraw,wait);return;}miniMapRedrawAt=now;drawMiniMap();});
+ if(!sceneReady||!mapUi.miniMap)return;
+ if(cadernoTabVisible('mapa')){miniMapDialogWasOpen=true;return;}
+ if(mapUi.miniMap.hidden||miniMapRedrawPending)return;
+ miniMapRedrawPending=true;requestAnimationFrame(()=>{miniMapRedrawPending=false;if(!sceneReady||!mapUi.miniMap||mapUi.miniMap.hidden||cadernoTabVisible('mapa'))return;const inputs=miniMapRedrawInputs();if(!shouldRedrawMiniMap(inputs))return;const now=performance.now(),wait=Math.max(0,100-(now-miniMapRedrawAt));if(wait){setTimeout(requestMiniMapRedraw,wait);return;}miniMapRedrawAt=now;drawMiniMap(inputs);});
 }
 function focusInitialForestMap(features=null){
  if(!features){
@@ -3895,7 +4093,7 @@ function focusInitialForestMap(features=null){
  worldMapCanvasSize={width:rect.width,height:rect.height};
 }
 function drawWorldMapPanel(){
- if(!mapUi.dialog.open||!worldMapOverview)return;
+ if(!cadernoTabVisible('mapa')||!worldMapOverview)return;
  const rect=mapUi.canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
  if(worldMapCanvasSize&&(Math.abs(worldMapCanvasSize.width-rect.width)>1||Math.abs(worldMapCanvasSize.height-rect.height)>1)){
   const oldTransform=worldMapTransform({worldSize:worldMapOverview.worldSize,...worldMapCanvasSize,...worldMapView});
@@ -3930,18 +4128,18 @@ function drawWorldMapPanel(){
   if(next&&!worldMapDetailPendingKey&&!detailFailed){
    const key=next.key;
    worldMapDetailPendingKey=key;
-   void buildWorldMapDetailFeatures(next.bounds,{shouldCancel:()=>!mapUi.dialog.open||!worldMapDetailDesired.has(key)})
+   void buildWorldMapDetailFeatures(next.bounds,{shouldCancel:()=>!cadernoTabVisible('mapa')||!worldMapDetailDesired.has(key)})
     .then(features=>{
-     if(mapUi.dialog.open&&worldMapDetailDesired.has(key)){
+     if(cadernoTabVisible('mapa')&&worldMapDetailDesired.has(key)){
       worldMapDetailCache.set(key,features);
       while(worldMapDetailCache.size>96)worldMapDetailCache.delete(worldMapDetailCache.keys().next().value);
      }
      if(worldMapDetailPendingKey===key)worldMapDetailPendingKey='';
-     if(mapUi.dialog.open)requestWorldMapRedraw();
+     if(cadernoTabVisible('mapa'))requestWorldMapRedraw();
     }).catch(error=>{
      if(worldMapDetailPendingKey===key)worldMapDetailPendingKey='';
      if(error.name!=='AbortError'&&worldMapDetailDesired.has(key)){worldMapDetailFailedKey=key;worldMapStatusNotice='Não foi possível preparar esta região. Mova o mapa para tentar novamente.';}
-     if(mapUi.dialog.open)requestWorldMapRedraw();
+     if(cadernoTabVisible('mapa'))requestWorldMapRedraw();
     });
   }
  }else{worldMapDetailDesired=new Set();worldMapDetailPrefix='';worldMapDetailFailedKey='';}
@@ -3986,29 +4184,47 @@ function selectWorldMapMarker(marker,center=false){
  if(center&&worldMapTransformState){const rect=mapUi.canvas.getBoundingClientRect();worldMapView=centerWorldMapOn({...worldMapView,zoom:Math.max(32,worldMapView.zoom)},marker,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});}
  drawWorldMapPanel();
 }
+// Abre o Caderno na aba Mapa agora, sem esperar o mapa. Se o mapa ainda estiver sendo
+// preparado, a aba mostra "Preparando mapa…" e o desenho acontece quando o cache ficar pronto.
 function openWorldMap({localDetail=false}={}){
  if(!sceneReady||!authenticated||worldLocation!=='clearing'||dimensionTransitMovementLocked())return;
+ openCaderno('mapa',{localDetail});
+}
+// Estados da aba Mapa: pronto (canvas), preparando (cache ainda não existe) e fora da clareira.
+function setMapState(state){
+ mapUi.frame.hidden=state!=='pronto';
+ mapUi.aviso.hidden=state==='pronto';
+ if(state==='preparando')mapUi.aviso.textContent='Preparando mapa…';
+ else if(state==='fora')mapUi.aviso.textContent='O mapa do mundo abre na clareira. Ele mostra o que você já explorou.';
+}
+// Mostra o mapa na aba Mapa, já visível: mede o canvas aqui e desenha.
+function showWorldMapTab({localDetail=false}={}){
+ if(worldLocation!=='clearing'){setMapState('fora');return false;}
  const definition=getWorldDefinition(),key=worldMapKeyFor(worldDimensionId,definition);
  const shouldCenter=key!==worldMapViewKey;
  if(shouldCenter){
   const overview=getCachedWorldMapOverview(worldDimensionId,definition);
-  if(!overview){pendingWorldMapOpen={key,options:{localDetail}};mapUi.miniStatus.textContent='Preparando mapa…';return;}
+  if(!overview){
+   pendingWorldMapOpen={key,options:{localDetail}};mapUi.miniStatus.textContent='Preparando mapa…';
+   setMapState('preparando');return false;
+  }
   worldMapOverview=overview;worldMapOverviewKey=key;worldMapView={zoom:32,panX:0,panY:0};worldMapSelection=null;
  }
-if(localDetail){worldMapView={zoom:30,panX:0,panY:0};worldMapStatusNotice='';}
+ setMapState('pronto');
+ if(localDetail){worldMapView={zoom:30,panX:0,panY:0};worldMapStatusNotice='';}
  worldMapMarkers=currentWorldMapMarkers();
  mapUi.dimension.textContent=dimensionList.find(item=>item.id===worldDimensionId)?.name||ui.worldTitle.textContent||'Mundo atual';
  document.getElementById('world-map-initial-forest').textContent=worldDimensionId==='surface'?'Bosque inicial':'Área inicial';
- panels.open('world-map');requestAnimationFrame(()=>{
-  if(shouldCenter||localDetail){const rect=mapUi.canvas.getBoundingClientRect();if(localDetail)focusInitialForestMap();else worldMapView=centerWorldMapOn(worldMapView,localPosition,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});worldMapCanvasSize={width:rect.width,height:rect.height};worldMapViewKey=key;}
-  drawWorldMapPanel();
- });
+ const rect=mapUi.canvas.getBoundingClientRect();
+ if(rect.width>=1&&rect.height>=1&&(shouldCenter||localDetail)){
+  if(localDetail)focusInitialForestMap();else worldMapView=centerWorldMapOn(worldMapView,localPosition,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});
+  worldMapCanvasSize={width:rect.width,height:rect.height};worldMapViewKey=key;
+ }
+ drawWorldMapPanel();
+ return true;
 }
-ui.worldMapToggle.addEventListener('click',()=>{document.querySelector('.dimension-travel').open=false;openWorldMap();});
 mapUi.miniMap.addEventListener('click',()=>openWorldMap({localDetail:true}));
 mapUi.revealAll.addEventListener('click',()=>{worldMapRevealAll=!worldMapRevealAll;worldMapStatusNotice=worldMapRevealAll?'Visão completa ativada. A exploração salva continua igual.':'';if(!worldMapRevealAll&&worldMapSelection&&!isWorldMapCellKnown(worldMapSelection,worldMapOverview,activeMapExploration()))worldMapSelection=null;requestWorldMapRedraw();requestMiniMapRedraw();});
-document.querySelector('#world-map-close').addEventListener('click',()=>panels.close());
-mapUi.dialog.addEventListener('close',()=>requestMiniMapRedraw());
 function zoomWorldMapAtViewportCenter(factor){
  const rect=mapUi.canvas.getBoundingClientRect();if(rect.width<1||rect.height<1||!worldMapOverview)return;
  const point={x:rect.width/2,y:rect.height/2};
@@ -4028,7 +4244,7 @@ document.querySelector('#world-map-initial-forest').addEventListener('click',()=
 document.querySelector('#world-map-center-player').addEventListener('click',()=>{const rect=mapUi.canvas.getBoundingClientRect();worldMapView=centerWorldMapOn({...worldMapView,zoom:Math.max(32,worldMapView.zoom)},localPosition,{worldSize:worldMapOverview.worldSize,width:rect.width,height:rect.height});requestWorldMapRedraw();});
 mapUi.search.addEventListener('input',requestWorldMapRedraw);
 document.querySelector('#world-map-search-form').addEventListener('submit',event=>{event.preventDefault();const found=visibleWorldMapMarkers(worldMapMarkers,worldMapOverview,activeMapExploration(),{filters:worldMapFilters,search:mapUi.search.value,revealAll:worldMapRevealAll});if(found[0])selectWorldMapMarker(found[0],true);else{worldMapSelection=null;worldMapStatusNotice='Nenhum lugar conhecido com esse nome.';requestWorldMapRedraw();}});
-for(const checkbox of mapUi.dialog.querySelectorAll('[data-map-filter]'))checkbox.addEventListener('change',()=>{worldMapFilters[checkbox.dataset.mapFilter]=checkbox.checked;requestWorldMapRedraw();});
+for(const checkbox of mapUi.panel.querySelectorAll('[data-map-filter]'))checkbox.addEventListener('change',()=>{worldMapFilters[checkbox.dataset.mapFilter]=checkbox.checked;requestWorldMapRedraw();});
 mapUi.go.addEventListener('click',()=>{if(!worldMapSelection||(!worldMapRevealAll&&!isWorldMapCellKnown(worldMapSelection,worldMapOverview,activeMapExploration())))return;const target={x:worldMapSelection.x,y:worldMapSelection.y},name=worldMapSelection.name;panels.close();if(requestWalkPath(target))announce('Caminho marcado para '+name+'.');});
 mapUi.teleport.addEventListener('click',()=>{const selected=worldMapSelection;if(!selected||!localInventory?.learnedAbilities?.includes('universalTeleport')||dimensionTravelStarting||dimensionTravelRequestPending||!teleportTravelReady()||dimensionTravelCooldownUntil>clientServerTime())return;panels.close();dimensionTravelStarting=true;dimensionTravelRequestPending=true;clearDimensionTransitMovement();teleportEffects.beginLocal(selfId,selected.name);pendingDimensionTravelRequestId=++dimensionTravelRequestSequence;requestWorldMapRedraw();if(!send({type:'dimensionTravel',dimensionId:worldDimensionId,universalTeleport:true,x:selected.x,y:selected.y,requestId:pendingDimensionTravelRequestId})){dimensionTravelRequestPending=false;pendingDimensionTravelRequestId=null;dimensionTravelStarting=false;teleportEffects.cancelLocal();updateDimensionTravel(dimensionList,worldDimensionId);placePanel.notice('A conexão caiu antes do teletransporte começar.');}});
 function worldMapCanvasPoint(clientX,clientY){const rect=mapUi.canvas.getBoundingClientRect();return{x:clientX-rect.left,y:clientY-rect.top};}
@@ -4087,7 +4303,7 @@ const placePanel = createPlacePanel({
   dialog: ui.lodgingDialog, controller: panels,
   getState: () => ({ guest: currentProfile?.guest === true, inventory: localInventory,
     worldTime:gameDayTimestampMs(), claim: activeLodgingClaim, claims:lodgingClaims, lodgingLeases, propertyRequests, propertyRentalListings, lodgingLease: activeLodgingLease, recurringLeasesAvailable, contracts: resourceContracts, marketQuotes,
-    cabinKeys, issuedCabinKeys, cabinOccupancy, propertyListings, governmentTaxPanel }),
+    cabinKeys, issuedCabinKeys, cabinOccupancy, propertyListings, governmentTaxPanel, villageJobs }),
   onAction: (message, point) => {
     const nearby = nearestReceptionService();
     if (!sceneReady || nearby?.key !== point.key || !placeServiceAllowsAction(nearby, message)) {
@@ -4113,6 +4329,29 @@ function nearestWildlifeTarget(position=localPosition,maxDistance=1.45) {
     nearest=animal;gap=distance;
   }
   return nearest?{...nearest,distance:gap}:null;
+}
+
+// Baú do covil alcançável: mesmo raio e mesmo caminho que o servidor confere.
+function nearestLairChest(position=localPosition) {
+  if (worldLocation !== 'clearing') return null;
+  return findNearestLairChest(lairs, position, {
+    hasPath: (from, to) => hasClearInteractionPath(from, to, { fires: [...fires.values()], targetRadius: LAIR_CHEST_PATH_RADIUS }),
+  });
+}
+
+// Baú sob o ponteiro: só o próprio baú; a boca e as sombras não recebem toque.
+function lairChestAtPointer(event) {
+  const bounds = canvas.getBoundingClientRect();
+  return findLairChestAtPoint(lairs, { x: event.clientX - bounds.left, y: event.clientY - bounds.top },
+    chest => point(chest.x, chest.y), spriteScale);
+}
+
+// Toque no baú: ao alcance envia a intenção (o servidor decide); fora dele caminha até o baú.
+function touchLairChest(lair) {
+  announce(lairPromptText(lair, rawGameDayTimestampMs()));
+  const near = nearestLairChest();
+  if (near?.id === lair.id) sendPlayerCommand({ type: 'action', name: 'openTreasure', lairId: lair.id });
+  else requestWalkPath({ x: lair.chest.x, y: lair.chest.y });
 }
 
 function nearestVisitTarget() {
@@ -4230,6 +4469,8 @@ function updateContextActionLabel() {
     describe(description);
     return;
   }
+  const lair = nearestLairChest();
+  if (lair) { describe(lairPromptText(lair, rawGameDayTimestampMs())); return; }
   const animal = nearestWildlifeTarget();
   if (animal) {
     const species = WILDLIFE_BY_ID.get(animal.speciesId);
@@ -4299,6 +4540,12 @@ function action(name) {
     }
     if (useNearestRoomFurniture()) return;
     if (worldLocation === 'room') { announce('Aproxime-se da porta, de um móvel utilizável ou de um ponto de atendimento.'); return; }
+    const lair = nearestLairChest();
+    if (lair) {
+      // Perto do baú a intenção sempre vai ao servidor, que decide. O snapshot só dá o texto da dica.
+      sendPlayerCommand({ type: 'action', name: 'openTreasure', lairId: lair.id });
+      return;
+    }
     if(nearestWildlifeTarget()){action('hunt');return;}
     const target = nearestVisitTarget();
     if (target) {
@@ -4447,6 +4694,7 @@ function geometryIntersectsViewport(p,{left,top,right,bottom}) {
 function announceChatMessages(players) {
   const currentIds = new Set();
   const newMessages = [];
+  let lastIncoming = null;
   for (const player of players) {
     currentIds.add(player.id);
     if (typeof player.chat !== 'string' || !player.chat) {
@@ -4456,10 +4704,12 @@ function announceChatMessages(players) {
     const sentAt = Number.isFinite(player.chatAt) ? player.chatAt : player.chat;
     if (lastAnnouncedChats.get(player.id) === sentAt) continue;
     lastAnnouncedChats.set(player.id, sentAt);
+    lastIncoming = { name: player.name, text: player.chat };
     newMessages.push(`${player.name}: ${player.chat}`);
   }
   for (const id of lastAnnouncedChats.keys()) if (!currentIds.has(id)) lastAnnouncedChats.delete(id);
   if (newMessages.length) ui.chatStatus.textContent = newMessages.join('. ');
+  if (lastIncoming) hudConversa.setUltima(lastIncoming);
 }
 
 function hash(x, y) {
@@ -6538,7 +6788,8 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
   const runFrameSet=gaitFrameSets?.run;
   const walkCycleDistance=Number(walkFrameSet?.distancePerCycle)||1.4;
   const runCycleDistance=Number(runFrameSet?.distancePerCycle)||1.8;
-  const phase=advanceAvatarSpritePhase(previous?.phase||0,moving&&!swimming&&grounded?distance:0,reducedMotion,running?runCycleDistance:walkCycleDistance);
+  const gaitCycleDistance=paperdollGaitCycleDistance(appearance,{running,crouching,gesture:pose.gesture},running?runCycleDistance:walkCycleDistance);
+  const phase=advanceAvatarSpritePhase(previous?.phase||0,moving&&!swimming&&grounded?distance:0,reducedMotion,gaitCycleDistance);
   const animationDelta=Math.max(0,oldBody?bodyTime-oldBody.time:1/60);
   const animatedBody=blendBody(oldBody,{...pose,crouching,running,gathering:pose.gathering||(isSelf&&pickupFrame?.reaching)},reducedMotion?1:animationDelta);
   bodyAnimations.set(player.id,{...animatedBody,time:bodyTime,z:position.z||0});
@@ -6628,7 +6879,8 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
     else drawCanvasAvatar(ctx,px,py,selected,appearance,{animation,smooth:smoothAvatar,surfaceLight});
     drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front'],smooth:smoothAvatar});
   };
-  const drawBody=()=>{if(!drawAvatarSprite(ctx,px,py,selected,appearance,{smooth:smoothAvatar,surfaceLight}))drawCanvasFallback();};
+  const paperdollInfo=isPaperdollEnabled()?{action:selected.action,frame:selected.frame,facing,phase,moving:moving&&!swimming,running:running&&!swimming,reducedMotion,nowMs:Date.now(),transition:motionState.transition,transitionProgress:motionState.transitionProgress,z:position.z,vz:position.vz??player.vz,surfaceLight,beforeBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-back'],smooth:smoothAvatar}),afterBody:()=>drawAvatarSprite(ctx,px,py,selected,appearance,{layerRoles:['aura-front'],smooth:smoothAvatar})}:null;
+  const drawBody=()=>{if(paperdollInfo&&tryDrawPaperdollAvatar(ctx,px,py,appearance,paperdollInfo))return;if(!drawAvatarSprite(ctx,px,py,selected,appearance,{smooth:smoothAvatar,surfaceLight}))drawCanvasFallback();};
   if(rimSource&&!pose.lying&&!swimming)drawActorRimLight(px,py,rimSource,p,drawBody);
   if(pose.lying){
     const skew=Math.atan2(TILE_Y,TILE_X),angles=[-Math.PI/2+skew,Math.PI/2-skew,Math.PI/2+skew,-Math.PI/2-skew];
@@ -6928,7 +7180,10 @@ function drawWildlife(animal,time,highlight=false) {
   if(highlight){
     ctx.strokeStyle=CLAREIRA.signature.afterglow;ctx.lineWidth=Math.max(1,.8/spriteScale);
     ctx.beginPath();ctx.ellipse(0,0,width*.68,height*.2,0,0,Math.PI*2);ctx.stroke();
-    const text=definition.label+(animal.lifeStage==='filhote'?' · filhote':'');
+    // O corpo espelha ao andar para a esquerda; o rótulo volta à escala normal para não sair invertido.
+    if((animal.vx||0)<-.04)ctx.scale(-1,1);
+    // Guardião fixo é adulto: nunca recebe o sufixo de filhote.
+    const text=definition.label+(!definition.fixed&&animal.lifeStage==='filhote'?' · filhote':'');
     ctx.font=`bold ${Math.max(6,6.4/spriteScale)}px system-ui`;ctx.textAlign='center';
     const textWidth=ctx.measureText(text).width;
     pixel(-textWidth/2-2,-height*1.48,textWidth+4,8,'#192621');
@@ -6977,6 +7232,7 @@ function updateObjective() {
   const nearReceptionService = Boolean(nearestReceptionService());
   const objectiveFires=[...fires.values()];
   const nearbyAnimal=nearestWildlifeTarget(localRenderPosition,5.5);
+  const nearLair=nearestLairChest();
   const nearbySpecies=nearbyAnimal&&WILDLIFE_BY_ID.get(nearbyAnimal.speciesId);
   const shelterNames={burrow:'toca',cave:'caverna',thicket:'moita',den:'covil','tree-hollow':'oco de árvore','root-hollow':'raízes','high-nest':'ninho alto','canopy-nest':'copa','hedge-nest':'cerca viva','pond-edge':'beira d’água','warm-rock':'pedras quentes','open-meadow':'campo aberto','barn-edge':'abrigo do rebanho','rock-shelter':'abrigo de pedra','tall-grass':'capim alto'};
   const nearbyAnimalText=nearbyAnimal?`${nearbySpecies?.label||'Animal'} · ${nearbyAnimal.lifeStage} · ${nearbyAnimal.state.replaceAll('-',' ')}. ${(nearbySpecies?.lifeGoal||'explorar o bosque').split(',')[0]}. Abrigo: ${shelterNames[nearbySpecies?.shelter]||'vegetação'}. ${nearbyAnimal.awareness?`Notou você por ${nearbyAnimal.awareness}.`:'Agache com C para se aproximar em silêncio.'}`:'';
@@ -6994,6 +7250,7 @@ function updateObjective() {
     : door.private ? `${door.name}: porta trancada. Use E com sua chave para entrar; a placa fica do lado de fora.` : `A porta de ${door.name} está aqui. Pressione E para entrar.`)
     : worldLocation === 'room' && worldRoomKind === 'lobby' ? 'Explore o estabelecimento e vá ao balcão para ver os serviços. E perto da porta sai.'
       : worldLocation === 'room' ? 'Explore o quarto. E perto da porta muda de local.'
+      : nearLair ? lairStatusText(nearLair, rawGameDayTimestampMs())
       : nearbyAnimal ? nearbyAnimalText
       : getObjectiveText(localPosition, [...resources.values()], localInventory, objectiveFires, roomStateAvailable);
   if(ui.objective.textContent !== text) ui.objective.textContent = text;
@@ -7144,6 +7401,7 @@ function drawScene() {
         sortX:anchor.x+(nest?.01:-.01),sortY:anchor.y+(nest?.01:-.01),shelter});
     }
   }
+  if(worldLocation==='clearing')for(const thing of lairSceneThings(lairs))things.push(thing);
   if(worldLocation==='clearing')for(const animal of wildlife.values()){
     const position=renderedWildlifePosition(animal)||animal;
     things.push({type:'animal',x:position.x,y:position.y,animal:{...animal,...position}});
@@ -7307,6 +7565,8 @@ function drawScene() {
   for (const thing of things) {
     if(thing.type==='terrain-face')drawNaturalTerrainFace(thing.face);
     if (thing.type === 'home') drawClearingHome();
+    if (thing.type === 'village-job-mark') drawVillageJobMark(ctx,(x,y,z)=>point(x,y,camera,z),{point:thing.point,
+      active:villageJobs?.active||null,nowMs:Date.now(),scale:spriteScale});
     if (thing.type === 'lodging') drawVillageBuilding(thing.building);
     if (thing.type === 'building-post') drawBuildingPost(ctx,thing.building,thing.post,
       (x,y,z)=>point(x,y,camera,z),drawPixelPolygon);
@@ -7332,6 +7592,8 @@ function drawScene() {
     if (thing.type === 'world-rock') drawWorldRock(thing.rock);
     if (thing.type === 'resource') drawResource(thing.resource, nearest?.id === thing.resource.id, worldClock);
     if (thing.type === 'wildlife-shelter') drawWildlifeShelter(thing.shelter,worldClock);
+    if (thing.type === 'lair-mouth') drawLairMouthLayer(ctx, point(thing.x, thing.y), thing.layer, spriteScale, resourceGeometryCache);
+    if (thing.type === 'lair-chest') drawLairChest(ctx, point(thing.x, thing.y), thing.state, spriteScale, resourceGeometryCache);
     if (thing.type === 'animal') drawWildlife(thing.animal,worldClock,nearestAnimal?.id===thing.animal.id);
     if (thing.type === 'tutorial-guide') drawTutorialGuide(thing.guide,worldClock);
     if (thing.type === 'fire') {
@@ -8252,6 +8514,11 @@ function advanceFrame(now) {
   if(pendingCameraZoom!==null&&sceneReady&&worldLocation==='clearing'
       &&sceneArt.terrainChunksReady(pendingZoomTerrainChunks()))commitCameraZoom(pendingCameraZoom);
   if (!sceneReady) { lastFrame = 0; accumulator = 0; return; }
+  syncMiniMapMarkerVisibility();
+  if(localRenderPosition.x!==miniMapMarkerSourceX||localRenderPosition.y!==miniMapMarkerSourceY){
+    miniMapMarkerSourceX=localRenderPosition.x;miniMapMarkerSourceY=localRenderPosition.y;
+    updateMiniMapPlayerMarker();
+  }
   const previousFrameAt=lastFrame,frameGapMs=previousFrameAt?Math.max(0,now-previousFrameAt):0;
   if(previousFrameAt&&document.visibilityState!=='hidden')performanceTelemetry.observeFrame(frameGapMs);
   if(now-lastPerformanceReportAt>=10_000)flushPerformanceTelemetry(now);
@@ -8349,13 +8616,15 @@ function advanceFrame(now) {
     const weather=worldLocation==='clearing'
       ? (({dark:'uma fogueira no breu',sky:'vento das alturas',inferno:'calor profundo',magic:'brisa encantada',energy:'correntes de energia',giants:'vento das montanhas'})[dimensionTheme]||windDescriptionAt(localPosition.x,localPosition.y))
       : '';
-    const skyIcon=gameDay.hasMoon&&gameDay.moonOpacity>.15?'i-moon':gameDay.daylight>.02&&gameDay.sunPosition?'i-sun':'i-star';
     const skyTime=gameDayTimestampMs(),sky=effectiveWeatherAt(skyTime,currentSky());
     const windNow=windLevelAt(skyTime);
     setWeatherWind(windNow);
     const moon=gameDay.hasMoon&&gameDay.night>.5?moonAt(skyTime):null;
-    const moonText=moon?` · ${moon.phaseName}${moon.redMoon?' (lua vermelha)':''}`:'';
-    ui.weatherText.replaceChildren(svgIcon(skyIcon),document.createTextNode(` ${gameDateTimeLabel(skyTime)} · ${gameDay.period} · ${weatherLabel(sky)} · ${windLabel(windNow)}${moonText}`));
+    const moonText=moon?`${moon.phaseName}${moon.redMoon?' (lua vermelha)':''}`:'';
+    hudLocal.setClock(gameClockLabel(skyTime),{night:gameDay.night>.5,dateLabel:gameDateTimeLabel(skyTime)});
+    ui.weatherText.replaceChildren(document.createTextNode(climaLinha([gameDay.period,weatherLabel(sky)])));
+    const vento=document.createElement('span');vento.className='clima-vento';vento.textContent=` · ${climaLinha([windLabel(windNow),moonText])}`;
+    ui.weatherText.append(vento);ui.weatherText.title=climaLinha([windLabel(windNow),moonText]);
   }
   sendInputIfChanged(now);
   const drawStartedAt=performance.now();
@@ -8377,8 +8646,19 @@ window.addEventListener('keydown', event => {
   if (movementKey && dimensionTransitMovementLocked()) { event.preventDefault(); return; }
   const interactive = isInteractiveKeyboardTarget(event.target);
   if ((event.key==='n'||event.key==='N')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&worldInputReady&&!panels.isOpen&&!isTextEntryTarget(event.target)&&worldLocation==='clearing') {event.preventDefault();openWorldMap();return;}
+  // Com o Caderno aberto, I, N e F1 trocam de aba; Esc fecha pelo controlador do diálogo.
+  if (panels.isOpen && panels.current === 'caderno' && !event.altKey && !event.ctrlKey && !event.metaKey && !isTextEntryTarget(event.target)) {
+    const shortcutTab = tabForShortcut(event.key);
+    if (shortcutTab) { event.preventDefault(); if (!event.repeat) selectCadernoTab(shortcutTab, { focus: true }); return; }
+  }
+  // Fechado, F1 abre o Caderno na Ajuda. I abre a Mochila e N o Mapa, no mesmo Caderno.
+  if (event.key === 'F1' && !event.altKey && !event.ctrlKey && !event.metaKey && worldInputReady && !panels.isOpen && !isTextEntryTarget(event.target)) {
+    event.preventDefault();
+    if (!event.repeat) openCaderno('ajuda');
+    return;
+  }
   if (!worldInputReady || panels.isOpen || isTextEntryTarget(event.target)) return;
-  if (movementKey ? !canHandleMovementKey(event) : interactive) return;
+  if (movementKey ? !canHandleMovementKey(event) : (interactive && controlOwnsKey(event))) return;
   const shiftAbilityMatch = event.shiftKey ? /^(?:Digit|Numpad)([1-4])$/.exec(event.code || '') : null;
   if (shiftAbilityMatch) {
     event.preventDefault();
@@ -8396,8 +8676,7 @@ window.addEventListener('keydown', event => {
     // non-modal button. Keep native keyboard activation when no walk is requested.
     if (interactive) canvas.focus({ preventScroll: true });
   }
-  if(key==='Escape'&&roomBuildMode){event.preventDefault();roomBuildMode=null;roomMovingId=null;roomPlacementPreview=null;updateRoomBuildButtons();return;}
-  if (key === 'Enter' && event.target === canvas) { event.preventDefault(); ui.chatText.focus(); return; }
+  if (key === 'Enter' && event.target === canvas) { event.preventDefault(); hudConversa.open({ focus: true }); return; }
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','n','N','e','E','v','V','f','F','g','G','h','H','r','R','i','I','p','P','u','U','y','Y','b','B','k','K','o','O','m','M','q','Q','1','2','3','4','5','6','7','8','9','Shift','Control','c','C'].includes(key)
       || (worldLocation === 'room' && ['b','B','x','X'].includes(key))) event.preventDefault();
   keys.add(normalizeHeldKey(key));
@@ -8438,7 +8717,7 @@ document.addEventListener('focusin', event => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {lastFrame=0;clearMovement();}
 });
-ui.name.addEventListener('change', async () => {
+async function savePlayerName() {
   if (!authenticated || !currentProfile || currentProfile.guest) return;
   const previousName = currentProfile.username;
   try {
@@ -8452,28 +8731,27 @@ ui.name.addEventListener('change', async () => {
     ui.name.value = currentProfile.username;
     send({ type: 'join', name: currentProfile.username });
     ui.sessionLabel.textContent = currentProfile.guest ? 'VISITANTE' : `@${currentProfile.username}`;
+    ui.cadernoPlayer.textContent = ui.sessionLabel.textContent;
     announce('Nome de usuário atualizado.');
   } catch (error) {
     ui.name.value = previousName;
     announce(error.message || 'Não consegui atualizar o nome de usuário.');
   }
-});
-document.querySelector('#help-toggle').addEventListener('click',event=>{
-  const panel=document.querySelector('#game-help');panel.hidden=!panel.hidden;
-  event.currentTarget.setAttribute('aria-expanded',String(!panel.hidden));
-  if(panel.hidden)canvas.focus({preventScroll:true});
-});
-ui.inventoryToggle.addEventListener('click', openInventory);
-ui.inventoryClose.addEventListener('click', closeInventory);
-document.querySelector('#settings-toggle').addEventListener('click', () => panels.open('settings'));
-document.querySelector('#settings-close').addEventListener('click', () => panels.close());
-document.querySelector('#chat-focus-toggle').addEventListener('click', () => { clearMovement(); const menuToggle = document.querySelector('.mobile-menu-toggle'); menuToggle.closest('.topbar').classList.remove('menu-expanded'); menuToggle.setAttribute('aria-expanded', 'false'); ui.chatText.focus({ preventScroll: true }); });
-ui.inventoryDialog.addEventListener('close', () => {
-  inventoryDragSource = null;
-  renderInventory();
-  canvas.focus({ preventScroll: true });
-});
-ui.inventoryDialog.addEventListener('keydown', event => {
+}
+// Salvar só pelo botão ou Enter: trocar de aba (blur do campo) não manda nada ao servidor.
+document.querySelector('#player-name-save').addEventListener('click', () => void savePlayerName());
+ui.name.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void savePlayerName(); } });
+// O campo do nome é sincronizado só no login, ao abrir o Caderno e depois de salvar; nunca ao trocar de aba.
+function syncPlayerNameField(profile = currentProfile) {
+  if (!profile) return;
+  const guest = profile.guest === true;
+  ui.name.value = profile.username || profile.displayName || '';
+  ui.name.readOnly = guest;
+  document.querySelector('#player-name-save').hidden = guest;
+  document.querySelector('#player-name-note').hidden = !guest;
+}
+for (const button of document.querySelectorAll('[data-caderno-go]')) button.addEventListener('click', () => selectCadernoTab(button.dataset.cadernoGo, { focus: true }));
+ui.inventoryPanel.addEventListener('keydown', event => {
   const current = event.target.closest?.('[data-inventory-slot]');
   if (!current || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   const grid = current.closest('.inventory-grid');
@@ -8487,9 +8765,9 @@ ui.inventoryDialog.addEventListener('keydown', event => {
   event.stopPropagation();
   slots[target].focus();
 });
-ui.inventoryDialog.addEventListener('focusin', event => {
+ui.inventoryPanel.addEventListener('focusin', event => {
   const slot = event.target.closest?.('[data-inventory-slot]');
-  if (!slot || !ui.inventoryDialog.open) return;
+  if (!slot || !cadernoTabVisible('mochila')) return;
   const index = Number(slot.dataset.inventorySlot);
   if (index === inventorySelectionIndex) return;
   inventorySelectionIndex = index;
@@ -8506,7 +8784,7 @@ ui.quickbar.addEventListener('click', event => {
 });
 function inventorySlotClick(event) {
   const button = event.target.closest('[data-inventory-slot]');
-  if (!button || !ui.inventoryDialog.open) return;
+  if (!button || !cadernoTabVisible('mochila')) return;
   const target = Number(button.dataset.inventorySlot);
   if (inventoryDragSource === null) {
     inventorySelectionIndex = target;
@@ -8822,7 +9100,7 @@ function updateArrivalTutorialPanel(){
   if(!active)return;
   if(arrivalTutorialPhaseSeen!==arrivalTutorial.phase){
     arrivalTutorialPhaseSeen=arrivalTutorial.phase;arrivalPhaseStartedAt=performance.now();arrivalTypingText='';
-    if(arrivalTutorial.phase==='chat')requestAnimationFrame(()=>{if(authenticated && arrivalTutorial?.phase === 'chat')ui.chatText?.focus({preventScroll:true});});
+    if(arrivalTutorial.phase==='chat')requestAnimationFrame(()=>{if(authenticated && arrivalTutorial?.phase === 'chat')hudConversa.open({focus:true});});
   }
   const fire=dimensionList.find(item=>item.id===worldDimensionId)?.campfire;
   const distance=fire?Math.hypot(localPosition.x-fire.x,localPosition.y-fire.y):Infinity;
@@ -8869,7 +9147,7 @@ function scheduleDimensionCooldownRefresh(){
       button.textContent=remaining>0?`↗ ${dimension.name} · aguarde ${Math.ceil(remaining/1000)} s`:`↗ ${dimension.name} · ${dimension.universeId}`;
       button.disabled=(dimension.id===worldDimensionId&&worldLocation==='clearing')||dimensionTravelStarting||!teleportTravelReady()||remaining>0;
     }
-    if(mapUi.dialog.open)requestWorldMapRedraw();
+    if(cadernoTabVisible('mapa'))requestWorldMapRedraw();
     if(remaining>0)dimensionTravelCooldownTimer=setTimeout(refresh,Math.min(1000,remaining));
   };
   refresh();
@@ -8879,8 +9157,6 @@ function updateDimensionTravel(list, currentId = worldDimensionId) {
   dimensionList = list;
   scheduleDimensionVisualWarmup();
   const current = dimensionList.find(dimension => dimension.id === currentId);
-  const travelDetails=document.querySelector('.dimension-travel');
-  if(travelDetails)travelDetails.querySelector('summary').textContent='Destinos';
   if(dimensionDestinations){
     const fragment=document.createDocumentFragment();
     for(const dimension of dimensionList){
@@ -8893,7 +9169,7 @@ function updateDimensionTravel(list, currentId = worldDimensionId) {
       button.disabled=(dimension.id===currentId&&worldLocation==='clearing')||dimensionTravelStarting||!teleportTravelReady()||cooldownRemaining>0;
       button.addEventListener('click',()=>{
         if(dimensionTravelStarting||dimensionTravelCooldownUntil>clientServerTime())return;
-        travelDetails.open=false;
+        closeCaderno();
         dimensionTravelStarting=true;dimensionTravelRequestPending=true;clearDimensionTransitMovement();updateDimensionTravel(dimensionList,currentId);
         teleportEffects.beginLocal(selfId,dimension.name);
         pendingDimensionTravelRequestId=++dimensionTravelRequestSequence;
@@ -8945,17 +9221,13 @@ ui.chatText.addEventListener('input', () => {
   ui.chatText.value = limited;
   ui.chatText.setSelectionRange(nextCursor, nextCursor);
 });
-ui.chatText.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  event.preventDefault();
-  canvas.focus({ preventScroll: true });
-});
 ui.chatForm.addEventListener('submit', event => {
   event.preventDefault();
   const text = normalizeChatMessage(ui.chatText.value);
   if (!text) { announce('Escreva algo para quem está por perto.'); return; }
   if (!sendPlayerCommand({ type: 'chat', text })) return;
   ui.chatText.value = '';
+  hudConversa.sent({ name: livePlayers.get(selfId)?.name || ui.name.value || 'Você', text });
   canvas.focus({ preventScroll: true });
 });
 
@@ -9037,10 +9309,9 @@ async function enterGame(profile) {
   updateLoadingMini('character',0,'active','indeterminate','Conectando ao local');
   clearStaffTools();
   void refreshStaffCapabilities();
-  ui.name.value = profile.username || profile.displayName || '';
-  ui.name.hidden = profile.guest === true;
-  ui.nameLabel.hidden = profile.guest === true;
+  syncPlayerNameField(profile);
   ui.sessionLabel.textContent = profile.guest ? 'VISITANTE' : `@${profile.username}`;
+  ui.cadernoPlayer.textContent = ui.sessionLabel.textContent;
   ui.shell.classList.add('is-authenticated');
   document.body.classList.add('in-world');
   resizeCanvas();
@@ -9085,7 +9356,8 @@ document.querySelector('#guest-form').addEventListener('submit', event => { even
 document.querySelector('#login-form').addEventListener('submit', event => { event.preventDefault(); void enterFullscreenFromGesture(); void sendAuthForm(event.currentTarget, 'login'); });
 document.querySelector('#register-form').addEventListener('submit', event => { event.preventDefault(); void enterFullscreenFromGesture(); void sendAuthForm(event.currentTarget, 'register'); });
 
-ui.logout.addEventListener('click', async () => {
+async function performLogout() {
+  closeCaderno();
   ui.logout.disabled = true;
   try {
     await fetch('/dev/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
@@ -9127,7 +9399,21 @@ ui.logout.addEventListener('click', async () => {
     showAuthStatus('Você saiu da clareira.', true);
     ui.logout.disabled = false;
   }
-});
+}
+const logoutConfirm = document.querySelector('#logout-confirm'), logoutConfirmYes = document.querySelector('#logout-confirm-yes'), logoutCancel = document.querySelector('#logout-cancel');
+function setLogoutConfirm(open) {
+  logoutConfirm.hidden = !open;
+  ui.logout.setAttribute('aria-expanded', String(open));
+  (open ? logoutConfirmYes : ui.logout).focus({ preventScroll: true });
+}
+ui.logout.addEventListener('click', () => { if (!ui.logout.disabled) setLogoutConfirm(logoutConfirm.hidden); });
+logoutCancel.addEventListener('click', () => setLogoutConfirm(false));
+logoutConfirmYes.addEventListener('click', () => { setLogoutConfirm(false); void performLogout(); });
+// Esc com a confirmação aberta só cancela a confirmação; o Caderno continua aberto.
+cadernoDialog.addEventListener('keydown', event => {
+  if (confirmationKeyAction({ open: !logoutConfirm.hidden, key: event.key }) !== 'cancel') return;
+  event.preventDefault(); event.stopPropagation(); setLogoutConfirm(false);
+}, true);
 
 applyDailyEntryCopy();
 
@@ -9267,30 +9553,8 @@ if (cameraZoomInput && cameraZoomValue) {
   canvas.addEventListener('pointercancel', releaseRoomCameraPointer);
 }
 
-const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
-mobileMenuToggle.addEventListener('click', () => {
-  const expanded = mobileMenuToggle.getAttribute('aria-expanded') !== 'true';
-  mobileMenuToggle.setAttribute('aria-expanded', String(expanded));
-  mobileMenuToggle.closest('.topbar').classList.toggle('menu-expanded', expanded);
-  clearMovement();
-});
-const mobileHeader = mobileMenuToggle.closest('.topbar');
-function closeMobileHeader({ restoreFocus = false } = {}) {
-  mobileHeader.classList.remove('menu-expanded');
-  mobileMenuToggle.setAttribute('aria-expanded', 'false');
-  for (const menu of mobileHeader.querySelectorAll('.player-menu, .dimension-travel')) menu.open = false;
-  if (restoreFocus) mobileMenuToggle.focus({ preventScroll: true });
-}
-mobileHeader.addEventListener('click', event => {
-  const actionTarget = event.target.closest('button, a');
-  if (!actionTarget || actionTarget === mobileMenuToggle) return;
-  closeMobileHeader();
-});
-document.addEventListener('pointerdown', event => {
-  if (!mobileHeader.contains(event.target)) closeMobileHeader();
-});
 // Compact menus stop a pending walk and never pass their touches to the world.
-const compactMenus = [...document.querySelectorAll('.mobile-actions-menu, .player-menu, .dimension-travel')];
+const compactMenus = [...document.querySelectorAll('.mobile-actions-menu')];
 for (const menu of compactMenus) {
   menu.addEventListener('toggle', () => {
     if (!menu.open) return;
@@ -9301,17 +9565,32 @@ for (const menu of compactMenus) {
 document.addEventListener('pointerdown', event => {
   for (const menu of compactMenus) if (menu.open && !menu.contains(event.target)) menu.open = false;
 });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    const headerWasOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
-    for (const menu of compactMenus) {
-      if (menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
-    }
-    if (headerWasOpen) {
-      event.preventDefault();
-      closeMobileHeader({ restoreFocus: true });
-    }
+// Esc, na ordem do design (decisão 2): cancela o modo de construção do quarto; fecha
+// menu aberto; e só então abre o Caderno na última aba. Com um painel aberto, o próprio
+// diálogo trata Esc (fecha ou volta). O tutorial de chegada não abre o Caderno.
+function handleEscapeKey(event) {
+  if (hudConversa.isOpen) { event.preventDefault(); hudConversa.close(); canvas.focus({ preventScroll: true }); return; }
+  const menuOpen = compactMenus.some(menu => menu.open);
+  const worldReady = sceneInputReady({ sceneReady, overlayHidden: loadingScreen.hidden,
+    roomFade: loadingScreen.dataset.roomTransition === 'true' })
+    && !panels.isOpen && !isTextEntryTarget(event.target);
+  const action = escAction({ buildMode: Boolean(roomBuildMode) && worldReady, menuOpen, cadernoOpen: false });
+  if (action === 'cancel-build') {
+    event.preventDefault();
+    roomBuildMode = null; roomMovingId = null; roomPlacementPreview = null; updateRoomBuildButtons();
+    return;
   }
+  for (const menu of compactMenus) {
+    if (menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+  }
+  const arrivalTutorialRunning = Boolean(arrivalTutorial) && worldDimensionId.startsWith('arrival-');
+  if (action === 'open-caderno' && worldReady && !arrivalTutorialRunning && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    openCaderno();
+  }
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') handleEscapeKey(event);
 });
 for (const button of document.querySelectorAll('[data-action]')) {
   button.addEventListener('click', () => {
@@ -9465,8 +9744,7 @@ for(const button of document.querySelectorAll('[data-motion-key]')){
  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,release);
 }
 
-const appearanceDialog=document.querySelector('#appearance-dialog'),appearanceForm=document.querySelector('#appearance-form');
-panels.register('appearance', appearanceDialog, { initialFocus: '#appearance-close' });
+const appearanceForm=document.querySelector('#appearance-form');
 const mainHandControl=appearanceForm.elements.namedItem('mainHandId');
 for(const definition of CHARACTER_BY_ID.values())if(definition.category==='equipment'){
  const option=document.createElement('option');option.value=definition.id;
@@ -9482,10 +9760,10 @@ appearanceForm.elements.namedItem('outfit').addEventListener('change',()=>{
  const defaultAura=CHARACTER_BY_ID.get(archetypeId)?.defaults?.auraId||'aura.none';
  appearanceForm.elements.namedItem('aura').value=defaultAura.slice('aura.'.length);
 });
-document.querySelector('#appearance-open').addEventListener('click',()=>{
- clearMovement();const value=normalizeAppearance(livePlayers.get(selfId)?.appearance);for(const [key,item] of Object.entries(value)){const control=appearanceForm.elements.namedItem(key);if(control)control.value=String(key==='outfit'?item:value[key]);}const auraControl=appearanceForm.elements.namedItem('aura');if(auraControl)auraControl.value=value.auraId.slice('aura.'.length);panels.open('appearance');appearanceDialog.scrollTop=0;
-});
-document.querySelector('#appearance-close').addEventListener('click',()=>panels.close());
+function fillAppearanceForm(){
+ const value=normalizeAppearance(livePlayers.get(selfId)?.appearance);for(const [key,item] of Object.entries(value)){const control=appearanceForm.elements.namedItem(key);if(control)control.value=String(key==='outfit'?item:value[key]);}const auraControl=appearanceForm.elements.namedItem('aura');if(auraControl)auraControl.value=value.auraId.slice('aura.'.length);
+}
+document.querySelector('#appearance-reset').addEventListener('click',()=>{fillAppearanceForm();renderAppearancePreview();});
 function readAppearanceForm(){
  const current=normalizeAppearance(livePlayers.get(selfId)?.appearance),fields=Object.fromEntries(new FormData(appearanceForm));
  const archetypeId=outfitArchetypes[fields.outfit]||current.archetypeId,preset=CHARACTER_BY_ID.get(archetypeId)?.defaults||{};
@@ -9515,31 +9793,26 @@ function renderAppearancePreview(){
  if(previewSpriteKey!==variantKey){previewSpriteKey=variantKey;void preloadAvatarSprites(appearance).catch(error=>console.error('Falha ao carregar a prévia PNG do personagem',error));}
  context.fillStyle='rgba(174,177,158,.22)';context.beginPath();context.ellipse(80,170,22,7,0,0,Math.PI*2);context.fill();
  context.fillStyle='rgba(3,11,20,.55)';context.beginPath();context.ellipse(80,168,12,3,0,0,Math.PI*2);context.fill();
- drawAvatarSprite(context,80,168,selected,appearance,{scale:2});
+ if(!(isPaperdollEnabled()&&tryDrawPaperdollAvatar(context,80,168,appearance,{action:selected.action,facing,phase:0,reducedMotion,scale:2,nowMs:Date.now()})))drawAvatarSprite(context,80,168,selected,appearance,{scale:2});
 }
 function animateAppearancePreview(timestamp){
- if(!appearanceDialog.open){previewFrame=0;return;}
+ if(!cadernoTabVisible('personagem')){previewFrame=0;return;}
  if(reducedMotion){renderAppearancePreview();previewFrame=0;return;}
  if(timestamp-previewLastFrame>=1000/24){renderAppearancePreview();previewLastFrame=timestamp;}
  previewFrame=requestAnimationFrame(animateAppearancePreview);
 }
-document.querySelector('#appearance-open').addEventListener('click',()=>{if(!previewFrame)previewFrame=requestAnimationFrame(animateAppearancePreview);});
-appearanceDialog.addEventListener('close',()=>{cancelAnimationFrame(previewFrame);previewFrame=0;});
+// Prévia: gira só com a aba Personagem visível e o Caderno aberto; sem laço escondido.
+function syncAppearancePreview(){
+  const decision=appearancePreviewState({panelOpen:panels.isOpen&&panels.current==='caderno',tab:getLastTab(),running:previewFrame!==0});
+  if(decision==='start'){renderAppearancePreview();if(!reducedMotion)previewFrame=requestAnimationFrame(animateAppearancePreview);}
+  else if(decision==='stop'){cancelAnimationFrame(previewFrame);previewFrame=0;}
+}
 for(const [id,step] of [['appearance-turn-left',-1],['appearance-turn-right',1]])document.querySelector('#'+id).addEventListener('click',()=>{previewDirection=(previewDirection+step+8)%8;renderAppearancePreview();});
 appearanceForm.elements.namedItem('body').addEventListener('change',renderAppearancePreview);
-appearanceForm.addEventListener('change',renderAppearancePreview);document.querySelector('#appearance-open').addEventListener('click',renderAppearancePreview);
+appearanceForm.addEventListener('change',renderAppearancePreview);
 // The running RAF already draws ready sprites on its next frame.
-setAvatarSpritesReadyListener(()=>{if(appearanceDialog.open)renderAppearancePreview();});
-createDraggableHud({
-  container: document.querySelector('.canvas-wrap'),
-  items: [
-    { id: 'quickbar', element: document.querySelector('#quickbar') },
-    { id: 'mini-map', element: document.querySelector('#mini-map-toggle') },
-    { id: 'room-build', element: document.querySelector('#room-build-tools') },
-  ],
-  toggle: document.querySelector('#hud-edit-toggle'),
-  reset: document.querySelector('#hud-reset'),
-});
+setAvatarSpritesReadyListener(()=>{if(cadernoTabVisible('personagem'))renderAppearancePreview();});
+setPaperdollReadyListener(()=>{if(cadernoTabVisible('personagem'))renderAppearancePreview();});
 
 
 export function inspectRuntimePerformance(){return runtimePerformanceSnapshot?{...runtimePerformanceSnapshot}:null;}

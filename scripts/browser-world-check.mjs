@@ -127,10 +127,10 @@ try {
    assert.ok(sent,'connected session can request the supported tutorial skip');
    await page.waitForFunction(()=>{const state=window.checkMovement();return state.dimensionId==='surface'&&state.readiness.sceneReady&&!state.readiness.loading&&!state.teleport.active},{},{timeout:30000});
   }
-  if(mobile)await page.locator('.mobile-menu-toggle').click();
-  await page.locator('#help-toggle').click();assert.equal(await page.locator('#game-help').isVisible(),true);
-  if(mobile)await page.locator('.mobile-menu-toggle').click();
-  await page.locator('#help-toggle').click();
+  
+  await page.locator('#caderno-toggle').click();await page.locator('#caderno-tab-ajuda').click();assert.equal(await page.locator('#caderno-panel-ajuda').isVisible(),true);
+  
+  await page.keyboard.press('Escape');
   if(name==='desktop'){
    let collected=null;
    if(!process.env.REVIEW_BUILDINGS){

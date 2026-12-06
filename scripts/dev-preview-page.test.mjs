@@ -217,7 +217,8 @@ test('preview login keeps its full-screen image outside the verified startup man
     const moduleStat = await stat(new URL(`../game/${modulePath}`, import.meta.url));
     assert.ok(moduleStat.mode & 0o004, `${modulePath} must be readable by the www-data preview service`);
   }
-  assert.equal((html.match(/class="(?:brand auth-brand|brand)" href="\/dev\/"/g) || []).length, 2);
+  // O topo do jogo (marca + menu) saiu no HUD fixo: sobra só a marca da entrada.
+  assert.equal((html.match(/class="(?:brand auth-brand|brand)" href="\/dev\/"/g) || []).length, 1);
 
   const avatar = await fetch(`${base}/avatar.mjs`);
   assert.equal(avatar.status, 200);

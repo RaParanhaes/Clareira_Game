@@ -15,10 +15,12 @@ test('conversa oferece teclado, toque, limite claro e retorno acessível', async
   assert.match(main, /ui\.chatText\.addEventListener\('input'/);
   assert.match(main, /limitChatInput\(previous\)/);
   assert.match(html, /id="chat-status"[^>]*role="status" aria-live="polite"/);
-  assert.match(css, /\.chat-mark[^}]*var\(--clareira-ember(?:,[^)]*)?\)[^}]*var\(--clareira-leaf(?:,[^)]*)?\)/);
-  assert.match(css, /@media\(max-width:720px\)\{\.chat-form\{/);
-  assert.match(css, /\.chat-form input,\.chat-form button\{min-height:40px\}/);
-  assert.match(css, /\.chat-form input:focus-visible/);
+  assert.match(html, /<form id="chat-form" class="chat-form"[^>]*hidden>/, 'a conversa começa recolhida');
+  const hudCss = await readFile(new URL('./hud.css', import.meta.url), 'utf8');
+  assert.match(hudCss, /\.chat-mark \{/);
+  assert.match(hudCss, /\.canvas-wrap \.chat-form input \{[^}]*min-height:\s*44px/);
+  assert.match(hudCss, /\.canvas-wrap \.chat-form input:focus-visible|\.canvas-wrap \.chat-form input:focus-visible/);
+  assert.match(css + hudCss, /\.canvas-wrap \.chat-form input:focus-visible/);
 });
 
 test('entrar na sala entrega o foco ao mundo para abrir a conversa com Enter', async () => {
@@ -49,16 +51,16 @@ test('enviar uma fala com Enter devolve o foco ao mundo para continuar andando',
 });
 
 test('Escape sai do rascunho sem apagar a fala e devolve o foco ao mundo', async () => {
-  const [html, main] = await Promise.all([
+  const [html, hudUi] = await Promise.all([
     readFile(new URL('./index.html', import.meta.url), 'utf8'),
-    readFile(new URL('./main.js', import.meta.url), 'utf8'),
+    readFile(new URL('./hud-ui.mjs', import.meta.url), 'utf8'),
   ]);
 
-  const cancel = main.match(/ui\.chatText\.addEventListener\('keydown', event => \{([\s\S]*?)\n\}\);/u)?.[1];
+  const cancel = hudUi.match(/input\?\.addEventListener\('keydown', event => \{([\s\S]*?)\n  \}\);/u)?.[1];
   assert.ok(cancel, 'o campo precisa oferecer uma saída de teclado');
   assert.match(cancel, /event\.key !== 'Escape'/);
-  assert.match(cancel, /canvas\.focus\(/);
-  assert.doesNotMatch(cancel, /ui\.chatText\.value\s*=/, 'sair não deve apagar o rascunho');
+  assert.match(cancel, /api\.close\(\);\s*onFocusWorld\?\.\(\);/);
+  assert.doesNotMatch(cancel, /\.value\s*=/, 'sair não deve apagar o rascunho');
   assert.match(html, /<canvas id="world"[^>]*tabindex="0"/);
 });
 

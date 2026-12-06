@@ -1,4 +1,6 @@
-// Barra de vida discreta, contagem do desmaio e aviso de morte. A lógica é pura; o DOM só recebe o resultado.
+// Barra de vida em dez segmentos, contagem do desmaio e aviso de morte.
+// A lógica é pura; o DOM só recebe o resultado.
+import { vitalEstado, vitalSegments } from './hud.mjs';
 export const FAINT_TEXT = 'Você desmaiou… respire.';
 export const WAKE_TEXT = 'Você se levantou…';
 export const deathText = place => `Você caiu… e acordou ${place || 'na vila'}.`;
@@ -27,7 +29,8 @@ export const countdownSeconds = (untilMs, nowMs) => Math.max(0, Math.min(10, Mat
 
 export function createVitalsHud(root) {
   if (!root) return { update() {} };
-  const fill = root.querySelector('.vitals-fill'), label = root.querySelector('.vitals-label'), note = root.querySelector('.vitals-note');
+  const segments = [...(root.querySelectorAll?.('.vitals-seg') ?? [])];
+  const label = root.querySelector('.vitals-label'), note = root.querySelector('.vitals-note');
   let prev = null, hurtFrame = 0, countFrame = 0, downedUntil = 0;
   note.addEventListener('animationend', () => { note.hidden = true; note.classList.remove('is-timed', 'is-death'); });
 
@@ -49,11 +52,12 @@ export function createVitalsHud(root) {
       root.classList.toggle('is-full', state.full);
       root.classList.toggle('is-low', state.ratio <= .3);
       root.classList.toggle('is-downed', state.downed);
-      fill.style.width = `${Math.round(state.ratio * 100)}%`;
+      const lit = vitalSegments(state.hp, state.max, segments.length || undefined);
+      segments.forEach((segment, index) => segment.classList.toggle('on', index < lit));
+      root.setAttribute('data-estado', vitalEstado(state.hp, state.max));
       label.textContent = `${state.hp}/${state.max}`;
       root.setAttribute('aria-label', `Vida ${state.hp} de ${state.max}`);
       if (state.hurt) {
-        // Reinicia a animação CSS (.is-hurt) sem temporizador: remove, força um quadro e recoloca.
         root.classList.remove('is-hurt');
         cancelAnimationFrame(hurtFrame);
         hurtFrame = requestAnimationFrame(() => root.classList.add('is-hurt'));
@@ -65,7 +69,7 @@ export function createVitalsHud(root) {
         note.hidden = false;
         note.classList.remove('is-timed', 'is-death');
       } else if (state.message) {
-        // Aviso de morte e de despertar: somem sozinhos pela animação CSS (.is-timed).
+        cancelAnimationFrame(countFrame);
         note.textContent = state.message;
         note.hidden = false;
         note.classList.remove('is-timed', 'is-death');

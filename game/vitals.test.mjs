@@ -281,7 +281,7 @@ test('HUD no DOM mostra a contagem do desmaio, o despertar e a tela breve de mor
   const frames = [];
   globalThis.requestAnimationFrame = fn => { frames.push(fn); return frames.length; };
   globalThis.cancelAnimationFrame = () => {};
-  const parts = { '.vitals-fill': fakeElement(), '.vitals-label': fakeElement(), '.vitals-note': fakeElement() };
+  const parts = { '.vitals-label': fakeElement(), '.vitals-note': fakeElement() };
   const root = { ...fakeElement(), querySelector: selector => parts[selector] };
   const hud = createVitalsHud(root);
   const note = parts['.vitals-note'];

@@ -89,7 +89,8 @@
 O grafo do código fica em `graphify-out/` (local, fora do Git). Antes de ler arquivos inteiros, use o grafo para achar o lugar certo; é mais barato em tokens.
 
 - Localizar uma definição: `graphify def NOME`.
-- Quem chama ou o que uma função chama: `graphify callers NOME` e `graphify callees NOME`.
+- Quem chama ou o que uma função chama: `graphify callers NOME` e `graphify callees NOME`. O `callers` pode listar menos chamadas do que existem (testado: 6 no grafo contra 58 ocorrências no código). Para afirmar que uma função tem só esses usos, confirme com `grep -rn "NOME(" game scripts` antes.
+- Quem depende de um item (busca reversa): `graphify affected NOME --depth 2`. Mostra o tipo da ligação e a linha de cada dependente. Vale a mesma confirmação com `grep` da linha acima.
 - Estrutura de um arquivo sem abri-lo: `graphify outline ARQUIVO`.
 - Pergunta ampla sobre um fluxo entre arquivos: `graphify query "pergunta"`. Se a resposta vier só de documentação, confirme no código antes de usar.
 - Texto literal, valores de configuração e comentários: use `grep`/`rg`, não o grafo.

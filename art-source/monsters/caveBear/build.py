@@ -7,8 +7,8 @@ de raio na projecao iso; na linha 84 a base cairia para 100 e cortaria a celula)
 
 Render: 8 direcoes na ordem GAME_DIRS (S, SE, L, NE, N, NO, O, SO). O corpo gira inteiro com a direcao; a
 cabeca e a frente ficam no lado de -Y local, que aponta para a direcao do giro.
-Animacoes: parado 6 (respiracao), andar 8 (passada com tronco em contraposto), atacar 8 (3 antecipacao, golpe
-no quadro 4, 4 recuperacao), morrer 8 (queda e acomodacao). ElderBear tambem tem atacar2 com 8 quadros.
+Animacoes: parado 4 (respira, orelhas), andar 6 (passada em trote diagonal), atacar 6 (ergue, golpeia com a
+pata dianteira e abaixa a cabeca; golpe no quadro 2), morrer 6 (tomba de lado).
 Saida: uma folha crua por animacao (linhas = direcoes na ordem de GAME_DIRS, colunas = quadros) em OUTDIR,
 e spec.json ao lado deste arquivo.
 
@@ -67,12 +67,13 @@ if VARIANTE == "elderBear":
         "mecha": dict(r=[(52, 34, 27), (40, 29, 25)], layer="olhos", w=1.0, dith=0.02, bias=0.0, ao=0.2),
         "prata": dict(r=[(178, 176, 169), (153, 154, 152), (128, 132, 132)], layer="olhos", w=1.0, dith=0.05, bias=0.0, ao=0.15),
         "cicatriz": dict(r=[(209, 190, 158), (185, 163, 131)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
+        "runa": dict(r=[(157, 105, 42), (129, 80, 32)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
         "presa": dict(r=[(230, 216, 186), (195, 180, 147)], layer="olhos", w=1.0, dith=0.0, bias=0.0, ao=0.0),
     })
 CAMADAS = ["sombra_meia", "sombra", "corpo", "olhos"]                     # ordem de baixo para cima
 ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS,
                    sem_linha=("sombra", "sombra_meia", "olho_ambar", "brilho", "mecha", "rim") +
-                             (("prata", "cicatriz") if VARIANTE == "elderBear" else ()),
+                             (("prata", "cicatriz", "runa") if VARIANTE == "elderBear" else ()),
                    origem_y=ORIGEM_Y, pivo=(TILE // 2, ORIGEM_Y),
                    ppu=PP.PPU_REF_96 if VARIANTE == "elderBear" else None)
 
@@ -181,8 +182,8 @@ def tubo_eliptico(a, b, raios_a, raios_b, lados=12):
     u = np.cross(w, ref); u /= np.linalg.norm(u)
     v = np.cross(w, u)
     verts, faces = [], []
-    # Cinco anéis atravessam a articulação com afunilamento suave.
-    for t in (0.0, 0.18, 0.48, 0.82, 1.0):
+    # Os anéis 0/1/2/3 atravessam a articulação com afunilamento suave.
+    for t in (0.0, 0.22, 0.78, 1.0):
         center = a * (1.0 - t) + b * t
         ra = raios_a[0] * (1.0 - t) + raios_b[0] * t
         rb = raios_a[1] * (1.0 - t) + raios_b[1] * t
@@ -190,15 +191,15 @@ def tubo_eliptico(a, b, raios_a, raios_b, lados=12):
             ang = 2 * math.pi * j / lados
             verts.append(tuple(center + ra * math.cos(ang) * u + rb * math.sin(ang) * v))
     verts.extend((tuple(a), tuple(b)))
-    for ring in range(4):
+    for ring in range(3):
         for j in range(lados):
             j2 = (j + 1) % lados
             faces.append((ring*lados+j, ring*lados+j2, (ring+1)*lados+j2, (ring+1)*lados+j))
-    ca, cb = 5*lados, 5*lados+1
+    ca, cb = 4*lados, 4*lados+1
     for j in range(lados):
         j2 = (j + 1) % lados
         faces.append((ca, j2, j))
-        faces.append((cb, 4*lados+j, 4*lados+j2))
+        faces.append((cb, 3*lados+j, 3*lados+j2))
     return orientar(verts, faces)
 
 
@@ -231,17 +232,17 @@ def add(nome, layer, mat, grp, malha, tipo="corpo", perna=None, segmento=None):
 add("sombra_meia", "sombra_meia", "sombra_meia", 30, elipsoide((0.0, 0.0, 0.001), 0.42, 0.66, 0.001, 1), "fixo")
 add("sombra", "sombra", "sombra", 31, elipsoide((0.0, 0.0, 0.002), 0.30, 0.52, 0.002, 2), "fixo")
 
-# A malha visivel e continua; tres controles com pesos suaves deformam pelve, peito e ombros.
+# Tres massas do tronco formam uma única malha por voxel remesh (aplicado antes dos atributos nd/uv/gp).
 TRONCO_ORGANICO = juntar(
-    elipsoide((0.0, 0.04, 0.82), 0.37, 0.55, 0.30, 3),
-    elipsoide((0.0, -0.27, 0.94), 0.35, 0.31, 0.34, 3),
-    elipsoide((0.0, 0.43, 0.73), 0.34, 0.30, 0.25, 3),
+    elipsoide((0.0, 0.04, 0.82), 0.37, 0.55, 0.30, 3),  # peito largo e alto
+    elipsoide((0.0, -0.27, 0.94), 0.35, 0.31, 0.34, 3), # ombros/corcunda
+    elipsoide((0.0, 0.43, 0.73), 0.34, 0.30, 0.25, 3),  # garupa baixa
 )
-add("tronco", "corpo", "pelo", 1, TRONCO_ORGANICO, "tronco_skin")
+add("tronco", "corpo", "pelo", 1, TRONCO_ORGANICO)
 # Faixas tonais largas seguem as massas (não são um tronco de cilindros empilhados).
-add("costas", "corpo", "pelo_escuro", 1, elipsoide((0.0, 0.03, 1.02), 0.30, 0.48, 0.115, 2), "tronco", segmento="peito")
-add("barriga", "corpo", "pelo_claro", 8, elipsoide((0.0, 0.12, 0.62), 0.27, 0.43, 0.12, 2), "tronco", segmento="peito")
-add("cauda", "corpo", "pelo_claro", 1, elipsoide((0.0, 0.70, 0.76), 0.065, 0.065, 0.065, 1), "tronco", segmento="pelve")
+add("costas", "corpo", "pelo_escuro", 1, elipsoide((0.0, 0.03, 1.02), 0.30, 0.48, 0.115, 2))
+add("barriga", "corpo", "pelo_claro", 8, elipsoide((0.0, 0.12, 0.62), 0.27, 0.43, 0.12, 2))
+add("cauda", "corpo", "pelo_claro", 1, elipsoide((0.0, 0.70, 0.76), 0.065, 0.065, 0.065, 1))
 
 # Small pointed tufts break the outline at the nape, shoulders and hindquarters.
 for i, (a, b) in enumerate((
@@ -253,7 +254,7 @@ for i, (a, b) in enumerate((
     ((0.25, 0.55, 0.85), (0.38, 0.61, 0.91)),
 )):
     add("tufo_corpo%d" % i, "corpo", "pelo_escuro", 9,
-        tubo_afinado(a, b, 0.045, 0.005, 5), "tronco", segmento="ombros" if i < 4 else "pelve")
+        tubo_afinado(a, b, 0.045, 0.005, 5))
 
 # pescoco, cranio com testa, orelhas redondas, focinho claro, olhos escuros com brilho de 1 px
 add("pescoco", "corpo", "pelo", 2, elipsoide((0.0, -0.40, 0.96), 0.20, 0.22, 0.20, 2), "cabeca")
@@ -282,11 +283,11 @@ for k, pe in enumerate(PERNAS):
     tornozelo_z = 0.14
     pe.update(K=(hx, joelho_y, joelho_z), A=(hx, tornozelo_y, tornozelo_z))
     coxa = juntar(elipsoide((hx, hy + (0.02 if pe["dianteira"] else -0.03), 0.57),
-                            0.115 if pe["dianteira"] else 0.125, 0.14, 0.17, 2),
+                            0.135 if pe["dianteira"] else 0.15, 0.17, 0.22, 2),
                   tubo_eliptico(pe["H"], pe["K"], (0.14 if pe["dianteira"] else 0.15, 0.13), (0.10, 0.085)))
     add("coxa%d" % k, "corpo", "pelo", grp, coxa, "perna", perna=k, segmento="coxa")
-    canela = juntar(tubo_eliptico(pe["K"], pe["A"], (0.092, 0.078), (0.072, 0.062)),
-                     elipsoide(pe["K"], 0.048, 0.044, 0.044, 1))
+    canela = juntar(tubo_eliptico(pe["K"], pe["A"], (0.10, 0.085), (0.08, 0.07)),
+                     elipsoide(pe["K"], 0.092, 0.085, 0.095, 1))
     add("canela%d" % k, "corpo", "pelo", grp, canela, "perna", perna=k, segmento="canela")
     px, py = hx, tornozelo_y - 0.02
     # 23 x 32 x 12 cm no espaço físico; sola horizontal e calcanhar integral.
@@ -299,10 +300,12 @@ for k, pe in enumerate(PERNAS):
 
 if VARIANTE == "elderBear":
     # Juba curta e fina na axila; acessórios ficam presos à superfície do dorso e à cabeça.
-    add("juba_centro", "corpo", "pelo_escuro", 8, elipsoide((0.0, -0.36, 0.99), 0.27, 0.16, 0.22, 2), "tronco", segmento="ombros")
+    add("juba_centro", "corpo", "pelo_escuro", 8, elipsoide((0.0, -0.36, 0.99), 0.27, 0.16, 0.22, 2))
     for i, (x, z) in enumerate(((-0.24, 0.97), (-0.19, 1.12), (0.19, 1.12), (0.24, 0.97), (-0.13, 1.22), (0.13, 1.22))):
         add("juba_tufo%d" % i, "corpo", "pelo", 8,
-            tubo_afinado((x, -0.35, z), (x * 1.10, -0.39, z + 0.06), 0.052, 0.006, 6), "tronco", segmento="ombros")
+            tubo_afinado((x, -0.35, z), (x * 1.10, -0.39, z + 0.06), 0.052, 0.006, 6))
+    for i, (x, y, z) in enumerate(((-0.04, -0.25, 1.13), (0.04, -0.17, 1.19), (-0.04, -0.09, 1.23), (0.04, -0.01, 1.25), (-0.04, 0.07, 1.22), (0.04, 0.15, 1.18))):
+        add("grisalho_dorso%d" % i, "corpo", "prata", 1, elipsoide((x, y, z), 0.055, 0.010, 0.008, 1))
     for lado in (-1, 1):
         add("presa_%s" % lado, "olhos", "presa", 12 + (lado > 0),
             elipsoide((lado * 0.075, -0.885, 0.935), 0.022, 0.025, 0.045, 1), "cabeca")
@@ -321,25 +324,23 @@ def Ry_em(a, p):
     return T(p) @ Matrix.Rotation(a, 4, "Y") @ T((-p[0], -p[1], -p[2]))
 
 
-def Rz_em(a, p):
-    return T(p) @ Matrix.Rotation(a, 4, "Z") @ T((-p[0], -p[1], -p[2]))
-
-
-ANIMS = {"parado": (6, 3 if VARIANTE == "caveBear" else 2, True),
+ANIMS = {"parado": (8, 4 if VARIANTE == "caveBear" else 3, True),
          "andar": (8, 8 if VARIANTE == "caveBear" else 6, True),
-         "atacar": (8, 10 if VARIANTE == "caveBear" else 8, False),
-         **({"atacar2": (8, 10, False)} if VARIANTE == "elderBear" else {}),
-         "morrer": (8, 10, False)}
+         "atacar": (9, 12 if VARIANTE == "caveBear" else 10, False),
+         **({"atacar2": (12, 12, False)} if VARIANTE == "elderBear" else {}),
+         "morrer": (10 if VARIANTE == "caveBear" else 12, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 3, **({"atacar2": 3} if VARIANTE == "elderBear" else {})}
-TOMBAR_MORTE = [0.0, 0.06, 0.22, 0.62, 1.10, 1.536, 1.536, 1.536]
-CABECA_MORTE = [0.0, 0.03, 0.10, 0.24, 0.42, 0.54, 0.57, 0.57]
+GOLPE_QUADRO = {"atacar": 4, **({"atacar2": 7} if VARIANTE == "elderBear" else {})}
+TOMBAR_MORTE = ([0.0, 0.04, 0.12, 0.25, 0.44, 0.78, 1.22, 1.536, 1.536, 1.536] if VARIANTE == "caveBear" else
+                [0.0, 0.04, 0.10, 0.20, 0.35, 0.58, 0.88, 1.20, 1.536, 1.536, 1.536, 1.536])
+CABECA_MORTE = ([0.0, 0.02, 0.05, 0.12, 0.22, 0.35, 0.49, 0.55, 0.57, 0.57] if VARIANTE == "caveBear" else
+                [0.0, 0.02, 0.05, 0.10, 0.18, 0.28, 0.40, 0.50, 0.55, 0.58, 0.60, 0.60])
 PIVO_MORTE = (0.0, 0.03, 0.56)
 
 
 def corpo_T(anim, f):
     if anim == "parado":
-        q = 2 * math.pi * f / 6
+        q = 2 * math.pi * f / 8
         amp = 0.012 if VARIANTE == "caveBear" else 0.008
         bob = 0.008 if VARIANTE == "caveBear" else 0.0056
         s = 1.0 + amp * math.sin(q)
@@ -350,36 +351,21 @@ def corpo_T(anim, f):
         roll = 3 if VARIANTE == "caveBear" else 2
         return T((0.0, 0.0, z)) @ Ry_em(math.radians(roll) * math.sin(phase), (0, 0.05, 0.78))
     if anim == "atacar":
-        back = [0, 0.03, 0.06, -0.12, -0.08, -0.04, -0.01, 0.0][f]
-        down = [0, 0, -0.04, 0.0, -0.02, -0.01, 0, 0][f]
-        pitch = [0, 0.015, 0.035, -0.12, -0.07, -0.03, 0, 0][f]
+        back = [0, 0.03, 0.06, 0.025, -0.099, -0.07, -0.03, 0.0, 0.0][f]
+        down = [0, 0, -0.04, -0.02, 0.0, -0.01, 0, 0, 0][f]
+        pitch = [0, 0.015, 0.035, 0.02, -0.12, -0.07, -0.03, 0, 0][f]
         return T((0, back, down)) @ Ry_em(pitch, (0, -0.1, 0.8))
     if anim == "atacar2":
-        back = [0, 0.025, 0.05, -0.155, -0.10, -0.05, -0.02, 0][f]
-        down = [0, -0.01, -0.025, -0.015, -0.06, -0.03, 0, 0][f]
-        tilt = [0, 0, -0.04, -0.18, -0.10, -0.05, 0, 0][f]
+        back = [0, 0.025, 0.05, 0.078, 0.078, 0.04, -0.08, -0.155, -0.10, -0.05, -0.02, 0][f]
+        down = [0, -0.01, -0.025, -0.055, -0.055, -0.04, 0, -0.03, -0.06, -0.03, 0, 0][f]
+        tilt = [0, 0, 0, -0.04, 0.10, 0.12, 0.08, -0.18, -0.10, -0.05, 0, 0][f]
         return T((0, back, down)) @ Ry_em(tilt, (0, -0.1, 0.8))
     return Matrix.Identity(4)
 
 
-def tronco_T(segmento, anim, f):
-    """Controle proprio de pelve/peito/ombros com atraso e contraposto na marcha."""
-    if anim != "andar":
-        return Matrix.Identity(4)
-    phase = 2 * math.pi * f / 8
-    atrasos = {"pelve": 2, "peito": 1, "ombros": 0}
-    q = 2 * math.pi * (f - atrasos[segmento]) / 8
-    sinal = -1 if segmento == "ombros" else 1
-    pivo = {"pelve": (0, 0.34, 0.73), "peito": (0, 0.04, 0.82), "ombros": (0, -0.27, 0.94)}[segmento]
-    roll = math.radians((2.7 if VARIANTE == "caveBear" else 2.0) * sinal * math.sin(q))
-    yaw = math.radians(1.6 * sinal * math.sin(q + 0.35))
-    z = 0.008 * math.sin(phase + (math.pi if segmento == "peito" else 0.0))
-    return T((0, 0, z)) @ Rz_em(yaw, pivo) @ Ry_em(roll, pivo)
-
-
 def cabeca_rx(anim, f):
     if anim == "parado":
-        return math.radians(0.7) * math.sin(2 * math.pi * (f - 1) / 6)
+        return math.radians(0.7) * math.sin(2 * math.pi * (f - 2) / 8)
     if anim == "andar":
         atraso = 2 if VARIANTE == "elderBear" else 1
         amp = 2 if VARIANTE == "caveBear" else 0.5
@@ -425,12 +411,12 @@ def alvo_pata(p, anim, f):
             z = 0.0
         return y, z
     if anim == "atacar" and p["dianteira"] and p["H"][0] > 0:
-        return [(0,0),(0.03,0),(0.12,0.25),(-0.34,0.12),(-0.22,0.08),(-0.10,0.05),(0,0),(0,0)][f]
+        return [(0,0),(0.03,0),(0.12,0.25),(0.03,0.30),(-0.35,0.12),(-0.25,0.08),(-0.10,0.05),(0,0),(0,0)][f]
     if anim == "atacar" and p["dianteira"] and p["H"][0] < 0:
-        return [(-0.0,0),(-0.03,0),(-0.03,0),(-0.12,0.06),(-0.10,0.04),(-0.05,0.03),(0,0),(0,0)][f]
+        return [(-0.0,0),(-0.03,0),(-0.03,0),(-0.02,0),(-0.01,0),(-0.01,0),(0,0),(0,0),(0,0)][f]
     if anim == "atacar2" and p["dianteira"]:
         # Recuo e duplo golpe; distâncias em unidades-base antes da raiz 1.8 do elderBear.
-        return [(0,0),(0.025,0),(0.05,0.078),(0.078,0.133),(-0.13,0.04),(-0.10,0),(-0.05,0),(0,0)][f]
+        return [(0,0),(0.025,0),(0.05,0),(0.078,0),(0.078,0.133),(0.06,0.133),(-0.13,0.04),(-0.16,0.0),(-0.10,0),(-0.05,0),(0,0),(0,0)][f]
     return 0.0, 0.0
 
 
@@ -439,10 +425,11 @@ def angulos_perna(p, anim, f):
         fy, fz = alvo_pata(p, anim, f)
         hx, hy, hz = p["H"]
         ax, ay, az = p["A"]
-        # Solve in the local shoulder/pelvis frame so the planted ankle counters trunk motion.
-        root = corpo_T(anim, f) @ tronco_T("ombros" if p["dianteira"] else "pelve", anim, f)
-        target_local = root.inverted() @ Vector((ax, ay + fy, az + fz))
-        return ik_angulo(p, target_local.y - hy, target_local.z - hz)
+        # Alvo de tornozelo em relação ao quadril. Para pernas de apoio, compensa o recuo do tronco.
+        if anim in ("atacar", "atacar2"):
+            torso = corpo_T(anim, f).translation.y
+            fy -= torso
+        return ik_angulo(p, (ay + fy) - hy, (az + fz) - hz)
     return 0.0, 0.0
 
 
@@ -454,17 +441,12 @@ def matrizes(anim, f):
     for p in PARTES:
         if p["tipo"] == "fixo":
             mats.append(Matrix.Identity(4))
-        elif p["tipo"] == "tronco_skin":
-            mats.append(G @ corpo)
-        elif p["tipo"] == "tronco":
-            seg = p["segmento"]
-            mats.append(G @ corpo @ tronco_T(seg, anim, f))
         elif p["tipo"] == "corpo":
             squash = (Matrix.Diagonal(Vector((1.0, 0.95, 1.0, 1.0)))
                       if anim == "morrer" and VARIANTE == "elderBear" and f in (8, 9) else Matrix.Identity(4))
             mats.append(G @ corpo @ squash)
         elif p["tipo"] == "cabeca":
-            mats.append(G @ corpo @ tronco_T("ombros", anim, f) @ Rx_em(cabeca_rx(anim, f), PIVO_PESCOCO))
+            mats.append(G @ corpo @ Rx_em(cabeca_rx(anim, f), PIVO_PESCOCO))
         else:
             pe = PERNAS[p["perna"]]
             a1, a2 = angulos_perna(pe, anim, f)
@@ -477,13 +459,7 @@ def matrizes(anim, f):
                 limb = canela
             else:
                 limb = pivo_pata
-            if anim == "atacar" and f == 3 and pe["dianteira"] and p.get("segmento") == "pata":
-                # Um unico quadro alonga a pata no golpe, como smear de movimento.
-                alonga = Matrix.Diagonal(Vector((1.05, 1.22, 0.95, 1.0)))
-                pivot = T(pe["A"]) @ alonga @ T(tuple(-v for v in pe["A"]))
-                limb = limb @ pivot
-            base_torso = tronco_T("ombros" if pe["dianteira"] else "pelve", anim, f)
-            mats.append(G @ corpo @ base_torso @ limb)
+            mats.append(G @ corpo @ limb)
     if anim == "morrer":
         zs = []
         for p, M in zip(PARTES, mats):
@@ -536,8 +512,6 @@ for nome in ESTILO.nomes:
     BMAT[nome] = m
 
 PARTS = []
-TRONCO_OBJ = None
-TRONCO_BASE = None
 for p in PARTES:
     (verts, faces) = p["malha"]
     if p["nome"] == "tronco":
@@ -559,29 +533,6 @@ for p in PARTES:
     coll.objects.link(ob)
     ob["layer"], ob["only"], ob["grp"] = p["layer"], "", p["grp"]
     PARTS.append(ob)
-    if p["tipo"] == "tronco_skin":
-        TRONCO_OBJ = ob
-        TRONCO_BASE = np.array([v.co[:] for v in me.vertices], dtype=np.float64)
-
-
-def deformar_tronco(anim, f):
-    """Smooth skin weights blend the three named trunk controls without visible seams."""
-    if TRONCO_OBJ is None:
-        return
-    coords = TRONCO_BASE
-    y = coords[:, 1]
-    def smoothstep(x, a, b):
-        t = np.clip((x - a) / (b - a), 0.0, 1.0)
-        return t * t * (3.0 - 2.0 * t)
-    w_pelve = smoothstep(y, 0.02, 0.58)
-    w_ombros = 1.0 - smoothstep(y, -0.52, 0.08)
-    w_peito = np.maximum(0.0, 1.0 - w_pelve - w_ombros)
-    total = np.maximum(1e-8, w_pelve + w_peito + w_ombros)
-    weights = np.stack((w_pelve / total, w_peito / total, w_ombros / total), axis=1)
-    homog = np.column_stack((coords, np.ones(len(coords))))
-    transforms = [np.array(tronco_T(seg, anim, f), dtype=np.float64) for seg in ("pelve", "peito", "ombros")]
-    deformed = sum(weights[:, i, None] * (homog @ transforms[i].T)[:, :3] for i in range(3))
-    TRONCO_OBJ.data.vertices.foreach_set("co", deformed.astype(np.float32).ravel())
 
 RAIZ_URSO = None
 if VARIANTE == "elderBear":
@@ -659,7 +610,6 @@ for anim in ANIMS_EXEC:
         for f in range(nf):
             for M, ob in zip(matrizes(anim, f), PARTS):
                 ob.matrix_basis = Matrix.Rotation(yaw, 4, "Z") @ M
-            deformar_tronco(anim, f)
             PIPE.set_attrs()
             partes = [PIPE.estagio(CAMADAS, camada)[0] for camada in CAMADAS]
             partes = [meia_tinta(r) if c == "sombra_meia" else r for c, r in zip(CAMADAS, partes)]
@@ -685,9 +635,9 @@ if os.environ.get("ESCREVER_SPEC", "1") == "1":
                       **({"golpe_quadro": GOLPE_QUADRO[a]} if a in GOLPE_QUADRO else {})} for a in ANIMS},
         "paleta": sorted([list(c) for c in ESTILO.paleta]),
         "paleta_max": PP.PALETA_MAX,
-        "nota": ("caveBear com tronco em tres controles suaves, patas plantigradas com IK, ciclos de 8 quadros e costas limpas."
+        "nota": ("caveBear segmentado com patas plantigradas, IK planar, apoio de seis quadros e ataque com impacto no quadro 4; 8 direcoes renderizadas sem espelho."
                  if VARIANTE == "caveBear" else
-                 "elderBear herda controles de tronco e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e costas limpas; atacar2 com impacto no quadro 4."),
+                 "elderBear herda a malha segmentada e animacoes do caveBear; escala raiz uniforme 1.8, focinho marrom, juba e grisalho discreto, sem aderecos dorsais; atacar2 com impacto no quadro 7."),
     }
     with open(os.path.join(REPO, "art-source", "monsters", ESPECIE, "spec.json"), "w", encoding="utf-8") as fh:
         json.dump(spec, fh, indent=1, ensure_ascii=False)

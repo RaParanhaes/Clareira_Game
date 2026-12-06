@@ -32,8 +32,8 @@
  },
  "anims": {
   "parado": {
-   "frames": 6,
-   "fps": 3,
+   "frames": 8,
+   "fps": 4,
    "loop": true
   },
   "andar": {
@@ -42,14 +42,14 @@
    "loop": true
   },
   "atacar": {
-   "frames": 8,
-   "fps": 10,
+   "frames": 9,
+   "fps": 12,
    "loop": false,
-   "golpe_quadro": 3
+   "golpe_quadro": 4
   },
   "morrer": {
-   "frames": 8,
-   "fps": 10,
+   "frames": 10,
+   "fps": 12,
    "loop": false
   }
  },
@@ -201,5 +201,5 @@
   ]
  ],
  "paleta_max": 48,
- "nota": "caveBear com tronco em tres controles suaves, patas plantigradas com IK, ciclos de 8 quadros e costas limpas."
+ "nota": "caveBear segmentado com patas plantigradas, IK planar, apoio de seis quadros e ataque com impacto no quadro 4; 8 direcoes renderizadas sem espelho."
 }

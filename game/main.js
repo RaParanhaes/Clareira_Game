@@ -57,7 +57,7 @@ import { buildingAvatarDepthAnchor, buildingExteriorAvatarDepthAnchor, buildingC
 import { VILLAGE_BUILDINGS, RECEPTION_BUILDING, villageBuildingsInBounds } from './village-buildings.mjs';
 import { nearestPlaceService, placeServicePoints, placeServiceAllowsAction, CABIN_EXTERIOR_SERVICES } from './place-services.mjs';
 import { createPanelController } from './panel-controller.mjs';
-import { CADERNO_TABS, applyCadernoTab, appearancePreviewState, confirmationKeyAction, edgeTab, escAction, getLastTab, isCadernoTab, nextTab, setLastTab, tabForShortcut } from './caderno.mjs';
+import { CADERNO_TABS, applyCadernoTab, appearancePreviewState, confirmationKeyAction, edgeTab, escAction, getLastTab, isCadernoTab, nextTab, setLastTab, shortcutAction } from './caderno.mjs';
 import { discoverWorldMapCells, mergeWorldMapExploration, isWorldMapCellKnown, worldMapCellIndex, worldMapExplorationLabel, zoomWorldMapAround, preloadWorldMapCaches } from './world-map.mjs';
 import { chunkKeyFor, shouldRedrawMiniMap, shouldFlashMiniMapUpdate, miniMapViewFor, miniMapCellKeyFor, playerMarkerOffset, miniMapMarkerScreenPosition, MINI_MAP_UPDATING_MS, MINI_MAP_UPDATING_LABEL, miniMapVisibleCells, MINI_MAP_DETAIL_MIN_SCALE } from './mini-map-refresh.mjs';
 import { createPlacePanel } from './place-panel.mjs';
@@ -127,7 +127,7 @@ import {
 } from './world.mjs';
 import { advanceFacingDirection, getAvatarFacing, getAvatarPose, getFacingFromMotion, getFacingIntent, getLocalAvatarView } from './avatar.mjs';
 import { limitChatInput, normalizeChatMessage, wrapChatMessage } from './chat.mjs';
-import { clearHeldInputs, controlOwnsKey, getWorldInput, isInteractiveKeyboardTarget, isTextEntryTarget, movementKeyForEvent, canHandleMovementKey } from './input.mjs';
+import { clearHeldInputs, controlOwnsKey, getWorldInput, isInteractiveKeyboardTarget, isTextEntryTarget, isTypingTarget, movementKeyForEvent, canHandleMovementKey } from './input.mjs';
 import { appendPositionSample, interpolatePosition } from './interpolation.mjs';
 import { advanceRemotePlayback, createRemotePlayback, observeRemoteSnapshot } from './remote-interpolation.mjs';
 import { getCollisionFeedbackFrame, updateCollisionFeedback } from './collision-feedback.mjs';
@@ -3558,6 +3558,14 @@ function openInventory() {
   inventoryDragSource = null;
   openCaderno('mochila');
 }
+// Aplica a decisão de shortcutAction (I, N, F1). Fechado, cada tecla abre a própria aba.
+function runCadernoShortcut({ type, tab }) {
+  if (type === 'close') closeCaderno();
+  else if (type === 'switch') selectCadernoTab(tab, { focus: true });
+  else if (tab === 'mochila') openInventory();
+  else if (tab === 'mapa') openWorldMap();
+  else openCaderno(tab);
+}
 
 function closeInventory() {
   closeCaderno();
@@ -4186,8 +4194,9 @@ function selectWorldMapMarker(marker,center=false){
 }
 // Abre o Caderno na aba Mapa agora, sem esperar o mapa. Se o mapa ainda estiver sendo
 // preparado, a aba mostra "Preparando mapa…" e o desenho acontece quando o cache ficar pronto.
+// Fora da clareira o Caderno também abre na aba Mapa, com o aviso de "fora" (showWorldMapTab).
 function openWorldMap({localDetail=false}={}){
- if(!sceneReady||!authenticated||worldLocation!=='clearing'||dimensionTransitMovementLocked())return;
+ if(!sceneReady||!authenticated||dimensionTransitMovementLocked())return;
  openCaderno('mapa',{localDetail});
 }
 // Estados da aba Mapa: pronto (canvas), preparando (cache ainda não existe) e fora da clareira.
@@ -8645,19 +8654,15 @@ window.addEventListener('keydown', event => {
   const movementKey = movementKeyForEvent(event);
   if (movementKey && dimensionTransitMovementLocked()) { event.preventDefault(); return; }
   const interactive = isInteractiveKeyboardTarget(event.target);
-  if ((event.key==='n'||event.key==='N')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&worldInputReady&&!panels.isOpen&&!isTextEntryTarget(event.target)&&worldLocation==='clearing') {event.preventDefault();openWorldMap();return;}
-  // Com o Caderno aberto, I, N e F1 trocam de aba; Esc fecha pelo controlador do diálogo.
-  if (panels.isOpen && panels.current === 'caderno' && !event.altKey && !event.ctrlKey && !event.metaKey && !isTextEntryTarget(event.target)) {
-    const shortcutTab = tabForShortcut(event.key);
-    if (shortcutTab) { event.preventDefault(); if (!event.repeat) selectCadernoTab(shortcutTab, { focus: true }); return; }
+  // I, N e F1 (shortcutAction): fechado com o mundo pronto, abrem a aba própria; com o Caderno
+  // aberto, trocam de aba ou fecham se a aba já estiver visível. Só campos de digitação ficam de fora.
+  const cadernoOpen = panels.isOpen && panels.current === 'caderno';
+  if (!event.altKey && !event.ctrlKey && !event.metaKey && !isTypingTarget(event.target)
+      && (cadernoOpen || (worldInputReady && !panels.isOpen))) {
+    const shortcut = shortcutAction({ key: event.key, open: cadernoOpen, visibleTab: getLastTab(), repeat: event.repeat });
+    if (shortcut.type !== 'none') { event.preventDefault(); runCadernoShortcut(shortcut); return; }
   }
-  // Fechado, F1 abre o Caderno na Ajuda. I abre a Mochila e N o Mapa, no mesmo Caderno.
-  if (event.key === 'F1' && !event.altKey && !event.ctrlKey && !event.metaKey && worldInputReady && !panels.isOpen && !isTextEntryTarget(event.target)) {
-    event.preventDefault();
-    if (!event.repeat) openCaderno('ajuda');
-    return;
-  }
-  if (!worldInputReady || panels.isOpen || isTextEntryTarget(event.target)) return;
+  if (!worldInputReady || panels.isOpen || isTypingTarget(event.target)) return;
   if (movementKey ? !canHandleMovementKey(event) : (interactive && controlOwnsKey(event))) return;
   const shiftAbilityMatch = event.shiftKey ? /^(?:Digit|Numpad)([1-4])$/.exec(event.code || '') : null;
   if (shiftAbilityMatch) {
@@ -8681,7 +8686,6 @@ window.addEventListener('keydown', event => {
       || (worldLocation === 'room' && ['b','B','x','X'].includes(key))) event.preventDefault();
   keys.add(normalizeHeldKey(key));
   if (event.repeat) return;
-  if (key === 'i' || key === 'I') { openInventory(); return; }
   if (/^[1-9]$/.test(key) && event.altKey && key <= '3') { emote(key === '1' ? 'wave' : key === '2' ? 'dance' : 'sit'); return; }
   if (/^[1-9]$/.test(key)) { selectHotbarSlot(Number(key) - 1); return; }
   if (key === 'e' || key === 'E') action('context');

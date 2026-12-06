@@ -13,6 +13,19 @@ export function controlOwnsKey(event) {
   return event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar' || event.key === 'Tab';
 }
 
+// Tipos de <input> em que o teclado digita texto. Checkbox, range, botão etc. não digitam.
+const TYPING_INPUT_TYPES = new Set(['text', 'search', 'number', 'email', 'password', 'url', 'tel']);
+
+// Campo onde a letra vai para o texto (chat, busca). Atalhos de aba e do mundo só
+// ficam de fora quando o foco está aqui; checkbox, range e botão não bloqueiam I, N e F1.
+export function isTypingTarget(target) {
+  if (!target) return false;
+  const tag = String(target.tagName || '').toLowerCase();
+  if (tag === 'textarea' || tag === 'select' || target.isContentEditable === true) return true;
+  if (tag === 'input') return TYPING_INPUT_TYPES.has(String(target.type || 'text').toLowerCase());
+  return Boolean(target.closest?.('[contenteditable="true"], [role="textbox"], [role="searchbox"], [role="combobox"], [role="spinbutton"]'));
+}
+
 // Text fields retain their native keys; ordinary game buttons must not trap WASD.
 export function isTextEntryTarget(target) {
   if (!target) return false;

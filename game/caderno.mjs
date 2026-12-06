@@ -29,6 +29,19 @@ export function tabForShortcut(key) {
   return SHORTCUT_TABS.get(normalized) ?? null;
 }
 
+// Decisão de I, N e F1 (teclado do mundo e do Caderno). Sem DOM, sem estado do jogo.
+// Fechado: abre a aba do atalho, sempre (nunca a última usada).
+// Aberto em outra aba: troca para a aba do atalho.
+// Aberto na própria aba do atalho: fecha (alterna).
+// Tecla repetida (segurar) não faz nada, para não abrir e fechar sem parar.
+export function shortcutAction({ key, open = false, visibleTab = null, repeat = false } = {}) {
+  const tab = tabForShortcut(key);
+  if (!tab || repeat) return { type: 'none', tab: null };
+  if (!open) return { type: 'open', tab };
+  if (visibleTab === tab) return { type: 'close', tab };
+  return { type: 'switch', tab };
+}
+
 // Próxima aba com volta circular. Direção positiva avança; qualquer outro valor volta.
 export function nextTab(current, direction) {
   const count = CADERNO_TABS.length;

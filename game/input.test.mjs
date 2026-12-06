@@ -178,3 +178,29 @@ test('com um botão focado, só Enter, Espaço e Tab ficam com o controle; letra
   for (const key of ['Enter', ' ', 'Spacebar', 'Tab']) assert.equal(controlOwnsKey({ key }), true, key);
   for (const key of ['i', 'I', 'n', 'N', 'e', 'F1', '1', 'Escape']) assert.equal(controlOwnsKey({ key }), false, key);
 });
+
+test('isTypingTarget: só campos de texto digitam; checkbox, range e botão não bloqueiam os atalhos', async () => {
+  const { isTypingTarget } = await import('./input.mjs');
+  const input = type => ({ tagName: 'INPUT', type });
+  for (const type of ['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file', 'image']) {
+    assert.equal(isTypingTarget(input(type)), false, `input ${type} não digita texto`);
+  }
+  for (const type of ['text', 'search', 'number', 'email', 'password', 'url', 'tel']) {
+    assert.equal(isTypingTarget(input(type)), true, `input ${type} digita texto`);
+  }
+  assert.equal(isTypingTarget({ tagName: 'INPUT' }), true, 'input sem tipo é texto');
+  assert.equal(isTypingTarget({ tagName: 'TEXTAREA' }), true);
+  assert.equal(isTypingTarget({ tagName: 'SELECT' }), true);
+  assert.equal(isTypingTarget({ tagName: 'DIV', isContentEditable: true }), true);
+  assert.equal(isTypingTarget({ tagName: 'SPAN', closest: selector => selector.includes('searchbox') ? {} : null }), true);
+  assert.equal(isTypingTarget({ tagName: 'BUTTON' }), false);
+  assert.equal(isTypingTarget({ tagName: 'CANVAS' }), false);
+  assert.equal(isTypingTarget(null), false);
+});
+
+test('isTypingTarget e isTextEntryTarget divergem só nos controles que não digitam', async () => {
+  const { isTypingTarget, isTextEntryTarget } = await import('./input.mjs');
+  assert.equal(isTextEntryTarget({ tagName: 'INPUT', type: 'checkbox' }), true, 'a checagem antiga segue igual para quem ainda a usa');
+  assert.equal(isTypingTarget({ tagName: 'INPUT', type: 'checkbox' }), false);
+  assert.equal(isTypingTarget({ tagName: 'INPUT', type: 'search' }), isTextEntryTarget({ tagName: 'INPUT', type: 'search' }));
+});

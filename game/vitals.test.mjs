@@ -301,6 +301,23 @@ test('HUD no DOM mostra a contagem do desmaio, o despertar e a tela breve de mor
   assert.equal(note.hidden, true);
 });
 
+test('HUD: sinais vitais que somem e voltam não repetem o aviso de morte', () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = fn => { frames.push(fn); return frames.length; };
+  globalThis.cancelAnimationFrame = () => {};
+  const parts = { '.vitals-label': fakeElement(), '.vitals-note': fakeElement() };
+  const root = { ...fakeElement(), querySelector: selector => parts[selector] };
+  const hud = createVitalsHud(root);
+  const note = parts['.vitals-note'];
+  hud.update({ hp: 42, max: 42, deathSeq: 2 });
+  hud.update(null);
+  assert.equal(root.hidden, true, 'sem vitals, o HUD some');
+  hud.update({ hp: 42, max: 42, deathSeq: 2 });
+  assert.equal(note.hidden, true, 'voltar com a mesma contagem de mortes não mostra aviso');
+  assert.equal(note.textContent, '', 'nenhum texto de morte');
+  assert.equal(note.classList.has('is-death'), false);
+});
+
 test('viagem cancelada no desmaio usa a resposta de recusa que o cliente já trata', async () => {
   const details = dimensionTravelCancelledDetails('t1');
   assert.equal(details.action, 'dimensionTravel');

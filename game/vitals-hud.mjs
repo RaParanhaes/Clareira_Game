@@ -46,9 +46,10 @@ export function createVitalsHud(root) {
   return {
     update(vitals) {
       const state = vitalsHudState(prev, vitals);
-      prev = state;
       root.hidden = !state.visible;
+      // Sem sinais vitais, o último estado conhecido fica em prev (não grava deathSeq 0 / downed false).
       if (!state.visible) return state;
+      prev = state;
       root.classList.toggle('is-full', state.full);
       root.classList.toggle('is-low', state.ratio <= .3);
       root.classList.toggle('is-downed', state.downed);

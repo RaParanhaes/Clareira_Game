@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   CADERNO_TABS, DEFAULT_CADERNO_TAB, applyCadernoTab, edgeTab, escAction, getLastTab,
-  isCadernoTab, nextTab, setLastTab, tabForShortcut,
+  isCadernoTab, nextTab, setLastTab, shortcutAction, tabForShortcut,
 } from './caderno.mjs';
 
 test('o Caderno tem cinco abas com rótulos em português, nessa ordem', () => {
@@ -24,6 +24,38 @@ test('atalhos: I abre a Mochila, N o Mapa e F1 a Ajuda, sem diferenciar maiúscu
   assert.equal(tabForShortcut('e'), null);
   assert.equal(tabForShortcut('Escape'), null);
   assert.equal(tabForShortcut(undefined), null);
+});
+
+test('shortcutAction: fechado, cada atalho abre a própria aba, mesmo com outra aba lembrada', () => {
+  const closed = visibleTab => ({ open: false, visibleTab });
+  assert.deepEqual(shortcutAction({ key: 'i', ...closed('ajuda') }), { type: 'open', tab: 'mochila' });
+  assert.deepEqual(shortcutAction({ key: 'I', ...closed('mapa') }), { type: 'open', tab: 'mochila' });
+  assert.deepEqual(shortcutAction({ key: 'n', ...closed('mochila') }), { type: 'open', tab: 'mapa' });
+  assert.deepEqual(shortcutAction({ key: 'N', ...closed('ajuda') }), { type: 'open', tab: 'mapa' });
+  assert.deepEqual(shortcutAction({ key: 'F1', ...closed('mapa') }), { type: 'open', tab: 'ajuda' });
+  assert.deepEqual(shortcutAction({ key: 'F1' }), { type: 'open', tab: 'ajuda' });
+});
+
+test('shortcutAction: Caderno aberto em outra aba troca para a aba do atalho', () => {
+  assert.deepEqual(shortcutAction({ key: 'i', open: true, visibleTab: 'ajuda' }), { type: 'switch', tab: 'mochila' });
+  assert.deepEqual(shortcutAction({ key: 'n', open: true, visibleTab: 'mochila' }), { type: 'switch', tab: 'mapa' });
+  assert.deepEqual(shortcutAction({ key: 'F1', open: true, visibleTab: 'mapa' }), { type: 'switch', tab: 'ajuda' });
+  assert.deepEqual(shortcutAction({ key: 'i', open: true, visibleTab: 'mapa' }), { type: 'switch', tab: 'mochila' });
+});
+
+test('shortcutAction: com a aba do atalho já visível, a mesma tecla fecha o Caderno', () => {
+  assert.deepEqual(shortcutAction({ key: 'i', open: true, visibleTab: 'mochila' }), { type: 'close', tab: 'mochila' });
+  assert.deepEqual(shortcutAction({ key: 'N', open: true, visibleTab: 'mapa' }), { type: 'close', tab: 'mapa' });
+  assert.deepEqual(shortcutAction({ key: 'F1', open: true, visibleTab: 'ajuda' }), { type: 'close', tab: 'ajuda' });
+});
+
+test('shortcutAction: teclas que não são atalho, e tecla repetida, não fazem nada', () => {
+  assert.deepEqual(shortcutAction({ key: 'e', open: true, visibleTab: 'mochila' }), { type: 'none', tab: null });
+  assert.deepEqual(shortcutAction({ key: 'Escape', open: true, visibleTab: 'mochila' }), { type: 'none', tab: null });
+  assert.deepEqual(shortcutAction({ key: 'i', open: false }), { type: 'open', tab: 'mochila' });
+  assert.deepEqual(shortcutAction({ key: 'i', open: true, visibleTab: 'ajuda', repeat: true }), { type: 'none', tab: null });
+  assert.deepEqual(shortcutAction({ key: 'n', open: false, repeat: true }), { type: 'none', tab: null });
+  assert.deepEqual(shortcutAction(), { type: 'none', tab: null });
 });
 
 test('nextTab avança e volta de forma circular nas duas direções', () => {
@@ -310,7 +342,8 @@ test('I, N e o botão Caderno abrem o Caderno na aba certa; o Mapa do mundo fica
   assert.match(indexHtml, /<button id="mini-map-toggle"[^>]*aria-controls="caderno-dialog"/u);
   assert.match(mainJs, /function openInventory\(\) \{[\s\S]*?openCaderno\('mochila'\);\s*\}/u);
   assert.match(mainJs, /openCaderno\('mapa',\s*\{\s*localDetail\s*\}\)/u);
-  assert.match(mainJs, /if \(key === 'i' \|\| key === 'I'\) \{ openInventory\(\); return; \}/u);
+  assert.match(mainJs, /else if \(tab === 'mochila'\) openInventory\(\);/u, 'I fechado abre a Mochila pela mesma função do botão');
+  assert.doesNotMatch(mainJs, /if \(key === 'i' \|\| key === 'I'\)/u, 'não há segundo caminho para o I');
 });
 
 test('Mochila e Mapa só preparam conteúdo com a própria aba visível', () => {
@@ -744,7 +777,8 @@ test('Esc com a confirmação aberta só cancela a confirmação: o listener de 
 test('os botões antigos do topo saíram; F1 abre a Ajuda e a aparência fica na aba Personagem', () => {
   assert.doesNotMatch(mainJs, /querySelector\('#(?:help-open|settings-toggle|appearance-open|chat-focus-toggle|staff-tools-toggle)'\)/u);
   assert.doesNotMatch(indexHtml, /id="(?:help-open|settings-toggle|appearance-open|hud-edit-toggle|hud-reset|chat-focus-toggle|staff-tools-toggle)"/u);
-  assert.match(mainJs, /event\.key === 'F1'/u, 'F1 segue abrindo a Ajuda');
+  assert.match(mainJs, /shortcutAction\(\{ key: event\.key/u, 'F1 segue abrindo a Ajuda pelo atalho da aba');
+  assert.equal(shortcutAction({ key: 'F1' }).tab, 'ajuda');
   assert.match(indexHtml, /<section id="caderno-panel-personagem"[\s\S]*?<h4 id="appearance-title">Seu personagem<\/h4>/u, 'a aparência mora na aba Personagem');
 });
 
@@ -1091,4 +1125,19 @@ test('chips de página em 320 px: duas colunas até 360 px, altura automática e
       assert.doesNotMatch(decl, /max-height:\s*[^n;\s][^;]*|max-height:\s*n(?!one\b)|overflow(?:-y)?:\s*hidden|(?<![\w-])height:\s*\d+px/u, `${name}: ${sel.trim()} não limita a altura dos chips`);
     }
   }
+});
+
+test('I, N e F1 em main.js usam shortcutAction e isTypingTarget, e o N abre o Mapa também fora da clareira', () => {
+  assert.match(mainJs, /import \{[^}]*\bshortcutAction\b[^}]*\} from '\.\/caderno\.mjs'/u, 'shortcutAction é importado do módulo');
+  assert.match(mainJs, /import \{[^}]*\bisTypingTarget\b[^}]*\} from '\.\/input\.mjs'/u, 'isTypingTarget é importado de input.mjs');
+  const block = mainJs.match(/const cadernoOpen = panels\.isOpen && panels\.current === 'caderno';[\s\S]*?runCadernoShortcut\(shortcut\); return; \}\n  \}/u)?.[0];
+  assert.ok(block, 'o bloco de atalhos existe no keydown');
+  assert.match(block, /shortcutAction\(\{ key: event\.key, open: cadernoOpen, visibleTab: getLastTab\(\)/u);
+  assert.match(block, /isTypingTarget\(event\.target\)/u);
+  assert.doesNotMatch(block, /isTextEntryTarget/u, 'o bloco de atalhos não usa a checagem antiga de campo');
+  assert.match(mainJs, /if \(!worldInputReady \|\| panels\.isOpen \|\| isTypingTarget\(event\.target\)\) return;/u, 'a guarda do mundo usa isTypingTarget');
+  assert.doesNotMatch(mainJs, /tabForShortcut/u, 'main.js não tem uma segunda tabela de atalhos');
+  const openWorldMap = mainJs.match(/function openWorldMap\(\{localDetail=false\}=\{\}\)\{[\s\S]*?\n\}/u)?.[0];
+  assert.ok(openWorldMap, 'openWorldMap existe');
+  assert.doesNotMatch(openWorldMap, /clearing/u, 'openWorldMap não exige a clareira; o aviso "fora" fica na aba');
 });

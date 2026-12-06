@@ -7,8 +7,7 @@ Escala FISICA do personagem A7 (43,92 px/m na celula 96): gota de ~0,48 m, cerca
 
 Render: 4 direcoes radiais (SE, NE, SO, NO), sem espelho (a luz da biblioteca e assimetrica).
 Corpo e enfeites giram com a direcao; rosto e boca ficam voltados para a camera. A sombra fica no chao.
-Animacoes: parado 6 (respira), andar 8 (estica e pulsa), atacar 8 (3 antecipacao, pouso/golpe no quadro 4,
-4 recuperacao), morrer 8 (derrete e acomoda).
+Animacoes: parado 4 (pulsar), andar 6 (esticar e saltar), atacar 4 (bote, golpe no quadro 2), morrer 6 (derreter).
 Saida: uma folha crua por animacao (linhas = direcoes na ordem de RADIAL4, colunas = quadros) em OUTDIR, e
 spec.json ao lado deste arquivo.
 
@@ -62,7 +61,7 @@ ESTILO = PP.Estilo(tile=TILE, mats=MATS, camadas=CAMADAS, sem_linha=("brilho", "
 
 # ------------------------------------------------------------------ perfil do corpo (anel por anel, exato)
 N_ANEIS = 10
-M_LADOS = 20
+M_LADOS = 14
 
 
 def perfil():
@@ -97,9 +96,7 @@ def gelatina():
     for i in range(N_ANEIS):
         for j in range(M_LADOS):
             a = 2 * math.pi * j / M_LADOS
-            edge = i / (N_ANEIS - 1)
-            ripple = 1.0 + edge * (0.20 * math.sin(3 * a + 0.4) + 0.13 * math.cos(5 * a - 0.2) + 0.05 * math.sin(7 * a + 0.7))
-            verts.append((RS[i] * ripple * math.cos(a), RS[i] * ripple * math.sin(a), ZS[i]))
+            verts.append((RS[i] * math.cos(a), RS[i] * math.sin(a), ZS[i]))
     centro_base = len(verts)
     verts.append((0.0, 0.0, 0.0))
 
@@ -231,29 +228,29 @@ def escala(sz):
 
 def pose(anim, f):
     if anim == "parado":                      # oito batidas suaves; base e sombra ficam ancoradas
-        sz = 1.0 + 0.02 * math.sin(2 * math.pi * f / 6)
+        sz = 1.0 + 0.02 * math.sin(2 * math.pi * f / 8)
         return escala(sz)
     if anim == "andar":                       # um salto por ciclo, compressao, arco, pouso e recuperacao
         sz = [1.00, 0.80, 1.20, 1.10, 1.00, 1.12, 0.72, 0.90][f]
         hop = [0, 0, 0.02, 0.07, 0.10, 0.06, 0, 0][f]
         lean = [0, -4, 8, 10, 6, 12, 4, 0][f]
         return Matrix.Translation(Vector((0, 0, hop))) @ Matrix.Rotation(math.radians(lean), 4, "X") @ escala(sz)
-    if anim == "atacar":                      # 3 antecipacoes, pouso esmagado e 4 quadros de recuperacao
-        sz = [1.00, 0.84, 0.70, 0.55, 0.68, 0.82, 0.94, 1.00][f]
-        y = [0, 0.02, 0.04, -0.10, -0.08, -0.04, 0, 0][f]
-        z = [0, 0, 0, 0, 0, 0, 0, 0][f]
-        lean = [0, 0, 0, 10, 8, 4, 0, 0][f]
+    if anim == "atacar":                      # antecipa, alonga no impacto q4, comprime no contato
+        sz = [1.00, 0.84, 0.70, 1.10, 1.25, 0.65, 0.85, 1.05, 1.00][f]
+        y = [0, 0.02, 0.04, -0.08, -0.18, -0.08, -0.02, 0, 0][f]
+        z = [0, 0, 0, 0.02, 0.05, 0, 0, 0, 0][f]
+        lean = [0, 0, 0, 12, 20, 8, 3, 0, 0][f]
         return Matrix.Translation(Vector((0, y, z))) @ Matrix.Rotation(math.radians(lean), 4, "X") @ escala(sz)
     if anim == "morrer":                      # corpo coeso que espalha em poça baixa, com núcleo afundado
-        sz = [1.00, 0.92, 0.78, 0.58, 0.40, 0.28, 0.20, 0.18][f]
+        sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
         expansao = min(1 / math.sqrt(sz), 1.8)  # limite fisico para manter a base dentro da celula fixa
         return Matrix.Diagonal(Vector((expansao, expansao, sz, 1)))
     raise ValueError(anim)
 
 
-ANIMS = {"parado": (6, 4, True), "andar": (8, 10, True), "atacar": (8, 12, False), "morrer": (8, 12, False)}
+ANIMS = {"parado": (8, 4, True), "andar": (8, 10, True), "atacar": (9, 12, False), "morrer": (10, 12, False)}
 ANIMS_EXEC = os.environ.get("ANIMS", ",".join(ANIMS)).split(",")
-GOLPE_QUADRO = {"atacar": 3}
+GOLPE_QUADRO = {"atacar": 4}
 
 # ------------------------------------------------------------------ camera: escala fisica, pe no pivo
 pontos = []
@@ -304,10 +301,10 @@ def pousar_todos(M_local, yaw, anim, f):
         espalha = [1.00, 1.02, 1.08, 1.12, 1.04, 0.96, 0.94, 0.98][f]
         sombra = Matrix.Diagonal(Vector((espalha, espalha, 1.0, 1.0)))
     elif anim == "atacar":
-        espalha = [1.00, 0.98, 0.96, 1.40, 1.32, 1.15, 1.05, 1.00][f]
+        espalha = [1.00, 0.98, 0.96, 1.02, 1.10, 1.14, 1.08, 1.02, 1.00][f]
         sombra = Matrix.Diagonal(Vector((espalha, espalha, 1.0, 1.0)))
     if anim == "morrer":
-        sz = [1.00, 0.92, 0.78, 0.58, 0.40, 0.28, 0.20, 0.18][f]
+        sz = [1.00, 0.95, 0.82, 0.65, 0.48, 0.34, 0.24, 0.18, 0.16, 0.16][f]
         expansao = min(1 / math.sqrt(sz), 1.8)
         sombra = Matrix.Diagonal(Vector((expansao, expansao, 1.0, 1.0)))
     pousar(sombra, yaw, "fixo")

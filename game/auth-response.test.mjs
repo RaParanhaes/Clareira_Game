@@ -49,3 +49,21 @@ test('erro inesperado não expõe a mensagem interna', () => {
   assert.equal(authErrorMessage(new Error('Cannot read properties of undefined')), AUTH_FALLBACK_ERROR);
   assert.equal(authErrorMessage(undefined), AUTH_FALLBACK_ERROR);
 });
+
+test('401 com mensagem marca os campos como erro de dado', async () => {
+  await assert.rejects(readAuthResult(jsonResponse(401, { error: 'Usuário ou senha incorretos.' })), error => {
+    assert.equal(error.fieldError, true);
+    return true;
+  });
+});
+
+test('502 e 429 não marcam campos: o problema não está no que foi digitado', async () => {
+  await assert.rejects(readAuthResult(new Response('<html>502</html>', { status: 502 })), error => {
+    assert.equal(error.fieldError, false);
+    return true;
+  });
+  await assert.rejects(readAuthResult(new Response('', { status: 429 })), error => {
+    assert.equal(error.fieldError, false);
+    return true;
+  });
+});

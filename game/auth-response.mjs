@@ -9,10 +9,12 @@ export const AUTH_FALLBACK_ERROR = 'Não consegui entrar agora. Tente novamente.
 export const AUTH_RATE_LIMIT_ERROR = 'Muitas tentativas seguidas. Aguarde alguns minutos.';
 
 export class AuthError extends Error {
-  constructor(message) {
+  constructor(message, { fieldError = false } = {}) {
     super(message);
     this.name = 'AuthError';
     this.isAuthError = true;
+    // true quando o erro aponta para os campos preenchidos (senha errada, nome inválido), não para o servidor.
+    this.fieldError = fieldError;
   }
 }
 
@@ -26,7 +28,8 @@ async function jsonBody(response) {
 export async function readAuthResult(response) {
   const body = await jsonBody(response);
   if (!response.ok) {
-    if (typeof body?.error === 'string' && body.error.trim()) throw new AuthError(body.error);
+    const fieldError = response.status === 400 || response.status === 401;
+    if (typeof body?.error === 'string' && body.error.trim()) throw new AuthError(body.error, { fieldError });
     if (response.status === 429) throw new AuthError(AUTH_RATE_LIMIT_ERROR);
     throw new AuthError(AUTH_FALLBACK_ERROR);
   }

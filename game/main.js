@@ -9402,6 +9402,7 @@ async function enterGame(profile) {
 
 async function sendAuthForm(form, endpoint) {
   const button = form.querySelector('button[type="submit"]');
+  for (const field of form.querySelectorAll('input')) field.removeAttribute('aria-invalid');
   button.disabled = true;
   button.classList.add('is-loading');
   button.setAttribute('aria-busy', 'true');
@@ -9413,7 +9414,11 @@ async function sendAuthForm(form, endpoint) {
     });
     const result = await readAuthResult(response);
     await enterGame(result.profile);
-  } catch (error) { showAuthStatus(authErrorMessage(error)); }
+  } catch (error) {
+    showAuthStatus(authErrorMessage(error));
+    // Marca os campos só quando o erro é de credencial ou dado, não de rede ou do servidor.
+    if (error?.fieldError) for (const field of form.querySelectorAll('input[name]')) field.setAttribute('aria-invalid', 'true');
+  }
   finally {
     button.disabled = false;
     button.classList.remove('is-loading');

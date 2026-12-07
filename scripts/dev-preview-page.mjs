@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseCookies } from './account-store.mjs';
+import { createRateLimiter, trustProxyFromEnvironment } from './auth-rate-limit.mjs';
 import { createGameVersionReader } from './game-version.mjs';
 import { createGameAssetSnapshot, isRuntimeGameAsset, isServableGameAsset } from './game-asset-manifest.mjs';
 import { createGameAssetSnapshotStore } from './game-asset-snapshots.mjs';
@@ -43,7 +44,6 @@ function parseTreeBounds(params) {
   if (bounds.left >= bounds.right || bounds.top >= bounds.bottom) throw Object.assign(new Error('Área do mapa inválida.'), { status: 400 });
   return bounds;
 }
-const authAttempts = new Map();
 const mimeTypes = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'], ['.mjs', 'text/javascript; charset=utf-8'],
@@ -135,24 +135,8 @@ function clearSessionCookie(response) {
   response.setHeader('set-cookie', 'clareira_session=; Path=/dev; HttpOnly; Secure; SameSite=Strict; Max-Age=0');
 }
 
-function clientAddress(request) {
-  return (request.headers['x-forwarded-for'] || request.socket.remoteAddress || 'unknown').split(',')[0].trim();
-}
-
-function consumeLimit(request, bucket, maximum, periodMs) {
-  const now = Date.now();
-  const key = `${bucket}:${clientAddress(request)}`;
-  const recent = (authAttempts.get(key) || []).filter(timestamp => now - timestamp < periodMs);
-  if (recent.length >= maximum) { authAttempts.set(key, recent); return false; }
-  recent.push(now);
-  authAttempts.set(key, recent);
-  if (authAttempts.size > 2000) {
-    for (const [entryKey, timestamps] of authAttempts) {
-      if (!timestamps.some(timestamp => now - timestamp < 60 * 60 * 1000)) authAttempts.delete(entryKey);
-    }
-  }
-  return true;
-}
+// Limites por endereço: ver scripts/auth-rate-limit.mjs (X-Forwarded-For só com TRUST_PROXY=1).
+const consumeLimit = createRateLimiter({ trustProxy: trustProxyFromEnvironment() });
 
 export function createPreviewServer({
   host = '127.0.0.1',

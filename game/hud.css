@@ -579,13 +579,15 @@
     bottom: calc(var(--hud-base) + 62px);
   }
   .hud-conversa-linha { font-size: 15px; }
+  /* Em pé, a Conversa da barra de baixo abre o chat: a barra recolhida repetia o mesmo botão. Aberta, segue igual. */
+  .canvas-wrap .hud-conversa:not([data-aberta="true"]) { display: none; }
   .canvas-wrap .craft-hint {
     left: 8px;
     right: 8px;
     width: auto;
     transform: none;
     top: auto;
-    bottom: calc(var(--hud-base) + 114px);
+    bottom: calc(var(--hud-base) + 62px);
     height: 68px;
     min-height: 0;
     padding: 6px 4px 6px 10px;
@@ -771,7 +773,10 @@
     height: 44px;
     min-height: 44px;
   }
-  .canvas-wrap .hud-conversa[data-aberta="true"] { width: min(360px, 45%); height: auto; }
+  /* Aberta, a conversa sobe para acima da barra de itens (52 px + 8 px de base + 8 px de folga): não cobre os slots 1 a 9. */
+  .canvas-wrap .hud-conversa[data-aberta="true"] { width: min(360px, 45%); height: auto; bottom: 68px; }
+  /* Com a conversa aberta, o chip "Próximo passo" some, como já acontece no celular em pé. */
+  .canvas-wrap:has(.hud-conversa[data-aberta="true"]) .craft-hint { visibility: hidden; }
   .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-linha,
   .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-balao,
   .canvas-wrap .hud-conversa:not([data-aberta="true"]) .hud-conversa-avatar { display: none; }

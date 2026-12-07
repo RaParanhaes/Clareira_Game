@@ -121,14 +121,25 @@ function drawCottageExteriorSprite(ctx,building,project,scale,{windowsLit=false}
 
 const shade=(hex,amount)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(hex.slice(i,i+2),16)+amount)).toString(16).padStart(2,'0')).join('');
 
+// Placa de madeira entalhada: moldura escura, tábua com bisel claro e sombra,
+// pregos de ferro nos cantos, florões dourados e o nome em caixa-alta.
+// Ocupa sempre a mesma área (96×16 unidades) para manter o encaixe na parede.
 export function drawWallLabel(ctx, project, {x,y,z,width,text}, scale=1) {
   const left=project(x-width/2,y,z+.31),right=project(x+width/2,y,z+.31),lower=project(x-width/2,y,z-.31);
   ctx.save();
   ctx.transform((right.x-left.x)/96,(right.y-left.y)/96,(lower.x-left.x)/16,(lower.y-left.y)/16,Math.round(left.x),Math.round(left.y));
-  ctx.fillStyle='#322c27';ctx.fillRect(0,0,96,16);
-  ctx.fillStyle='#cbb17a';ctx.fillRect(2,2,92,12);
-  ctx.fillStyle='#46372c';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(text,48,8,88);ctx.restore();
+  ctx.fillStyle='#22180f';ctx.fillRect(0,0,96,16);
+  ctx.fillStyle='#8c6239';ctx.fillRect(1,1,94,14);
+  ctx.fillStyle='#7a5230';ctx.fillRect(4,4,88,1);ctx.fillRect(4,11,88,1);
+  ctx.fillStyle='#b98b57';ctx.fillRect(2,2,92,1);ctx.fillRect(2,2,1,12);
+  ctx.fillStyle='#5b3c21';ctx.fillRect(2,13,92,1);ctx.fillRect(93,2,1,12);
+  ctx.fillStyle='#3a332e';for(const [nx,ny] of [[3,3],[92,3],[3,12],[92,12]])ctx.fillRect(nx,ny,1,1);
+  ctx.fillStyle='#d9b26a';
+  for(const cx of [6,89]){ctx.fillRect(cx-1,6,3,4);ctx.fillRect(cx,5,1,6);}
+  ctx.font='bold 10px Georgia,"Times New Roman",serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#2a1b10';ctx.fillText(text,49,9,62);
+  ctx.fillStyle='#f4e1b0';ctx.fillText(text,48,8,62);
+  ctx.restore();
 }
 
 function architectureStyle(building){

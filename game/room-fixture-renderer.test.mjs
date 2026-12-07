@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ASSETS } from './content-assets.mjs';
 import { MEDIEVAL_FURNITURE_ATLAS, ROOM_FIXTURE_ATLAS, fixtureFrontFaceVisible, medievalFurnitureFrameIndex, paintRoomFixture } from './room-fixture-renderer.mjs';
-import { MEDIEVAL_FURNITURE } from './medieval-furniture.mjs';
+import { MEDIEVAL_FURNITURE,medievalFurnitureStates } from './medieval-furniture.mjs';
 
 test('v3 atlas registers the 3D/UV bed source and keeps its authored interaction layers',async()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -33,7 +33,8 @@ test('all 200 medieval models have UV atlas frames for four views and their inte
  assert.equal(MEDIEVAL_FURNITURE_ATLAS.frameSize,128);
  assert.equal(ASSETS.find(asset=>asset.id==='image.medieval-furniture-3d')?.url,MEDIEVAL_FURNITURE_ATLAS.url);
  assert.equal(manifest.models.length,200);
- assert.equal(manifest.frameCount,1080);
+ assert.equal(manifest.frameCount,1320);
+ assert.equal(manifest.frameCount,MEDIEVAL_FURNITURE.reduce((sum,item)=>sum+4*medievalFurnitureStates(item).length,0));
  assert.equal(frameFiles.filter(file=>file.endsWith('.png')).length,manifest.frameCount);
  assert.equal(manifest.width,MEDIEVAL_FURNITURE_ATLAS.columns*MEDIEVAL_FURNITURE_ATLAS.frameSize);
  assert.equal(atlasBytes.readUInt32BE(16),manifest.width);assert.equal(atlasBytes.readUInt32BE(20),manifest.height);
@@ -42,8 +43,20 @@ test('all 200 medieval models have UV atlas frames for four views and their inte
  for(const [index,item] of MEDIEVAL_FURNITURE.entries()){
   const model=manifest.models[index];
   assert.equal(model.id,item.id);assert.equal(model.frameStart,frame);
-  const count=4+(item.family==='camas'?8:0)+(item.use==='light'?4:0);
-  assert.equal(model.rotations.length,4);assert.equal(model.states.length*4,count);
+  const states=medievalFurnitureStates(item),count=4*states.length;
+  assert.equal(model.rotations.length,4);assert.deepEqual(model.states,[...states]);assert.equal(model.states.length*4,count);
+  assert.equal(states.length===3&&states.includes('back')&&states.includes('base'),item.use==='sit'&&['chair','sofa'].includes(item.renderKind),'thrones, chairs and sofas split into back and base layers; stools do not');
+  if(states.includes('back')){
+   assert.deepEqual([...states],['covered','back','base']);
+   const short=item.id.split('.').pop();assert.ok(['cadeiras','tronos','sofas'].includes(item.family));
+   for(let rotation=0;rotation<4;rotation++){
+    assert.equal(medievalFurnitureFrameIndex({...item,kind:item.renderKind,rotation,renderLayer:'chair-back-part'}),frame+4+rotation);
+    assert.equal(medievalFurnitureFrameIndex({...item,kind:item.renderKind,rotation,renderLayer:'chair-base-part'}),frame+8+rotation);
+    assert.equal(medievalFurnitureFrameIndex({...item,kind:item.renderKind,rotation,renderLayer:'chair-back'}),frame+rotation,'other layers keep the whole covered frame');
+    for(const state of states)assert.ok(frameFiles.includes(`${short}-${state}-rot${rotation}.png`),`${short} ${state} rot${rotation} frame file`);
+   }
+  }else for(let rotation=0;rotation<4;rotation++)for(const renderLayer of ['chair-back-part','chair-base-part'])
+   assert.equal(medievalFurnitureFrameIndex({...item,kind:item.renderKind,rotation,renderLayer}),frame+rotation,`${item.id} ignores split layers`);
   for(let rotation=0;rotation<4;rotation++)assert.equal(medievalFurnitureFrameIndex({...item,kind:item.renderKind,rotation}),frame+rotation);
   if(item.family==='camas'){
    assert.equal(medievalFurnitureFrameIndex({...item,kind:'bed',cover:false,rotation:2}),frame+6);

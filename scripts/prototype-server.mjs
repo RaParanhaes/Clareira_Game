@@ -48,7 +48,7 @@ import { PlayerSpatialIndex } from './player-spatial-index.mjs';
 import {
   canOccupy, canOccupyRoom, canPlaceRoomFurniture, roomFurnitureSupport, hasClearInteractionPath, CLEARING_DOOR, PLAYER_RADIUS,
   ROOM_FURNITURE_LIMIT,
-  findNearbyPosition, getResourcesInBounds, getSolidTreesInBounds, getRocksInBounds, isPathTile, nearestCollectible, stepPlayer, stepRoomPlayer, getRoomLayout, getRoomSpawnCandidates,
+  findNearbyPosition, getResourcesInBounds, getSolidTreesInBounds, getRocksInBounds, isPathTile, nearestCollectible, stepPlayer, stepRoomPlayer, getRoomLayout, getRoomSpawnCandidates, lobbyReturnPosition,
   applyWorldDefinition, DIMENSION_COORDINATE_OFFSET, WORLD_COORDINATE_VERSION, WORLD_RESOURCE_GENERATION_VERSION, WORLD_SIZE, SPAWN_CAMPFIRE,
 } from '../game/world.mjs';
 import { FIRE_RADIUS } from '../game/obstacle-collision.mjs';
@@ -574,7 +574,7 @@ export function createPrototypeServer({
       const lobbyState=roomStates.get(lobbyKey)||{furniture:[],name:roomDisplayName(lobbyKey,player.name),kind:'lobby',buildingId:lobbyDetails.buildingId};
       roomStates.set(lobbyKey,lobbyState);player.location='room';player.roomKey=lobbyKey;player.roomKind='lobby';
       player.roomBuildingId=lobbyDetails.buildingId;player.roomState=lobbyState;player.roomFurniture=lobbyState.furniture;
-      player.position={...getRoomLayout('lobby',lobbyDetails.buildingId).spawn};
+      player.position={...lobbyReturnPosition(getRoomLayout('lobby',lobbyDetails.buildingId))};
       resetSceneMotion(player);notice(player.socket,'Você voltou à recepção.','chime');return true;
     }
     const outsideDoor=building?.door||CLEARING_DOOR;
@@ -817,7 +817,7 @@ export function createPrototypeServer({
           roomStates.set(lobbyKey, lobbyState);
           player.location = 'room'; player.roomKey = lobbyKey; player.roomKind = 'lobby';
           player.roomBuildingId = detail.buildingId; player.roomState = lobbyState; player.roomFurniture = lobbyState.furniture;
-          player.position = { ...getRoomLayout('lobby', detail.buildingId).spawn };
+          player.position = { ...lobbyReturnPosition(getRoomLayout('lobby', detail.buildingId)) };
           resetSceneMotion(player);
           notice(player.socket, 'Você voltou à recepção.', 'chime');
         } else {
@@ -4484,7 +4484,7 @@ export function createPrototypeServer({
           roomStates.set(lobbyKey, lobbyState);
           player.roomKey = lobbyKey; player.roomKind = 'lobby'; player.roomBuildingId = detail.buildingId;
           player.roomState = lobbyState; player.roomFurniture = lobbyState.furniture;
-          player.position = { ...getRoomLayout('lobby', detail.buildingId).spawn };
+          player.position = { ...lobbyReturnPosition(getRoomLayout('lobby', detail.buildingId)) };
           player.input = { x: 0, y: 0 }; player.commands = []; player.inputSeq = player.receivedSeq;
           player.moving = false; player.emote = null; player.sitting = false;
           player.registration?.update({ location: player.location, contextId: playerContextId(player) });

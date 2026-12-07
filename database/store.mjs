@@ -365,6 +365,9 @@ export function createPostgresStore(pool) {
       if (legacy.rows[0]?.table_name) {
         const result = await pool.query('SELECT revision, dimensions FROM dimension_catalog WHERE id=true');
         if (result.rowCount) return { revision: Number(result.rows[0].revision), dimensions: normalizeDimensions(result.rows[0].dimensions) };
+        // Fresh database: migration 012 creates dimension_catalog empty and saveDimensions seeds revision 0
+        // with DEFAULT_DIMENSIONS. Return that same state instead of querying tables no migration creates.
+        return { revision: 0, dimensions: normalizeDimensions(DEFAULT_DIMENSIONS) };
       }
       const result = await pool.query(`
         SELECT catalog.revision,

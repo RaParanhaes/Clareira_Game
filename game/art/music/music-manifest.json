@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "origin": "Composição original para o projeto, gerada por scripts/compose-game-music.py. Sem samples, gravações ou melodias de terceiros.",
+  "sample_rate": 48000,
+  "tracks": [
+    {
+      "id": "clareira-dia",
+      "role": "Bosque e clareira de dia: loop de exploração calma.",
+      "loop": true,
+      "key": "D maior",
+      "bpm": 84,
+      "files": {
+        "mp3": "game/art/music/clareira-dia.mp3",
+        "ogg": "game/art/music/clareira-dia.ogg"
+      },
+      "duration_seconds": 45.714,
+      "peak_dbfs": -6.82,
+      "rms_dbfs": -20.0,
+      "clipped_samples": 0,
+      "loop_seam_step": 0.003254,
+      "p95_sample_step": 0.013238
+    },
+    {
+      "id": "clareira-noite",
+      "role": "Noite perto da fogueira: loop de aconchego, com estalos do fogo.",
+      "loop": true,
+      "key": "A dórico",
+      "bpm": 66,
+      "files": {
+        "mp3": "game/art/music/clareira-noite.mp3",
+        "ogg": "game/art/music/clareira-noite.ogg"
+      },
+      "duration_seconds": 43.636,
+      "peak_dbfs": -6.19,
+      "rms_dbfs": -20.0,
+      "clipped_samples": 0,
+      "loop_seam_step": 0.001671,
+      "p95_sample_step": 0.008372
+    },
+    {
+      "id": "chegada",
+      "role": "Chegada à clareira: fanfarra curta, toca uma vez ao entrar.",
+      "loop": false,
+      "key": "D maior",
+      "bpm": null,
+      "files": {
+        "mp3": "game/art/music/chegada.mp3",
+        "ogg": "game/art/music/chegada.ogg"
+      },
+      "duration_seconds": 12.5,
+      "peak_dbfs": -2.15,
+      "rms_dbfs": -20.0,
+      "clipped_samples": 0,
+      "loop_seam_step": null,
+      "p95_sample_step": 0.022766
+    },
+    {
+      "id": "trilha",
+      "role": "Trilha e aventura: loop leve para caminhar e explorar.",
+      "loop": true,
+      "key": "G maior",
+      "bpm": 104,
+      "files": {
+        "mp3": "game/art/music/trilha.mp3",
+        "ogg": "game/art/music/trilha.ogg"
+      },
+      "duration_seconds": 36.923,
+      "peak_dbfs": -6.57,
+      "rms_dbfs": -20.0,
+      "clipped_samples": 0,
+      "loop_seam_step": 0.007821,
+      "p95_sample_step": 0.014761
+    }
+  ]
+}

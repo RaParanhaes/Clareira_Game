@@ -239,6 +239,18 @@ export function getRoomLayout(roomKind = 'legacy', buildingId = null, lodgingMod
   if (roomKind === 'lodging' && lodgingMode === 'owned' && CABIN_ROOMS[buildingId]) return CABIN_ROOMS[buildingId];
   return STANDARD_ROOM_LAYOUT;
 }
+// Onde o hóspede reaparece no saguão ao sair do quarto ou ao perder a locação.
+// O `spawn` de salas planas fica do lado de fora do piso, na porta de entrada;
+// quem sai do quarto deve voltar para dentro, em frente ao balcão da recepção.
+// Sem balcão, usa o centro do piso, um passo antes da parede da frente.
+export function lobbyReturnPosition(layout) {
+  const b = layout.bounds;
+  const c = layout.counter;
+  if (c) {
+    return Object.freeze({ x: (c.left + c.right) / 2, y: Math.min(c.bottom + .9, b.bottom - .9) });
+  }
+  return Object.freeze({ x: (b.left + b.right) / 2, y: b.bottom - .9 });
+}
 export function builtinRoomLayouts(){return {legacy:STANDARD_ROOM_LAYOUT,arrival:ARRIVAL_LOBBY_LAYOUT,lobbies:LOBBY_LAYOUTS,cabins:CABIN_ROOMS,rentals:{'lodging-ember-hotel':HOTEL_ROOM_LAYOUT,'lodging-pine-inn':INN_ROOM_LAYOUT,'lodging-rill-guesthouse':GUESTHOUSE_ROOM_LAYOUT},apartments:{'lodging-ember-hotel':HOTEL_APARTMENT_LAYOUT}};}
 export function getRoomSpawnCandidates(layout = STANDARD_ROOM_LAYOUT) {
   if (layout.id === 'standard' || layout.id === 'standard-lobby') return [

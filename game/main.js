@@ -374,6 +374,9 @@ let roomCanEdit = false;
 let canOwnerVisitHomes = false;
 let roomOwnerName = '';
 let worldRoomKey = '';
+// Após sair de um quarto alugado para a recepção, a tecla ainda pressionada não
+// deve levar o personagem até a porta da frente: o movimento fica parado até soltar.
+let awaitInputReleaseAfterRoomChange = false;
 let worldRoomKind = 'legacy';
 let worldRoomBuildingId = null;
 let activeLodgingClaim = null;
@@ -2585,7 +2588,12 @@ function connect() {
     if (nextRoomKey !== worldRoomKey || dimensionChanged) panels.close();
     const roomChanged=nextRoomKey!==worldRoomKey;
     worldRoomKey = nextRoomKey;
+    const leftRentedRoom=roomChanged&&worldRoomKind==='lodging'&&message.roomKind==='lobby';
     worldRoomKind = typeof message.roomKind === 'string' ? message.roomKind : worldRoomKind;
+    if(leftRentedRoom){
+      // Um caminho de clique ou um uso de móvel pendente não pode continuar na recepção.
+      awaitInputReleaseAfterRoomChange=true;walkPath=[];pendingRoomFurnitureUse=null;
+    }
     if (Object.hasOwn(message, 'roomBuildingId')) worldRoomBuildingId = typeof message.roomBuildingId === 'string' ? message.roomBuildingId : null;
     if (Object.hasOwn(message, 'propertyRequests')) propertyRequests=message.propertyRequests || [];
     if (Object.hasOwn(message, 'propertyRentalListings')) propertyRentalListings=message.propertyRentalListings || [];
@@ -2878,6 +2886,10 @@ function currentWildlifeCollisionBodies() {
 }
 
 function currentInput(position=localPosition){
+  if(awaitInputReleaseAfterRoomChange){
+    if(keys.size===0&&touchDirections.size===0)awaitInputReleaseAfterRoomChange=false;
+    else return {x:0,y:0,motion:true,run:false,crouch:false,jump:false};
+  }
   if(worldDimensionId.startsWith('arrival-')&&arrivalCinematicAge()<ARRIVAL_CAMERA_HOLD_MS)return {x:0,y:0,motion:true,run:false,crouch:false,jump:false};
   const intent=movementIntent(position),crouch=keys.has('Control')||keys.has('c')||keys.has('C');
   const moving=Math.hypot(intent.x,intent.y)>.001;

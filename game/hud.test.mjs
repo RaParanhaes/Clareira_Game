@@ -369,6 +369,12 @@ test('faixa de toque: Conversa, Ações, Usar e Correr nessa ordem, com ícones 
   for (const id of ['px-acoes', 'px-usar', 'px-correr', 'px-balao']) assert.match(indexHtml, new RegExp(`<symbol id="${id}"`, 'u'));
 });
 
+test('chip Próximo passo, celular em pé: título e texto na mesma linha, texto corta com reticências antes do X', () => {
+  assert.match(hudCss, /\.canvas-wrap \.craft-hint \.craft-hint-open \{ flex-direction: row;/u, 'título ao lado do texto (a base é coluna)');
+  assert.match(hudCss, /\.canvas-wrap \.craft-hint \.craft-hint-text \{ display: block; flex: 1 1 0; min-width: 0;[^}]*text-overflow: ellipsis; \}/u, 'texto corta com reticências');
+  assert.equal(val(byClass('craft-hint')[0], 'height', TOUCH_MOBILE), '52px', 'faixa de 52 px no celular em pé');
+});
+
 test('antes do login a faixa de toque fica escondida: ela cobria o rodapé da entrada', () => {
   assert.match(hudCss, /\.shell:not\(\.is-authenticated\) > \.mobile-input \{ display: none; \}/u);
 });

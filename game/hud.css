@@ -588,14 +588,18 @@
     transform: none;
     top: auto;
     bottom: calc(var(--hud-base) + 62px);
-    height: 68px;
+    height: 52px;
     min-height: 0;
-    padding: 6px 4px 6px 10px;
+    padding: 4px 4px 4px 10px;
     gap: 8px;
   }
   .craft-hint-estrela { width: 22px; height: 22px; }
   .craft-hint-label { font-size: 15px; }
   .craft-hint-text { font-size: 15px; -webkit-line-clamp: 2; }
+  /* Em pé, o "Próximo passo" é uma faixa de uma linha: título e texto lado a lado, o texto corta com reticências antes do X. */
+  .canvas-wrap .craft-hint .craft-hint-open { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; overflow: hidden; }
+  .canvas-wrap .craft-hint .craft-hint-label { flex: none; white-space: nowrap; }
+  .canvas-wrap .craft-hint .craft-hint-text { display: block; flex: 1 1 0; min-width: 0; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .canvas-wrap .craft-hint .craft-hint-close { width: 44px; height: 44px; }
   .canvas-wrap .quickbar {
     left: 8px;

@@ -464,6 +464,8 @@
    A altura da faixa é medida (createTouchStackMeasure) e vira --hud-base: a pilha do HUD sobe a partir dela. */
 :root { --hud-base: calc(env(safe-area-inset-bottom, 0px) + 64px); }
 .mobile-input { display: none; }
+/* Antes do login a barra de toque não pertence à tela: sem isto ela cobre o rodapé da entrada ("Sempre há lugar perto do fogo."). */
+.shell:not(.is-authenticated) > .mobile-input { display: none; }
 @media (max-width: 740px), (any-pointer: coarse) and (min-height: 501px) {
   .mobile-input {
     display: grid;

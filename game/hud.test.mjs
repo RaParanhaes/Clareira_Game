@@ -240,7 +240,8 @@ const DESKTOP = { width: 1440, height: 900, coarse: false };
 const PHONE = { width: 390, height: 844, coarse: true };
 const SMALL_PHONE = { width: 320, height: 640, coarse: true };
 const dom = parseHtml(indexHtml);
-const rules = await loadStyles(GAME_URL, STYLE_FILES);
+// Regras de estado de login (.shell:not(.is-authenticated)) não são de viewport: o modelo de cascata só mede viewport.
+const rules = (await loadStyles(GAME_URL, STYLE_FILES)).filter(r => !String(r.sel ?? '').includes('is-authenticated'));
 const byId = id => findAll(dom, el => el.attrs.id === id)[0];
 const byClass = cls => findAll(dom, el => classList(el).includes(cls));
 const val = (el, prop, vp) => computed(rules, el, prop, vp)?.value ?? null;
@@ -366,6 +367,10 @@ test('faixa de toque: Conversa, Ações, Usar e Correr nessa ordem, com ícones 
   assert.match(indexHtml, /data-action="context"[^>]*>[\s\S]*?<span>Usar<\/span><\/button>/u);
   assert.match(indexHtml, /data-run-toggle aria-pressed="false"[^>]*>[\s\S]*?<span>Correr<\/span><\/button>/u);
   for (const id of ['px-acoes', 'px-usar', 'px-correr', 'px-balao']) assert.match(indexHtml, new RegExp(`<symbol id="${id}"`, 'u'));
+});
+
+test('antes do login a faixa de toque fica escondida: ela cobria o rodapé da entrada', () => {
+  assert.match(hudCss, /\.shell:not\(\.is-authenticated\) > \.mobile-input \{ display: none; \}/u);
 });
 
 test('faixa de toque: quatro colunas iguais, no fundo, com 44 px ou mais e 15 px de texto', () => {

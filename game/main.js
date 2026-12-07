@@ -53,7 +53,7 @@ import { isTouchInput } from './input-mode.mjs';
 import { arrivalTutorialSteps, ARRIVAL_TUTORIAL_FALLBACK, forestArrivalNotice, toolUseText } from './tutorial-copy.mjs';
 import { createGeometryCache } from './geometry-cache.mjs';
 import { roomWallSections, facadePanel, drawFacadeWindow } from './building-art.mjs';
-import { roomAtmosphere } from './room-atmosphere.mjs';
+import { roomAtmosphere, wallMotifPips } from './room-atmosphere.mjs';
 import { buildingAvatarDepthAnchor, buildingExteriorAvatarDepthAnchor, buildingCanopyDepthAnchor, buildingPostDepthAnchor, buildingRenderDepthAnchor, buildingStaticDepthAnchor, buildingTreeDepthAnchor } from './building-depth.mjs';
 import { VILLAGE_BUILDINGS, RECEPTION_BUILDING, villageBuildingsInBounds } from './village-buildings.mjs';
 import { nearestPlaceService, placeServicePoints, placeServiceAllowsAction, CABIN_EXTERIOR_SERVICES } from './place-services.mjs';
@@ -5775,6 +5775,9 @@ function drawRoomInterior() {
       const u=index/wallpaperLines;
       face(u-.0025,.405,u+.0025,.93,atmosphere.wallpaperStripe);
     }
+    // Pontos do damasco entre as faixas do papel, longe das tábuas de borda.
+    if(atmosphere.wallMotif)for(const p of wallMotifPips(span,wallpaperLines))
+      face(p.u-p.hu,p.v-p.hv,p.u+p.hu,p.v+p.hv,atmosphere.wallMotif);
     for(const u of [0,.5,1])face(Math.max(0,u-.009),.04,Math.min(1,u+.009),.96,atmosphere.panelEdge);
   };
   for(const section of roomWallSections(bounds,roomLevel,shape))wall(section.x1,section.y1,section.x2,section.y2,

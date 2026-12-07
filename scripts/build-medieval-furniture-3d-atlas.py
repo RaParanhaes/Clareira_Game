@@ -23,6 +23,8 @@ for mi,item in enumerate(models):
     c=item['colors']; palette=[c['wood'],c['fabric'],c['stone'],c['accent'],'#8fa9a0',c.get('leaf','#547b52')]
     dark=[c['dark'],mix(rgb(c['fabric']),(23,21,20),.35),mix(rgb(c['stone']),(23,25,24),.35),c['dark'],'#425d58',c.get('dark','#344034')]
     light=[c['light'],mix(rgb(c['fabric']),(255,239,211),.28),mix(rgb(c['stone']),(239,232,207),.25),'#e5d29b','#d2e0d2',mix(rgb(c.get('leaf','#547b52')),(183,207,130),.35)]
+    straw=item['family']=='cadeiras' and item['variantIndex']==2
+    if straw: palette[5]='#d6b66a'; dark[5]='#8f6f35'; light[5]='#f0d994'
     for material in range(6):
         x0=material*8;y0=(len(models)-1-mi)*8;base=rgb(palette[material]);lo=rgb(dark[material]);hi=rgb(light[material])
         for py in range(8):
@@ -30,7 +32,8 @@ for mi,item in enumerate(models):
                 # Material-specific pixel clusters follow the same UV tile on every face.
                 tone=lo if (py in (1,6) and (px+mi)%4!=0) or (material==3 and py==7) else hi if (py==0 and px<5) or (material==4 and px==1) else base
                 if material==1 and (px+py)%5==0:tone=lo
-                if material==5 and (px*3+py+mi)%7==0:tone=hi
+                if material==5 and straw: tone=hi if (px//2+py//2)%2==0 else base
+                elif material==5 and (px*3+py+mi)%7==0:tone=hi
                 tex.putpixel((x0+px,y0+py),(*tone,255))
 tex.save(material_path)
 
@@ -98,24 +101,92 @@ def create_builder(item,mi,root,groups):
         box(.04,.04,.96,.96,z0,z1,mat,'wood','wood')
 
     fam=item['family']; is_crib=fam=='bercos'
-    if fam in ('cadeiras','tronos'):
+    if fam=='cadeiras':
+        # Each chair variant has its own silhouette; back toward small v, open front toward +v.
+        # Backrest parts go to groups['back'] so the 'back' and 'base' states can render separately.
+        def bk(u1,v1,u2,v2,z0,z1,top='wood',side='wood',front=None): box(u1,v1,u2,v2,z0,z1,top,side,front,group='back')
+        def stretchers(z0=.2,z1=.24):
+            for v in (.13,.87): box(.13,v-.02,.87,v+.02,z0,z1,'wood','wood')
+            for u in (.13,.87): box(u-.02,.13,u+.02,.87,z0,z1,'wood','wood')
+        def back_posts(top,wide=.1):
+            for u in (.12,.88): post(u,.09,wide,wide,top,.4,'wood','back')
+        def seat(top='fabric'): box(.06,.08,.94,.92,.38,.48,top,'wood','fabric' if top=='fabric' else 'wood')
+        legs(.42)
+        if variant==0:    # espaldar alto: tall board back with a cap rail and a cushion
+            stretchers(); seat(); back_posts(.99,.11)
+            bk(.17,.055,.83,.16,.5,.94); bk(.08,.045,.92,.17,.94,.99)
+            bk(.25,.16,.75,.19,.56,.82,'fabric','fabric')
+        elif variant==1: # braços: wide padded back and broad armrests on front posts
+            stretchers(); seat(); back_posts(.9,.1)
+            bk(.12,.055,.88,.16,.5,.82,'fabric','fabric','fabric')
+            for u0,u1 in ((0.0,.15),(.85,1.0)): box(u0,.1,u1,.84,.56,.64,'wood','wood')
+            for u in (.075,.925):
+                post(u,.8,.1,.1,.56,.4); post(u,.14,.1,.1,.56,.4)
+        elif variant==2: # palhinha: woven straw seat and back panel between wooden rails
+            stretchers(); stretchers(.3,.33); seat('leaf'); back_posts(.9,.09)
+            bk(.14,.07,.86,.12,.54,.82,'leaf','leaf')
+            for z in (.5,.82): bk(.1,.06,.9,.13,z,z+.05)
+        elif variant==3: # torneada: turned spindles, bulbous leg knobs and post finials
+            stretchers(); seat(); back_posts(.97,.09)
+            for u in (.28,.42,.58,.72): bk(u-.02,.08,u+.02,.12,.5,.86)
+            bk(.1,.06,.9,.14,.86,.93)
+            for u in (.12,.88): bk(u-.06,.04,u+.06,.14,.95,1.0)
+            for u,v in ((.13,.13),(.87,.13),(.13,.87),(.87,.87)): box(u-.06,v-.06,u+.06,v+.06,.26,.34,'wood','wood')
+        elif variant==4: # escriba: low back, drawer under the seat and a side writing board
+            stretchers(); seat(); back_posts(.7,.1)
+            bk(.1,.06,.9,.16,.5,.7,'fabric','wood','fabric')
+            box(.1,.2,.9,.86,.26,.38,'wood','wood','metal')
+            box(.84,.1,1.0,.72,.56,.61,'wood','wood'); post(.92,.7,.1,.1,.56,.4)
+        elif variant==5: # couro: leather seat and back studded with rivets, wing flaps and a skirt
+            stretchers(); seat(); back_posts(.92,.1)
+            bk(.12,.055,.88,.17,.5,.9,'fabric','fabric','fabric')
+            for u in (.2,.35,.5,.65,.8):
+                bk(u-.02,.165,u+.02,.19,.52,.56,'metal','metal'); bk(u-.02,.165,u+.02,.19,.84,.88,'metal','metal')
+                box(u-.02,.9,u+.02,.94,.42,.46,'metal','metal')
+            box(.04,.88,.96,.95,.3,.46,'fabric','fabric','fabric')  # hanging leather skirt
+            for u0,u1 in ((.04,.16),(.84,.96)): bk(u0,.055,u1,.3,.68,.92,'fabric','fabric','fabric')  # wing flaps
+        elif variant==6: # dobrável: no stretchers, crossed X slats on both sides and a canvas sling
+            for u in (.1,.9):
+                for flip in (0,1):
+                    for k in range(7):
+                        t=k/6; v=(.15+.7*t) if not flip else (.85-.7*t); z=.06+.34*t
+                        box(u-.04,v-.06,u+.04,v+.06,z,z+.07,'wood','wood')
+            box(.1,.1,.9,.9,.4,.46,'fabric','wood','fabric'); back_posts(.86,.07)
+            bk(.14,.06,.86,.1,.5,.82,'fabric','fabric','fabric')
+        elif variant==7: # guarda: tall back with iron bands and a flat iron-reinforced top
+            stretchers(); seat(); back_posts(.97,.12)
+            bk(.14,.055,.86,.17,.5,.88)
+            bk(.08,.04,.92,.18,.88,.95,'stone','stone','stone')
+            for z in (.6,.74): bk(.14,.165,.86,.19,z,z+.04,'stone','stone')
+            for u in (.12,.88): bk(u-.07,.03,u+.07,.15,.97,1.01,'stone','stone','stone')
+        elif variant==8: # entalhada: stepped carved crest with a central finial and gilded scrolls
+            stretchers(); seat(); back_posts(.9,.1)
+            bk(.14,.055,.86,.16,.5,.84)
+            bk(.1,.05,.9,.15,.84,.9); bk(.2,.05,.8,.15,.9,.95)
+            bk(.34,.05,.66,.15,.95,.99); bk(.44,.05,.56,.15,.99,1.04,'accent','accent')
+            bk(.42,.15,.58,.19,.6,.76,'accent','accent')
+            for u in (.22,.7): bk(u,.15,u+.08,.18,.56,.78,'accent','accent')
+        else:            # banquete: wide ornamented back, gilded moulding, finials and seat trim
+            stretchers(); seat(); back_posts(.95,.11)
+            box(.04,.9,.96,.95,.4,.5,'accent','accent')
+            bk(.06,.055,.94,.17,.5,.9); bk(.16,.17,.84,.2,.56,.84,'fabric','fabric','fabric')
+            bk(.04,.045,.96,.18,.9,.95,'accent','accent'); bk(.44,.2,.56,.23,.66,.78,'accent','accent')
+            for u in (.12,.88): bk(u-.07,.04,u+.07,.14,.95,1.0,'accent','accent')
+    elif fam=='tronos':
         legs(.42); box(.06,.08,.94,.92,.38,.48,'fabric','wood','fabric')
         for u in (.12,.88):
-            post(u,.09,.10,.10,.97,.4,'wood'); post(u,.1,.13,.12,.98,.4,'accent' if fam=='tronos' else 'wood')
+            post(u,.09,.10,.10,.97,.4,'wood','back'); post(u,.1,.13,.12,.98,.4,'accent','back')
         # Distinct back silhouettes: arched, gothic and crowned profiles use mesh peaks.
         if profile in ('arched','gothic','ceremonial','carved'):
-            box(.09,.06,.91,.19,.48,.84,'wood','wood','fabric')
+            box(.09,.06,.91,.19,.48,.84,'wood','wood','fabric',group='back')
             crest=[(.12,.08,.84),(.28,.08,.91),(.5,.08,1.0 if profile in ('gothic','ceremonial') else .94),(.72,.08,.91),(.88,.08,.84)]
             for j in range(len(crest)-1):
                 a,b=crest[j],crest[j+1]
-                box(a[0],.045,b[0],.14,a[2]-.055,b[2], 'accent' if fam=='tronos' else 'wood','wood','accent' if fam=='tronos' else 'fabric')
-        else: box(.17,.055,.83,.16,.5,.89,'fabric','wood','fabric')
-        if fam=='tronos':
-            box(.02,.18,.19,.88,.4,.48,'wood','wood','accent'); box(.81,.18,.98,.88,.4,.48,'wood','wood','accent')
-            for u in (.06,.94):post(u,.52,.15,.13,.93,.4,'accent')
-        elif variant%3==1:
-            box(.08,.25,.22,.82,.42,.53,'wood','wood');box(.78,.25,.92,.82,.42,.53,'wood','wood')
-        for j in range(1+variant%3): box(.3+j*.13,.055,.33+j*.13,.09,.57,.61,'metal','metal')
+                box(a[0],.045,b[0],.14,a[2]-.055,b[2], 'accent','wood','accent',group='back')
+        else: box(.17,.055,.83,.16,.5,.89,'fabric','wood','fabric',group='back')
+        box(.02,.18,.19,.88,.4,.48,'wood','wood','accent'); box(.81,.18,.98,.88,.4,.48,'wood','wood','accent')
+        for u in (.06,.94):post(u,.52,.15,.13,.93,.4,'accent')
+        for j in range(1+variant%3): box(.3+j*.13,.055,.33+j*.13,.09,.57,.61,'metal','metal',group='back')
     elif fam=='bancos':
         legs(.48,3 if variant%3==0 else 4); box(.06,.08,.94,.92,.44,.58,'wood','wood','fabric' if variant%2 else 'wood')
         for u in (.12,.88):post(u,.12,.12,.12,.65,.35)
@@ -125,10 +196,10 @@ def create_builder(item,mi,root,groups):
     elif fam=='sofas':
         legs(.27);box(.04,.08,.96,.92,.2,.48,'wood','wood')
         box(.1,.22,.9,.88,.43,.62,'fabric','wood','fabric')
-        box(.03,.06,.97,.19,.43,.91,'fabric','wood','fabric')
+        box(.03,.06,.97,.19,.43,.91,'fabric','wood','fabric',group='back')
         box(.02,.15,.18,.94,.39,.72,'wood','wood','fabric');box(.82,.15,.98,.94,.39,.72,'wood','wood','fabric')
         for u in (.25,.52,.76):box(u,.28,u+.19,.84,.61,.73,'fabric','fabric','fabric')
-        if profile in ('carved','gothic','ceremonial'):box(.4,.06,.6,.18,.74,.95,'accent','wood','accent')
+        if profile in ('carved','gothic','ceremonial'):box(.4,.06,.6,.18,.74,.95,'accent','wood','accent',group='back')
     elif fam in ('mesas','escrivaninhas','aparadores','bancadas'):
         if fam in ('aparadores','bancadas'):
             for u in (.13,.87):box(u-.1,.12,u+.1,.88,.12,.76,'wood','wood')
@@ -243,7 +314,8 @@ def create_builder(item,mi,root,groups):
         # Failsafe leaves a dimensioned UV model rather than silently reverting to flat polygons.
         legs(.75);top_panel(.75,.9);box(.08,.1,.92,.9,.2,.72,'wood','wood','accent')
 
-    if fam not in ('tochas','velas','lanternas','candelabros','lustres','banheiras','lavatorios'):
+    # Chairs define every detail in their own variant branch, so profile decorations skip them.
+    if fam not in ('tochas','velas','lanternas','candelabros','lustres','banheiras','lavatorios','cadeiras'):
         if profile in ('ironbound','reinforced','ceremonial'):
             for u,v in ((.08,.08),(.83,.08),(.08,.83),(.83,.83)):
                 box(u,v,u+.09,v+.045,.14,.22,'metal','metal','accent')
@@ -251,12 +323,12 @@ def create_builder(item,mi,root,groups):
             for j in range(2+variant%3):
                 u=.18+j*.18;box(u,.1,u+.025,.9,.45,.48,'accent' if j%2 else 'wood','wood','accent')
         if profile in ('carved','gothic','ceremonial','arched') and fam not in ('camas','bercos'):
-            box(.42,.025,.58,.08,.88,.96,'metal' if profile=='gothic' else 'accent','wood','accent')
+            box(.42,.025,.58,.08,.88,.96,'metal' if profile=='gothic' else 'accent','wood','accent',group='back' if fam in ('tronos','sofas') else 'body')
 
 def make_root(item):
     root=bpy.data.objects.new(item['id']+' | floor pivot',None); root.empty_display_type='PLAIN_AXES'; root_collection.objects.link(root)
     item_coll=collection(item['id'],root_collection)
-    groups={name:collection(item['id']+' | '+name,item_coll) for name in ('body','cover','flame','headboard','off')}
+    groups={name:collection(item['id']+' | '+name,item_coll) for name in ('body','cover','flame','headboard','off','back')}
     create_builder(item,models.index(item),root,groups)
     return root,item_coll,groups
 
@@ -277,7 +349,7 @@ for item,root,item_coll,groups in model_rigs:
         for rotation in range(4):
             for group in groups.values(): group.hide_render=True
             if state=='covered':
-                groups['body'].hide_render=False; groups['headboard'].hide_render=False
+                groups['body'].hide_render=False; groups['headboard'].hide_render=False; groups['back'].hide_render=False
                 groups['cover'].hide_render=(item['family']!='camas'); groups['flame'].hide_render=False
             elif state=='open':
                 groups['body'].hide_render=False; groups['headboard'].hide_render=False; groups['flame'].hide_render=True
@@ -285,6 +357,8 @@ for item,root,item_coll,groups in model_rigs:
                 groups['cover'].hide_render=False
                 # Repeat only the near headboard in the post-avatar coat layer.
                 groups['headboard'].hide_render=(rotation not in (2,3))
+            elif state=='back': groups['back'].hide_render=False
+            elif state=='base': groups['body'].hide_render=False
             elif state=='off': groups['body'].hide_render=False; groups['headboard'].hide_render=False; groups['off'].hide_render=False
             root.rotation_euler[2]=rotation*math.pi/2
             scene.render.filepath=str(frames/f"{item['id'].split('.')[-1]}-{state}-rot{rotation}.png")

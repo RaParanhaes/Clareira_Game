@@ -1,6 +1,6 @@
 import {MEDIEVAL_SPRITE_PROJECTION,medievalSpriteDestination} from './medieval-sprite-projection.mjs';
 import { fixtureBounds } from './building-standard.mjs';
-import { MEDIEVAL_FURNITURE } from './medieval-furniture.mjs';
+import { MEDIEVAL_FURNITURE,medievalFurnitureStates } from './medieval-furniture.mjs';
 const sprites=new Map(),LIMIT=96;
 const palettes={
   cedar:{dark:'#49382e',wood:'#815a3d',light:'#bd8b58',fabric:'#a9574b',fabricShade:'#793f3a',accent:'#e0bd75',stone:'#70736a',leaf:'#477452'},
@@ -24,7 +24,7 @@ export const MEDIEVAL_FURNITURE_ATLAS=Object.freeze({url:'art/room-furniture/med
 const medievalFrameStart=new Map();let nextMedievalFrame=0;
 for(const item of MEDIEVAL_FURNITURE){
   medievalFrameStart.set(item.id,nextMedievalFrame);
-  nextMedievalFrame+=4+(item.family==='camas'?8:0)+(item.use==='light'?4:0);
+  nextMedievalFrame+=4*medievalFurnitureStates(item).length;
 }
 let roomFixtureAtlas=null,medievalFurnitureAtlas=null;
 export function setRoomFixtureAtlas(image){roomFixtureAtlas=image||null;sprites.clear();}
@@ -41,6 +41,9 @@ export function medievalFurnitureFrameIndex(item){
     return start+rotation;
   }
   if(definition.use==='light'&&item.enabled===false)return start+4+rotation;
+  // Models that declare 'back'/'base' states draw the backrest and the rest as separate layers.
+  const states=medievalFurnitureStates(definition),layerState={'chair-back-part':'back','chair-base-part':'base'}[item.renderLayer];
+  if(layerState&&states.includes(layerState))return start+4*states.indexOf(layerState)+rotation;
   return start+rotation;
 }
 export function fixturePalette(name){return palettes[name]||palettes.cedar;}

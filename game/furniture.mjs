@@ -1,6 +1,8 @@
 import { furnitureByCatalogId,furnitureByKind } from './content-catalog.mjs';
 import { objectTemplate } from './object-state.mjs';
 import { fixtureBounds } from './building-standard.mjs';
+import { medievalFurnitureStates } from './medieval-furniture.mjs';
+import { seatFacesAwayFromCamera } from './seat-selection.mjs';
 export function furnitureVisual(item){
  const catalogId=item.properties?.catalogId||item.catalogId;
  const definition=catalogId?objectTemplate(catalogId)?.properties||furnitureByCatalogId(catalogId):furnitureByKind(item.kind),model=objectTemplate(catalogId)?.properties||objectTemplate(`furniture.${item.kind}`)?.properties
@@ -74,10 +76,42 @@ export function roomFurnitureDepthAnchor(item){
  if(visual.depthOrder?.anchor!=='footprint-front')return {sortX:item.x,sortY:item.y,sortZ:item.baseZ||0,sortId:item.id||item.kind||''};
  return {sortX:footprint.right,sortY:footprint.bottom,sortZ:item.baseZ||0,sortId:item.id||item.kind||''};
 }
-export function roomFurnitureDrawLayers(item){
+// Seats that come from the medieval frame atlas are one finished picture, with no separate back and front
+// layers. While someone sits there the whole frame is drawn once, ordered against the sitter by where the seat
+// faces: toward the camera (southwest/southeast) the backrest is behind the avatar, so the frame goes behind;
+// facing away (northwest/northeast) the backrest stands between the camera and the avatar, so it goes in front.
+// A backless stool never covers its sitter, and a procedural stool (one picture, no layers) is drawn behind too.
+// `medievalAtlas` says the atlas is loaded (otherwise the procedural fallback still draws its own back/front
+// layers); `occupied` says an avatar is sitting on this piece.
+const ATLAS_SEAT_KINDS=new Set(['chair','stool','sofa']);
+// A model has split frames when its atlas states (medievalFurnitureStates) include 'back' (backrest only) and
+// 'base' (everything else). A sitter facing away is drawn between them. No fixed list of families: any model the
+// exporter splits gets the two layers, the others keep one 'covered' frame.
+export function medievalSeatHasSplitFrames(item){
  const visual=furnitureVisual(item);
- if((visual.renderKind||visual.kind)!=='chair')return null;
+ if(visual.renderer!=='3d-uv-frame-atlas')return false;
+ const states=medievalFurnitureStates(visual);
+ return states.includes('back')&&states.includes('base');
+}
+export function roomFurnitureDrawLayers(item,{medievalAtlas=false,occupied=false,splitFrames=medievalSeatHasSplitFrames}={}){
+ const visual=furnitureVisual(item),kind=visual.renderKind||visual.kind;
  const halfDiagonal=(visual.width+visual.depth)/2;
+ if(occupied){
+  const atlasSeat=medievalAtlas&&ATLAS_SEAT_KINDS.has(kind)&&visual.renderer==='3d-uv-frame-atlas';
+  if(atlasSeat||(kind==='stool'&&visual.renderer!=='3d-uv-frame-atlas')){
+   const seated=roomFurnitureDepthAnchor(item);
+   const inFront=atlasSeat&&kind!=='stool'&&seatFacesAwayFromCamera(item);
+   // Facing away with split frames: the base stays behind the avatar and only the backrest covers it.
+   if(inFront&&splitFrames(item))return [
+    {part:'chair-base-part',sortDepthOffset:-halfDiagonal-.02,sortId:`${seated.sortId}:seated-base`},
+    {part:'chair-back-part',sortDepthOffset:-halfDiagonal+.02,sortId:`${seated.sortId}:seated-back`},
+   ];
+   // The .02 keeps the order stable when rounding makes the two depths differ slightly: the frame lands just
+   // behind (or just in front of) the avatar's contact depth, and anyone standing clearly in front still wins.
+   return [{part:'chair-seated',sortDepthOffset:-halfDiagonal+(inFront?.02:-.02),sortId:`${seated.sortId}:seated`}];
+  }
+ }
+ if(kind!=='chair')return null;
  const anchor=roomFurnitureDepthAnchor(item);
  return [
   {part:'chair-back',sortDepthOffset:-halfDiagonal,sortId:`${anchor.sortId}:back`},

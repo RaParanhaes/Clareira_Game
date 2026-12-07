@@ -1,3 +1,25 @@
+// Pontos do damasco na parede, em frações do comprimento (u) e da altura (v).
+// Usam a mesma contagem de faixas do papel: as fileiras laterais ficam no meio
+// do vão entre faixas, e a fileira central cai sobre elas. A largura é fixa em
+// unidades de mundo (.1 de tile), então o ponto tem o mesmo tamanho em qualquer
+// parede. Nenhum ponto encosta nas tábuas de borda (u = 0, .5 e 1). A distribuição
+// é simétrica em relação ao centro da parede.
+export function wallMotifPips(span, lines) {
+  const n = Math.max(1, Math.round(lines)), hu = .05 / Math.max(span, .01), hv = .022;
+  const rows = [[.5, 0], [.6675, 1], [.835, 0]];
+  const pips = [];
+  for (const [v, shifted] of rows) {
+    for (let k = 0; k <= n; k += 1) {
+      const u = shifted ? k / n : (k + .5) / n;
+      if (u < .02 || u > .98) continue;
+      if (Math.abs(u - .5) < .02) continue;
+      if (!shifted && Math.abs(u - .5) < .03) continue;
+      pips.push({ u, v, hu, hv });
+    }
+  }
+  return pips;
+}
+
 const ATMOSPHERES = Object.freeze({
   cedar: Object.freeze({
     wall: '#c18f72', sideWall: '#947160', trim: '#e5c093',
@@ -13,7 +35,7 @@ const ATMOSPHERES = Object.freeze({
   }),
   hotel: Object.freeze({
     wall: '#d8cdb3', sideWall: '#aaa08c', trim: '#d9bd80',
-    panel: '#b5a283', panelEdge: '#7d6e58', wallpaperStripe: '#fff0d63a',
+    panel: '#b5a283', panelEdge: '#7d6e58', wallpaperStripe: '#fff0d63a', wallMotif: '#c9a35f5c',
     curtain: '#7b8b80', curtainShade: '#50635c', curtainLight: '#b4c09d', curtainRod: '#645340',
     art: Object.freeze({ sky: '#ead5a1', far: '#8d8b68', near: '#65745d', sun: '#f5e3b0' }),
   }),

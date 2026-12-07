@@ -53,7 +53,7 @@ import { isTouchInput } from './input-mode.mjs';
 import { arrivalTutorialSteps, ARRIVAL_TUTORIAL_FALLBACK, forestArrivalNotice, toolUseText } from './tutorial-copy.mjs';
 import { createGeometryCache } from './geometry-cache.mjs';
 import { roomWallSections, facadePanel, drawFacadeWindow } from './building-art.mjs';
-import { roomAtmosphere } from './room-atmosphere.mjs';
+import { roomAtmosphere, wallMotifPips } from './room-atmosphere.mjs';
 import { buildingAvatarDepthAnchor, buildingExteriorAvatarDepthAnchor, buildingCanopyDepthAnchor, buildingPostDepthAnchor, buildingRenderDepthAnchor, buildingStaticDepthAnchor, buildingTreeDepthAnchor } from './building-depth.mjs';
 import { VILLAGE_BUILDINGS, RECEPTION_BUILDING, villageBuildingsInBounds } from './village-buildings.mjs';
 import { nearestPlaceService, placeServicePoints, placeServiceAllowsAction, CABIN_EXTERIOR_SERVICES } from './place-services.mjs';
@@ -374,6 +374,9 @@ let roomCanEdit = false;
 let canOwnerVisitHomes = false;
 let roomOwnerName = '';
 let worldRoomKey = '';
+// Após sair de um quarto alugado para a recepção, a tecla ainda pressionada não
+// deve levar o personagem até a porta da frente: o movimento fica parado até soltar.
+let awaitInputReleaseAfterRoomChange = false;
 let worldRoomKind = 'legacy';
 let worldRoomBuildingId = null;
 let activeLodgingClaim = null;
@@ -2587,7 +2590,12 @@ function connect() {
     if (nextRoomKey !== worldRoomKey || dimensionChanged) panels.close();
     const roomChanged=nextRoomKey!==worldRoomKey;
     worldRoomKey = nextRoomKey;
+    const leftRentedRoom=roomChanged&&worldRoomKind==='lodging'&&message.roomKind==='lobby';
     worldRoomKind = typeof message.roomKind === 'string' ? message.roomKind : worldRoomKind;
+    if(leftRentedRoom){
+      // Um caminho de clique ou um uso de móvel pendente não pode continuar na recepção.
+      awaitInputReleaseAfterRoomChange=true;walkPath=[];pendingRoomFurnitureUse=null;
+    }
     if (Object.hasOwn(message, 'roomBuildingId')) worldRoomBuildingId = typeof message.roomBuildingId === 'string' ? message.roomBuildingId : null;
     if (Object.hasOwn(message, 'propertyRequests')) propertyRequests=message.propertyRequests || [];
     if (Object.hasOwn(message, 'propertyRentalListings')) propertyRentalListings=message.propertyRentalListings || [];
@@ -2880,6 +2888,10 @@ function currentWildlifeCollisionBodies() {
 }
 
 function currentInput(position=localPosition){
+  if(awaitInputReleaseAfterRoomChange){
+    if(keys.size===0&&touchDirections.size===0)awaitInputReleaseAfterRoomChange=false;
+    else return {x:0,y:0,motion:true,run:false,crouch:false,jump:false};
+  }
   if(worldDimensionId.startsWith('arrival-')&&arrivalCinematicAge()<ARRIVAL_CAMERA_HOLD_MS)return {x:0,y:0,motion:true,run:false,crouch:false,jump:false};
   const intent=movementIntent(position),crouch=keys.has('Control')||keys.has('c')||keys.has('C');
   const moving=Math.hypot(intent.x,intent.y)>.001;
@@ -5777,6 +5789,9 @@ function drawRoomInterior() {
       const u=index/wallpaperLines;
       face(u-.0025,.405,u+.0025,.93,atmosphere.wallpaperStripe);
     }
+    // Pontos do damasco entre as faixas do papel, longe das tábuas de borda.
+    if(atmosphere.wallMotif)for(const p of wallMotifPips(span,wallpaperLines))
+      face(p.u-p.hu,p.v-p.hv,p.u+p.hu,p.v+p.hv,atmosphere.wallMotif);
     for(const u of [0,.5,1])face(Math.max(0,u-.009),.04,Math.min(1,u+.009),.96,atmosphere.panelEdge);
   };
   for(const section of roomWallSections(bounds,roomLevel,shape))wall(section.x1,section.y1,section.x2,section.y2,

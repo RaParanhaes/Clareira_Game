@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MEDIEVAL_FURNITURE } from '../game/medieval-furniture.mjs';
+import { MEDIEVAL_FURNITURE,medievalFurnitureStates } from '../game/medieval-furniture.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const source=path.join(root,'game/art/room-furniture/medieval-3d-v1');
@@ -11,9 +11,7 @@ const atlasPath=path.join(root,'game/art/room-furniture/medieval-furniture-v1.pn
 const frameSize=128,columns=5;
 let nextFrame=0;
 const models=MEDIEVAL_FURNITURE.map(item=>{
-  const states=['covered'];
-  if(item.family==='camas')states.push('open','cover');
-  if(item.use==='light')states.push('off');
+  const states=[...medievalFurnitureStates(item)];
   const model={...item,frameStart:nextFrame,states,frameCount:states.length*4};
   nextFrame+=model.frameCount;
   return model;

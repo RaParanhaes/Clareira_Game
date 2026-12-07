@@ -1,7 +1,7 @@
 // Curated, data-only medieval furniture catalogue. Each record is a distinct
 // buildable design with its own silhouette profile, dimensions, material and use.
 const families=[
- ['cadeiras','Cadeiras','chair','sit',.72,.72,2.15,['cadeira de espaldar alto','cadeira de braços','cadeira de palhinha','cadeira torneada','cadeira de escriba','cadeira de couro','cadeira dobrável','cadeira de guarda','cadeira entalhada','cadeira de banquete']],
+ ['cadeiras','Cadeiras','chair','sit',.94,.94,2.8,['cadeira de espaldar alto','cadeira de braços','cadeira de palhinha','cadeira torneada','cadeira de escriba','cadeira de couro','cadeira dobrável','cadeira de guarda','cadeira entalhada','cadeira de banquete']],
  ['tronos','Tronos','chair','sit',1.12,1.05,2.65,['trono do carvalho','trono do cervo','trono do corvo','trono de pedra','trono de cobre','trono da rainha','trono do conselho','trono das raízes','trono de guerra','trono cerimonial']],
  ['bancos','Bancos e banquetas','stool','sit',.9,.68,1.05,['banqueta de três pés','banco de tanoeiro','banco de viagem','banco entalhado','banco de ordenha','banco de couro','banco baixo','banco de toras','banco de praça','banco de taverna']],
  ['sofas','Sofás e divãs','sofa','sit',1.75,.95,1.75,['divã de lã','sofá de taverna','divã bordado','banco estofado','sofá de caça','divã de veludo','sofá de viagem','banco com almofadas','divã real','sofá de tapeçaria']],
@@ -53,3 +53,12 @@ for(const [category,categoryLabel,renderKind,use,width,depth,height,names] of fa
 export const MEDIEVAL_FURNITURE=Object.freeze(rows);
 export const MEDIEVAL_FURNITURE_CATEGORIES=Object.freeze(families.map(([id,label])=>({id,label,count:10})));
 export const medievalFurnitureById=id=>MEDIEVAL_FURNITURE.find(item=>item.id===id);
+// Atlas states of each model, in atlas order (four rotations per state). Chairs carry a
+// 'back' layer (backrest only) and a 'base' layer (everything else) so the avatar can sit between them.
+export const medievalFurnitureStates=item=>{
+  const states=['covered'];
+  if(item.family==='camas')states.push('open','cover');
+  if(item.use==='light')states.push('off');
+  if(item.use==='sit'&&['chair','sofa'].includes(item.renderKind))states.push('back','base');
+  return Object.freeze(states);
+};

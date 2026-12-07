@@ -1,0 +1,466 @@
+{
+ "expectedRevision": 8,
+ "actor": "claude-chair-scale",
+ "operations": [
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-01",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-01",
+     "label": "cadeira de espaldar alto",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 0,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.94,
+     "depth": 0.94,
+     "height": 2.8,
+     "palette": "cedar",
+     "colors": {
+      "dark": "#49382e",
+      "wood": "#815a3d",
+      "light": "#bd8b58",
+      "fabric": "#a9574b",
+      "accent": "#e0bd75",
+      "stone": "#70736a"
+     },
+     "silhouette": "plain",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-02",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-02",
+     "label": "cadeira de braços I",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 1,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 1.05,
+     "depth": 0.86,
+     "height": 2.63,
+     "palette": "pine",
+     "colors": {
+      "dark": "#403a31",
+      "wood": "#715538",
+      "light": "#a98550",
+      "fabric": "#547664",
+      "accent": "#d1b874",
+      "stone": "#687162"
+     },
+     "silhouette": "turned",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-03",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-03",
+     "label": "cadeira de palhinha II",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 2,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.85,
+     "depth": 0.94,
+     "height": 2.8,
+     "palette": "hotel",
+     "colors": {
+      "dark": "#40342f",
+      "wood": "#74533e",
+      "light": "#c09a62",
+      "fabric": "#5a7181",
+      "accent": "#ead19a",
+      "stone": "#697074"
+     },
+     "silhouette": "carved",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-04",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-04",
+     "label": "cadeira torneada III",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 3,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.94,
+     "depth": 0.86,
+     "height": 3.14,
+     "palette": "vista",
+     "colors": {
+      "dark": "#393641",
+      "wood": "#685d59",
+      "light": "#ad9877",
+      "fabric": "#64678a",
+      "accent": "#d8bf91",
+      "stone": "#696875"
+     },
+     "silhouette": "ironbound",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-05",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-05",
+     "label": "cadeira de escriba IV",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 4,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 1.05,
+     "depth": 0.94,
+     "height": 2.8,
+     "palette": "cedar",
+     "colors": {
+      "dark": "#49382e",
+      "wood": "#815a3d",
+      "light": "#bd8b58",
+      "fabric": "#a9574b",
+      "accent": "#e0bd75",
+      "stone": "#70736a"
+     },
+     "silhouette": "arched",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-06",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-06",
+     "label": "cadeira de couro V",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 5,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.85,
+     "depth": 0.86,
+     "height": 2.63,
+     "palette": "pine",
+     "colors": {
+      "dark": "#403a31",
+      "wood": "#715538",
+      "light": "#a98550",
+      "fabric": "#547664",
+      "accent": "#d1b874",
+      "stone": "#687162"
+     },
+     "silhouette": "panelled",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-07",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-07",
+     "label": "cadeira dobrável VI",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 6,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.94,
+     "depth": 0.94,
+     "height": 2.8,
+     "palette": "hotel",
+     "colors": {
+      "dark": "#40342f",
+      "wood": "#74533e",
+      "light": "#c09a62",
+      "fabric": "#5a7181",
+      "accent": "#ead19a",
+      "stone": "#697074"
+     },
+     "silhouette": "woven",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-08",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-08",
+     "label": "cadeira de guarda VII",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 7,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 1.05,
+     "depth": 0.86,
+     "height": 3.14,
+     "palette": "vista",
+     "colors": {
+      "dark": "#393641",
+      "wood": "#685d59",
+      "light": "#ad9877",
+      "fabric": "#64678a",
+      "accent": "#d8bf91",
+      "stone": "#696875"
+     },
+     "silhouette": "gothic",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-09",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-09",
+     "label": "cadeira entalhada VIII",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 8,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.85,
+     "depth": 0.94,
+     "height": 2.8,
+     "palette": "cedar",
+     "colors": {
+      "dark": "#49382e",
+      "wood": "#815a3d",
+      "light": "#bd8b58",
+      "fabric": "#a9574b",
+      "accent": "#e0bd75",
+      "stone": "#70736a"
+     },
+     "silhouette": "reinforced",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  },
+  {
+   "action": "put",
+   "collection": "templates",
+   "value": {
+    "id": "furniture.medieval-cadeiras-10",
+    "baseId": null,
+    "kind": "fixture",
+    "properties": {
+     "kind": "chair",
+     "catalogId": "furniture.medieval-cadeiras-10",
+     "label": "cadeira de banquete IX",
+     "category": "cadeiras",
+     "categoryLabel": "Cadeiras",
+     "family": "cadeiras",
+     "variantIndex": 9,
+     "renderKind": "chair",
+     "use": "sit",
+     "width": 0.94,
+     "depth": 0.86,
+     "height": 2.63,
+     "palette": "pine",
+     "colors": {
+      "dark": "#403a31",
+      "wood": "#715538",
+      "light": "#a98550",
+      "fabric": "#547664",
+      "accent": "#d1b874",
+      "stone": "#687162"
+     },
+     "silhouette": "ceremonial",
+     "renderer": "3d-uv-frame-atlas",
+     "rotations": 4,
+     "physics": {
+      "shape": "box",
+      "authority": "server"
+     },
+     "depthOrder": {
+      "anchor": "footprint-front",
+      "vertical": "support-base"
+     },
+     "manifest": "art/room-furniture/medieval-3d-v1/manifest.json"
+    },
+    "version": 2,
+    "archived": false
+   }
+  }
+ ]
+}

@@ -2,14 +2,29 @@
   "version": 1,
   "frameSize": 128,
   "columns": 5,
-  "rows": 216,
+  "rows": 264,
   "width": 640,
-  "height": 27648,
+  "height": 33792,
   "anchor": {
     "x": 64,
     "y": 89.57804489657399
   },
   "canonicalTileX": 12.929952570268297,
+  "canonicalTileY": 8.750383780406885,
+  "canonicalHeight": 13.462128892933675,
+  "sourceCamera": {
+    "location": [
+      6,
+      6,
+      9.7
+    ],
+    "target": [
+      0,
+      0,
+      1.9
+    ],
+    "orthoScale": 7
+  },
   "rotations": [
     0,
     1,
@@ -41,9 +56,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.72,
-      "depth": 0.72,
-      "height": 2.15,
+      "width": 0.94,
+      "depth": 0.94,
+      "height": 2.8,
       "palette": "cedar",
       "colors": {
         "dark": "#49382e",
@@ -67,9 +82,11 @@
       "rotations": 4,
       "frameStart": 0,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-02",
@@ -95,9 +112,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.81,
-      "depth": 0.66,
-      "height": 2.02,
+      "width": 1.05,
+      "depth": 0.86,
+      "height": 2.63,
       "palette": "pine",
       "colors": {
         "dark": "#403a31",
@@ -119,11 +136,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 4,
+      "frameStart": 12,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-03",
@@ -149,9 +168,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.65,
-      "depth": 0.72,
-      "height": 2.15,
+      "width": 0.85,
+      "depth": 0.94,
+      "height": 2.8,
       "palette": "hotel",
       "colors": {
         "dark": "#40342f",
@@ -173,11 +192,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 8,
+      "frameStart": 24,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-04",
@@ -203,9 +224,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.72,
-      "depth": 0.66,
-      "height": 2.41,
+      "width": 0.94,
+      "depth": 0.86,
+      "height": 3.14,
       "palette": "vista",
       "colors": {
         "dark": "#393641",
@@ -227,11 +248,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 12,
+      "frameStart": 36,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-05",
@@ -257,9 +280,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.81,
-      "depth": 0.72,
-      "height": 2.15,
+      "width": 1.05,
+      "depth": 0.94,
+      "height": 2.8,
       "palette": "cedar",
       "colors": {
         "dark": "#49382e",
@@ -281,11 +304,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 16,
+      "frameStart": 48,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-06",
@@ -311,9 +336,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.65,
-      "depth": 0.66,
-      "height": 2.02,
+      "width": 0.85,
+      "depth": 0.86,
+      "height": 2.63,
       "palette": "pine",
       "colors": {
         "dark": "#403a31",
@@ -335,11 +360,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 20,
+      "frameStart": 60,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-07",
@@ -365,9 +392,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.72,
-      "depth": 0.72,
-      "height": 2.15,
+      "width": 0.94,
+      "depth": 0.94,
+      "height": 2.8,
       "palette": "hotel",
       "colors": {
         "dark": "#40342f",
@@ -389,11 +416,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 24,
+      "frameStart": 72,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-08",
@@ -419,9 +448,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.81,
-      "depth": 0.66,
-      "height": 2.41,
+      "width": 1.05,
+      "depth": 0.86,
+      "height": 3.14,
       "palette": "vista",
       "colors": {
         "dark": "#393641",
@@ -443,11 +472,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 28,
+      "frameStart": 84,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-09",
@@ -473,9 +504,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.65,
-      "depth": 0.72,
-      "height": 2.15,
+      "width": 0.85,
+      "depth": 0.94,
+      "height": 2.8,
       "palette": "cedar",
       "colors": {
         "dark": "#49382e",
@@ -497,11 +528,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 32,
+      "frameStart": 96,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-cadeiras-10",
@@ -527,9 +560,9 @@
         "crossDimensionImport": "rare",
         "playerTrade": true
       },
-      "width": 0.72,
-      "depth": 0.66,
-      "height": 2.02,
+      "width": 0.94,
+      "depth": 0.86,
+      "height": 2.63,
       "palette": "pine",
       "colors": {
         "dark": "#403a31",
@@ -551,11 +584,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 36,
+      "frameStart": 108,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-01",
@@ -605,11 +640,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 40,
+      "frameStart": 120,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-02",
@@ -659,11 +696,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 44,
+      "frameStart": 132,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-03",
@@ -713,11 +752,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 48,
+      "frameStart": 144,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-04",
@@ -767,11 +808,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 52,
+      "frameStart": 156,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-05",
@@ -821,11 +864,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 56,
+      "frameStart": 168,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-06",
@@ -875,11 +920,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 60,
+      "frameStart": 180,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-07",
@@ -929,11 +976,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 64,
+      "frameStart": 192,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-08",
@@ -983,11 +1032,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 68,
+      "frameStart": 204,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-09",
@@ -1037,11 +1088,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 72,
+      "frameStart": 216,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-tronos-10",
@@ -1091,11 +1144,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 76,
+      "frameStart": 228,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-bancos-01",
@@ -1146,7 +1201,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 80,
+      "frameStart": 240,
       "states": [
         "covered"
       ],
@@ -1201,7 +1256,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 84,
+      "frameStart": 244,
       "states": [
         "covered"
       ],
@@ -1256,7 +1311,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 88,
+      "frameStart": 248,
       "states": [
         "covered"
       ],
@@ -1311,7 +1366,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 92,
+      "frameStart": 252,
       "states": [
         "covered"
       ],
@@ -1366,7 +1421,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 96,
+      "frameStart": 256,
       "states": [
         "covered"
       ],
@@ -1421,7 +1476,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 100,
+      "frameStart": 260,
       "states": [
         "covered"
       ],
@@ -1476,7 +1531,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 104,
+      "frameStart": 264,
       "states": [
         "covered"
       ],
@@ -1531,7 +1586,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 108,
+      "frameStart": 268,
       "states": [
         "covered"
       ],
@@ -1586,7 +1641,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 112,
+      "frameStart": 272,
       "states": [
         "covered"
       ],
@@ -1641,7 +1696,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 116,
+      "frameStart": 276,
       "states": [
         "covered"
       ],
@@ -1695,11 +1750,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 120,
+      "frameStart": 280,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-02",
@@ -1749,11 +1806,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 124,
+      "frameStart": 292,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-03",
@@ -1803,11 +1862,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 128,
+      "frameStart": 304,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-04",
@@ -1857,11 +1918,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 132,
+      "frameStart": 316,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-05",
@@ -1911,11 +1974,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 136,
+      "frameStart": 328,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-06",
@@ -1965,11 +2030,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 140,
+      "frameStart": 340,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-07",
@@ -2019,11 +2086,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 144,
+      "frameStart": 352,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-08",
@@ -2073,11 +2142,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 148,
+      "frameStart": 364,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-09",
@@ -2127,11 +2198,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 152,
+      "frameStart": 376,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-sofas-10",
@@ -2181,11 +2254,13 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 156,
+      "frameStart": 388,
       "states": [
-        "covered"
+        "covered",
+        "back",
+        "base"
       ],
-      "frameCount": 4
+      "frameCount": 12
     },
     {
       "id": "furniture.medieval-mesas-01",
@@ -2232,7 +2307,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 160,
+      "frameStart": 400,
       "states": [
         "covered"
       ],
@@ -2283,7 +2358,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 164,
+      "frameStart": 404,
       "states": [
         "covered"
       ],
@@ -2334,7 +2409,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 168,
+      "frameStart": 408,
       "states": [
         "covered"
       ],
@@ -2385,7 +2460,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 172,
+      "frameStart": 412,
       "states": [
         "covered"
       ],
@@ -2436,7 +2511,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 176,
+      "frameStart": 416,
       "states": [
         "covered"
       ],
@@ -2487,7 +2562,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 180,
+      "frameStart": 420,
       "states": [
         "covered"
       ],
@@ -2538,7 +2613,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 184,
+      "frameStart": 424,
       "states": [
         "covered"
       ],
@@ -2589,7 +2664,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 188,
+      "frameStart": 428,
       "states": [
         "covered"
       ],
@@ -2640,7 +2715,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 192,
+      "frameStart": 432,
       "states": [
         "covered"
       ],
@@ -2691,7 +2766,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 196,
+      "frameStart": 436,
       "states": [
         "covered"
       ],
@@ -2742,7 +2817,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 200,
+      "frameStart": 440,
       "states": [
         "covered"
       ],
@@ -2793,7 +2868,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 204,
+      "frameStart": 444,
       "states": [
         "covered"
       ],
@@ -2844,7 +2919,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 208,
+      "frameStart": 448,
       "states": [
         "covered"
       ],
@@ -2895,7 +2970,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 212,
+      "frameStart": 452,
       "states": [
         "covered"
       ],
@@ -2946,7 +3021,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 216,
+      "frameStart": 456,
       "states": [
         "covered"
       ],
@@ -2997,7 +3072,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 220,
+      "frameStart": 460,
       "states": [
         "covered"
       ],
@@ -3048,7 +3123,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 224,
+      "frameStart": 464,
       "states": [
         "covered"
       ],
@@ -3099,7 +3174,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 228,
+      "frameStart": 468,
       "states": [
         "covered"
       ],
@@ -3150,7 +3225,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 232,
+      "frameStart": 472,
       "states": [
         "covered"
       ],
@@ -3201,7 +3276,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 236,
+      "frameStart": 476,
       "states": [
         "covered"
       ],
@@ -3252,7 +3327,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 240,
+      "frameStart": 480,
       "states": [
         "covered"
       ],
@@ -3303,7 +3378,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 244,
+      "frameStart": 484,
       "states": [
         "covered"
       ],
@@ -3354,7 +3429,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 248,
+      "frameStart": 488,
       "states": [
         "covered"
       ],
@@ -3405,7 +3480,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 252,
+      "frameStart": 492,
       "states": [
         "covered"
       ],
@@ -3456,7 +3531,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 256,
+      "frameStart": 496,
       "states": [
         "covered"
       ],
@@ -3507,7 +3582,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 260,
+      "frameStart": 500,
       "states": [
         "covered"
       ],
@@ -3558,7 +3633,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 264,
+      "frameStart": 504,
       "states": [
         "covered"
       ],
@@ -3609,7 +3684,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 268,
+      "frameStart": 508,
       "states": [
         "covered"
       ],
@@ -3660,7 +3735,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 272,
+      "frameStart": 512,
       "states": [
         "covered"
       ],
@@ -3711,7 +3786,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 276,
+      "frameStart": 516,
       "states": [
         "covered"
       ],
@@ -3762,7 +3837,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 280,
+      "frameStart": 520,
       "states": [
         "covered"
       ],
@@ -3813,7 +3888,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 284,
+      "frameStart": 524,
       "states": [
         "covered"
       ],
@@ -3864,7 +3939,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 288,
+      "frameStart": 528,
       "states": [
         "covered"
       ],
@@ -3915,7 +3990,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 292,
+      "frameStart": 532,
       "states": [
         "covered"
       ],
@@ -3966,7 +4041,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 296,
+      "frameStart": 536,
       "states": [
         "covered"
       ],
@@ -4017,7 +4092,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 300,
+      "frameStart": 540,
       "states": [
         "covered"
       ],
@@ -4068,7 +4143,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 304,
+      "frameStart": 544,
       "states": [
         "covered"
       ],
@@ -4119,7 +4194,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 308,
+      "frameStart": 548,
       "states": [
         "covered"
       ],
@@ -4170,7 +4245,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 312,
+      "frameStart": 552,
       "states": [
         "covered"
       ],
@@ -4221,7 +4296,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 316,
+      "frameStart": 556,
       "states": [
         "covered"
       ],
@@ -4276,7 +4351,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 320,
+      "frameStart": 560,
       "states": [
         "covered",
         "open",
@@ -4333,7 +4408,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 332,
+      "frameStart": 572,
       "states": [
         "covered",
         "open",
@@ -4390,7 +4465,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 344,
+      "frameStart": 584,
       "states": [
         "covered",
         "open",
@@ -4447,7 +4522,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 356,
+      "frameStart": 596,
       "states": [
         "covered",
         "open",
@@ -4504,7 +4579,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 368,
+      "frameStart": 608,
       "states": [
         "covered",
         "open",
@@ -4561,7 +4636,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 380,
+      "frameStart": 620,
       "states": [
         "covered",
         "open",
@@ -4618,7 +4693,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 392,
+      "frameStart": 632,
       "states": [
         "covered",
         "open",
@@ -4675,7 +4750,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 404,
+      "frameStart": 644,
       "states": [
         "covered",
         "open",
@@ -4732,7 +4807,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 416,
+      "frameStart": 656,
       "states": [
         "covered",
         "open",
@@ -4789,7 +4864,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 428,
+      "frameStart": 668,
       "states": [
         "covered",
         "open",
@@ -4846,7 +4921,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 440,
+      "frameStart": 680,
       "states": [
         "covered"
       ],
@@ -4901,7 +4976,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 444,
+      "frameStart": 684,
       "states": [
         "covered"
       ],
@@ -4956,7 +5031,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 448,
+      "frameStart": 688,
       "states": [
         "covered"
       ],
@@ -5011,7 +5086,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 452,
+      "frameStart": 692,
       "states": [
         "covered"
       ],
@@ -5066,7 +5141,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 456,
+      "frameStart": 696,
       "states": [
         "covered"
       ],
@@ -5121,7 +5196,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 460,
+      "frameStart": 700,
       "states": [
         "covered"
       ],
@@ -5176,7 +5251,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 464,
+      "frameStart": 704,
       "states": [
         "covered"
       ],
@@ -5231,7 +5306,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 468,
+      "frameStart": 708,
       "states": [
         "covered"
       ],
@@ -5286,7 +5361,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 472,
+      "frameStart": 712,
       "states": [
         "covered"
       ],
@@ -5341,7 +5416,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 476,
+      "frameStart": 716,
       "states": [
         "covered"
       ],
@@ -5392,7 +5467,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 480,
+      "frameStart": 720,
       "states": [
         "covered"
       ],
@@ -5443,7 +5518,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 484,
+      "frameStart": 724,
       "states": [
         "covered"
       ],
@@ -5494,7 +5569,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 488,
+      "frameStart": 728,
       "states": [
         "covered"
       ],
@@ -5545,7 +5620,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 492,
+      "frameStart": 732,
       "states": [
         "covered"
       ],
@@ -5596,7 +5671,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 496,
+      "frameStart": 736,
       "states": [
         "covered"
       ],
@@ -5647,7 +5722,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 500,
+      "frameStart": 740,
       "states": [
         "covered"
       ],
@@ -5698,7 +5773,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 504,
+      "frameStart": 744,
       "states": [
         "covered"
       ],
@@ -5749,7 +5824,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 508,
+      "frameStart": 748,
       "states": [
         "covered"
       ],
@@ -5800,7 +5875,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 512,
+      "frameStart": 752,
       "states": [
         "covered"
       ],
@@ -5851,7 +5926,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 516,
+      "frameStart": 756,
       "states": [
         "covered"
       ],
@@ -5902,7 +5977,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 520,
+      "frameStart": 760,
       "states": [
         "covered"
       ],
@@ -5953,7 +6028,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 524,
+      "frameStart": 764,
       "states": [
         "covered"
       ],
@@ -6004,7 +6079,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 528,
+      "frameStart": 768,
       "states": [
         "covered"
       ],
@@ -6055,7 +6130,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 532,
+      "frameStart": 772,
       "states": [
         "covered"
       ],
@@ -6106,7 +6181,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 536,
+      "frameStart": 776,
       "states": [
         "covered"
       ],
@@ -6157,7 +6232,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 540,
+      "frameStart": 780,
       "states": [
         "covered"
       ],
@@ -6208,7 +6283,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 544,
+      "frameStart": 784,
       "states": [
         "covered"
       ],
@@ -6259,7 +6334,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 548,
+      "frameStart": 788,
       "states": [
         "covered"
       ],
@@ -6310,7 +6385,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 552,
+      "frameStart": 792,
       "states": [
         "covered"
       ],
@@ -6361,7 +6436,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 556,
+      "frameStart": 796,
       "states": [
         "covered"
       ],
@@ -6412,7 +6487,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 560,
+      "frameStart": 800,
       "states": [
         "covered"
       ],
@@ -6463,7 +6538,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 564,
+      "frameStart": 804,
       "states": [
         "covered"
       ],
@@ -6514,7 +6589,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 568,
+      "frameStart": 808,
       "states": [
         "covered"
       ],
@@ -6565,7 +6640,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 572,
+      "frameStart": 812,
       "states": [
         "covered"
       ],
@@ -6616,7 +6691,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 576,
+      "frameStart": 816,
       "states": [
         "covered"
       ],
@@ -6667,7 +6742,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 580,
+      "frameStart": 820,
       "states": [
         "covered"
       ],
@@ -6718,7 +6793,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 584,
+      "frameStart": 824,
       "states": [
         "covered"
       ],
@@ -6769,7 +6844,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 588,
+      "frameStart": 828,
       "states": [
         "covered"
       ],
@@ -6820,7 +6895,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 592,
+      "frameStart": 832,
       "states": [
         "covered"
       ],
@@ -6871,7 +6946,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 596,
+      "frameStart": 836,
       "states": [
         "covered"
       ],
@@ -6925,7 +7000,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 600,
+      "frameStart": 840,
       "states": [
         "covered"
       ],
@@ -6979,7 +7054,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 604,
+      "frameStart": 844,
       "states": [
         "covered"
       ],
@@ -7033,7 +7108,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 608,
+      "frameStart": 848,
       "states": [
         "covered"
       ],
@@ -7087,7 +7162,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 612,
+      "frameStart": 852,
       "states": [
         "covered"
       ],
@@ -7141,7 +7216,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 616,
+      "frameStart": 856,
       "states": [
         "covered"
       ],
@@ -7195,7 +7270,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 620,
+      "frameStart": 860,
       "states": [
         "covered"
       ],
@@ -7249,7 +7324,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 624,
+      "frameStart": 864,
       "states": [
         "covered"
       ],
@@ -7303,7 +7378,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 628,
+      "frameStart": 868,
       "states": [
         "covered"
       ],
@@ -7357,7 +7432,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 632,
+      "frameStart": 872,
       "states": [
         "covered"
       ],
@@ -7411,7 +7486,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 636,
+      "frameStart": 876,
       "states": [
         "covered"
       ],
@@ -7465,7 +7540,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 640,
+      "frameStart": 880,
       "states": [
         "covered"
       ],
@@ -7519,7 +7594,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 644,
+      "frameStart": 884,
       "states": [
         "covered"
       ],
@@ -7573,7 +7648,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 648,
+      "frameStart": 888,
       "states": [
         "covered"
       ],
@@ -7627,7 +7702,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 652,
+      "frameStart": 892,
       "states": [
         "covered"
       ],
@@ -7681,7 +7756,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 656,
+      "frameStart": 896,
       "states": [
         "covered"
       ],
@@ -7735,7 +7810,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 660,
+      "frameStart": 900,
       "states": [
         "covered"
       ],
@@ -7789,7 +7864,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 664,
+      "frameStart": 904,
       "states": [
         "covered"
       ],
@@ -7843,7 +7918,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 668,
+      "frameStart": 908,
       "states": [
         "covered"
       ],
@@ -7897,7 +7972,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 672,
+      "frameStart": 912,
       "states": [
         "covered"
       ],
@@ -7951,7 +8026,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 676,
+      "frameStart": 916,
       "states": [
         "covered"
       ],
@@ -8020,7 +8095,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 680,
+      "frameStart": 920,
       "states": [
         "covered",
         "off"
@@ -8090,7 +8165,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 688,
+      "frameStart": 928,
       "states": [
         "covered",
         "off"
@@ -8160,7 +8235,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 696,
+      "frameStart": 936,
       "states": [
         "covered",
         "off"
@@ -8230,7 +8305,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 704,
+      "frameStart": 944,
       "states": [
         "covered",
         "off"
@@ -8300,7 +8375,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 712,
+      "frameStart": 952,
       "states": [
         "covered",
         "off"
@@ -8370,7 +8445,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 720,
+      "frameStart": 960,
       "states": [
         "covered",
         "off"
@@ -8440,7 +8515,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 728,
+      "frameStart": 968,
       "states": [
         "covered",
         "off"
@@ -8510,7 +8585,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 736,
+      "frameStart": 976,
       "states": [
         "covered",
         "off"
@@ -8580,7 +8655,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 744,
+      "frameStart": 984,
       "states": [
         "covered",
         "off"
@@ -8650,7 +8725,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 752,
+      "frameStart": 992,
       "states": [
         "covered",
         "off"
@@ -8720,7 +8795,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 760,
+      "frameStart": 1000,
       "states": [
         "covered",
         "off"
@@ -8790,7 +8865,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 768,
+      "frameStart": 1008,
       "states": [
         "covered",
         "off"
@@ -8860,7 +8935,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 776,
+      "frameStart": 1016,
       "states": [
         "covered",
         "off"
@@ -8930,7 +9005,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 784,
+      "frameStart": 1024,
       "states": [
         "covered",
         "off"
@@ -9000,7 +9075,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 792,
+      "frameStart": 1032,
       "states": [
         "covered",
         "off"
@@ -9070,7 +9145,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 800,
+      "frameStart": 1040,
       "states": [
         "covered",
         "off"
@@ -9140,7 +9215,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 808,
+      "frameStart": 1048,
       "states": [
         "covered",
         "off"
@@ -9210,7 +9285,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 816,
+      "frameStart": 1056,
       "states": [
         "covered",
         "off"
@@ -9280,7 +9355,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 824,
+      "frameStart": 1064,
       "states": [
         "covered",
         "off"
@@ -9350,7 +9425,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 832,
+      "frameStart": 1072,
       "states": [
         "covered",
         "off"
@@ -9420,7 +9495,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 840,
+      "frameStart": 1080,
       "states": [
         "covered",
         "off"
@@ -9490,7 +9565,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 848,
+      "frameStart": 1088,
       "states": [
         "covered",
         "off"
@@ -9560,7 +9635,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 856,
+      "frameStart": 1096,
       "states": [
         "covered",
         "off"
@@ -9630,7 +9705,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 864,
+      "frameStart": 1104,
       "states": [
         "covered",
         "off"
@@ -9700,7 +9775,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 872,
+      "frameStart": 1112,
       "states": [
         "covered",
         "off"
@@ -9770,7 +9845,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 880,
+      "frameStart": 1120,
       "states": [
         "covered",
         "off"
@@ -9840,7 +9915,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 888,
+      "frameStart": 1128,
       "states": [
         "covered",
         "off"
@@ -9910,7 +9985,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 896,
+      "frameStart": 1136,
       "states": [
         "covered",
         "off"
@@ -9980,7 +10055,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 904,
+      "frameStart": 1144,
       "states": [
         "covered",
         "off"
@@ -10050,7 +10125,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 912,
+      "frameStart": 1152,
       "states": [
         "covered",
         "off"
@@ -10120,7 +10195,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 920,
+      "frameStart": 1160,
       "states": [
         "covered",
         "off"
@@ -10190,7 +10265,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 928,
+      "frameStart": 1168,
       "states": [
         "covered",
         "off"
@@ -10260,7 +10335,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 936,
+      "frameStart": 1176,
       "states": [
         "covered",
         "off"
@@ -10330,7 +10405,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 944,
+      "frameStart": 1184,
       "states": [
         "covered",
         "off"
@@ -10400,7 +10475,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 952,
+      "frameStart": 1192,
       "states": [
         "covered",
         "off"
@@ -10470,7 +10545,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 960,
+      "frameStart": 1200,
       "states": [
         "covered",
         "off"
@@ -10540,7 +10615,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 968,
+      "frameStart": 1208,
       "states": [
         "covered",
         "off"
@@ -10610,7 +10685,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 976,
+      "frameStart": 1216,
       "states": [
         "covered",
         "off"
@@ -10680,7 +10755,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 984,
+      "frameStart": 1224,
       "states": [
         "covered",
         "off"
@@ -10750,7 +10825,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 992,
+      "frameStart": 1232,
       "states": [
         "covered",
         "off"
@@ -10820,7 +10895,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1000,
+      "frameStart": 1240,
       "states": [
         "covered",
         "off"
@@ -10890,7 +10965,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1008,
+      "frameStart": 1248,
       "states": [
         "covered",
         "off"
@@ -10960,7 +11035,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1016,
+      "frameStart": 1256,
       "states": [
         "covered",
         "off"
@@ -11030,7 +11105,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1024,
+      "frameStart": 1264,
       "states": [
         "covered",
         "off"
@@ -11100,7 +11175,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1032,
+      "frameStart": 1272,
       "states": [
         "covered",
         "off"
@@ -11170,7 +11245,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1040,
+      "frameStart": 1280,
       "states": [
         "covered",
         "off"
@@ -11240,7 +11315,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1048,
+      "frameStart": 1288,
       "states": [
         "covered",
         "off"
@@ -11310,7 +11385,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1056,
+      "frameStart": 1296,
       "states": [
         "covered",
         "off"
@@ -11380,7 +11455,7 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1064,
+      "frameStart": 1304,
       "states": [
         "covered",
         "off"
@@ -11450,27 +11525,12 @@
       "renderer": "3d-uv-frame-atlas",
       "manifest": "art/room-furniture/medieval-3d-v1/manifest.json",
       "rotations": 4,
-      "frameStart": 1072,
+      "frameStart": 1312,
       "states": [
         "covered",
         "off"
       ],
       "frameCount": 8
     }
-  ],
-  "canonicalTileY": 8.750383780406885,
-  "canonicalHeight": 13.462128892933675,
-  "sourceCamera": {
-    "location": [
-      6,
-      6,
-      9.7
-    ],
-    "target": [
-      0,
-      0,
-      1.9
-    ],
-    "orthoScale": 7
-  }
+  ]
 }

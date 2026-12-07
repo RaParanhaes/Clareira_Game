@@ -36,9 +36,11 @@ import { FALLEN_TREE_HALF_LENGTH, FALLEN_TREE_HEIGHT, FALLEN_TREE_RADIUS } from 
 import { assetScenesFor, createAssetLoader } from './content-assets.mjs';
 import { furnitureVisual,furnitureUse,roomFurnitureBedOccupantDepth,roomFurnitureDepthAnchor,roomFurnitureDrawLayers,roomFurnitureFootprintRadius,roomFurnitureRadius } from './furniture.mjs';
 import { compareSceneDepth } from './depth-order.mjs';
+import { deferNameplate, nameplateInLatePass, replayNameplate } from './nameplate-pass.mjs';
 import { LAIR_CHEST_PATH_RADIUS, drawLairChest, drawLairMouthLayer, findLairChestAtPoint, findNearestLairChest, lairPromptText, lairSceneThings, lairStatusText } from './lair-art.mjs';
 import { contentById } from './content-catalog.mjs';
 import { MEDIEVAL_FURNITURE, MEDIEVAL_FURNITURE_CATEGORIES } from './medieval-furniture.mjs';
+import { collectSeatedFurniture, findNearbySeat, seatFacing } from './seat-selection.mjs';
 import { mergeQueuedState } from './state-inbox.mjs';
 import { createOverlayReleaseGuard, createRevealOnce, createSceneReadiness, finishStuckReveal, sceneInputReady } from './scene-loading.mjs';
 import { calculateInitialMiniProgress, createLoadingProgress, initialLoadingMiniStage } from './loading-progress.mjs';
@@ -230,6 +232,9 @@ const touchDirections = new Map();
 let touchRunEnabled = false;
 let flightPilotAllowed=false,flightTargetHeight=null,flightProfile='controlled';
 const livePlayers = new Map();
+const seatedFurnitureScratch = new Set();
+const deferredNameplates = [];
+const seatPlayerPosition = (player) => player.id === selfId ? localRenderPosition : player;
 const remotePositions = new Map();
 const remotePlayback = new Map();
 const remoteFacings = new Map();
@@ -5946,7 +5951,7 @@ function drawRoomFurnitureLayer(item,part){
   const pose=roomFurniturePose(item),display=pose.item,p=point(display.x,display.y,camera,
     surfaceHeight(display.x,display.y,'room',currentRoomLayout())+(display.baseZ||0));
   const movingSource=roomBuildMode==='move'&&roomMovingId===item.id;
-  if(part==='chair-back'&&!movingSource)drawSoftShadow(p.x,p.y+spriteScale,
+  if((part==='chair-back'||part==='chair-seated'||part==='chair-base-part')&&!movingSource)drawSoftShadow(p.x,p.y+spriteScale,
     roomFurnitureFootprintRadius(display)*TILE_X*1.7,roomFurnitureFootprintRadius(display)*TILE_Y,0,.3);
   const visual={...furnitureVisual(display),renderLayer:part};
   const alpha=movingSource ? .28 : 1;
@@ -5957,11 +5962,27 @@ function drawRoomFurnitureLayer(item,part){
     ctx.globalAlpha=alpha*pose.progress;
   }
   drawRoomFixtureAsset(ctx,visual,p,{tileX:TILE_X,tileY:TILE_Y,heightPixels:HEIGHT_PIXELS,scale:spriteScale});
-  if(part==='chair-front'&&(movingSource||roomSelectedId===item.id)){
+  if((part==='chair-front'||part==='chair-seated'||part==='chair-back-part')&&(movingSource||roomSelectedId===item.id)){
     const radius=roomFurnitureFootprintRadius(display);ctx.strokeStyle='#f1ce7f';ctx.lineWidth=Math.max(1,spriteScale);
     ctx.beginPath();ctx.ellipse(p.x,p.y,radius*TILE_X*1.4,radius*TILE_Y*1.4,0,0,Math.PI*2);ctx.stroke();
   }
   ctx.restore();
+}
+
+function drawNameplate(x, y, name, isSelf) {
+  ctx.font = '6px system-ui'; ctx.textAlign = 'center';
+  const width = Math.min(82, ctx.measureText(name).width + 8);
+  ctx.fillStyle = '#14251fdc'; ctx.fillRect(Math.round(x - width / 2), Math.round(y), width, 9);
+  ctx.fillStyle = isSelf ? '#f2dda2' : '#e1ebd9'; ctx.fillText(name, x, y + 7);
+  if (isSelf) { ctx.fillStyle = '#f5d586'; ctx.fillRect(Math.round(x - 1), Math.round(y - 2), 2, 1); }
+}
+
+// Seated players' plates are drawn after every furniture layer so a backrest or sofa never covers a name. Each one
+// is replayed under the same scaleAround(p, spriteScale) that drawAvatar had around the plate.
+function drawDeferredNameplates() {
+  if (!deferredNameplates.length) return;
+  for (const plate of deferredNameplates) replayNameplate(ctx, plate, drawNameplate);
+  deferredNameplates.length = 0;
 }
 
 function drawWaterReeds() {
@@ -6955,9 +6976,9 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
   strides.set(player.id,{x:position.x,y:position.y,phase,wet,swimming});
   if(strides.size>128)strides.delete(strides.keys().next().value);
   const nearbySeat=worldLocation==='room'&&player.sitting&&!player.moving
-    ?[...roomFurniture.values()].find(item=>['stool','chair'].includes(item.kind)&&Math.hypot(position.x-item.x,position.y-item.y)<=1.05)
+    ?findNearbySeat(position,roomFurniture.values())
     :null;
-  if(nearbySeat)facing=['southeast','southwest','northwest','northeast'][nearbySeat.rotation||0];
+  if(nearbySeat)facing=seatFacing(nearbySeat);
   const framePlayer=nearbySeat?{...player,seatType:'chair'}:player;
   const selected=selectAvatarFrame({appearance,facing,phase,travelDistance:moving&&!swimming?distance:0,moving:moving&&!swimming,running:running&&!swimming,crouching:crouching&&!swimming,pose:{...pose,...animatedBody},position,player:framePlayer,motionState,time,now:Date.now(),reducedMotion});
   avatarSelections.set(player.id,{...selected,phase,motion:motionState.action});
@@ -7019,11 +7040,8 @@ function drawAvatar(player, time, isSelf = false, shareTarget = false, pickupFra
   const showNameplate = visibleNameplateIds.has(player.id);
   const nameLift=(worldLocation==='room'?Math.round((pose.sitting?60:80)*AVATAR_BODY_SCALE+6):56)+Math.round((position.z||0)*24);
   if (showNameplate) {
-    ctx.font = '6px system-ui'; ctx.textAlign = 'center';
-    const width = Math.min(82, ctx.measureText(name).width + 8);
-    ctx.fillStyle = '#14251fdc'; ctx.fillRect(Math.round(p.x - width / 2), Math.round(p.y - nameLift), width, 9);
-    ctx.fillStyle = isSelf ? '#f2dda2' : '#e1ebd9'; ctx.fillText(name, p.x, p.y - nameLift + 7);
-    if (isSelf) { ctx.fillStyle = '#f5d586'; ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - nameLift - 2), 2, 1); }
+    if (nameplateInLatePass(worldLocation, pose.sitting)) deferNameplate(deferredNameplates, { anchor: p, x: p.x, y: p.y - nameLift, name, isSelf, alpha: ctx.globalAlpha, scale: spriteScale });
+    else drawNameplate(p.x, p.y - nameLift, name, isSelf);
   } else if (isSelf && worldLocation!=='room') {
     const markerX=Math.round(p.x),markerY=Math.round(p.y-nameLift-5);
     ctx.fillStyle='#14251fdc';
@@ -7530,9 +7548,13 @@ function drawScene() {
     const counter=currentRoomLayout().counter;
     if(counter)things.push({type:'room-counter',x:(counter.left+counter.right)/2,y:(counter.top+counter.bottom)/2,
       ...buildingStaticDepthAnchor(counter),sortZ:counter.baseZ||0,sortId:'room-counter'});
+    // Sitting on a chair, stool or sofa sets only `player.sitting` on the server, so occupancy comes from the
+    // same nearest-seat rule the avatar uses. It must be ready here: the layers are sorted before actors draw.
+    const seatedFurniture=collectSeatedFurniture(livePlayers.values(),roomFurniture,{positionFor:seatPlayerPosition,into:seatedFurnitureScratch});
+    const medievalAtlas=hasMedievalFurnitureAtlas();
     for(const item of roomFurniture.values()){
       const pose=roomFurniturePose(item).item;
-      const layers=roomFurnitureDrawLayers(pose);
+      const layers=roomFurnitureDrawLayers(pose,{medievalAtlas,occupied:seatedFurniture.has(item.id)});
       if(layers)for(const layer of layers)things.push({type:'furniture-layer',x:pose.x,y:pose.y,
         ...roomFurnitureDepthAnchor(pose),...layer,item});
       else things.push({type:'furniture',x:pose.x,y:pose.y,...roomFurnitureDepthAnchor(pose),item});
@@ -7610,6 +7632,7 @@ function drawScene() {
     lastRenderEntityCounts={};
     for(const thing of things)lastRenderEntityCounts[thing.type]=(lastRenderEntityCounts[thing.type]||0)+1;
   }
+  deferredNameplates.length = 0;
   things.sort(compareSceneDepth);
   for(const thing of things){
     const actor=thing.type==='player'||thing.type==='village-npc'?thing.player:thing.type==='self'?self:null;
@@ -7720,6 +7743,7 @@ function drawScene() {
       drawAvatar(visualPlayer, worldClock, true, false, pickupFrame, visibleNameplateIds);
     }
   }
+  drawDeferredNameplates();
   renderProfiler?.mark('entities', performance.now());
   markRenderPhase('entities');
   drawWaterSplashes();

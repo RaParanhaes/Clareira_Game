@@ -833,9 +833,11 @@ function isTerrainPixelationActive(now=performance.now()) {
   return now<terrainPixelationHoldUntil;
 }
 function maximumCanvasPixelRatio() {
-  // Keep every scene at one logical pixel per two screen pixels. This is a
-  // visual setting, not a load-shedding knob, so frame pressure cannot change it.
-  return .5;
+  // One backing pixel per CSS pixel on every screen: the pixel art stays sharp
+  // on phones and desktops. Capped at 1 (not the device ratio) to keep the
+  // canvas fill cost bounded on low-end devices. A visual setting, not a
+  // load-shedding knob, so frame pressure cannot change it.
+  return 1;
 }
 
 function resizeCanvas() {

@@ -2,6 +2,7 @@ import { createGroundShadowLayer, avatarShadowProfile, avatarDirectionalShadowPr
 import { drawCampfireFlames, campfireGlowPulse } from './campfire-flame-design.mjs';
 import { createStaffModeration } from './staff-moderation-ui.mjs';
 import { startLoginAnimation, stopLoginAnimation } from './login-animation.mjs';
+import { authErrorMessage, readAuthResult } from './auth-response.mjs';
 import { interiorFloorShape } from './interior-architecture.mjs';
 import { ARRIVAL_SKY_DURATION_MS, arrivalSkyState, drawArrivalSky } from './arrival-sky.mjs';
 import { createRoomTransition } from './room-transition.mjs';
@@ -9410,10 +9411,9 @@ async function sendAuthForm(form, endpoint) {
     const response = await fetch(`/dev/auth/${endpoint}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Não consegui entrar agora. Tente novamente.');
+    const result = await readAuthResult(response);
     await enterGame(result.profile);
-  } catch (error) { showAuthStatus(error.message || 'A conexão caiu. Tente novamente.'); }
+  } catch (error) { showAuthStatus(authErrorMessage(error)); }
   finally {
     button.disabled = false;
     button.classList.remove('is-loading');

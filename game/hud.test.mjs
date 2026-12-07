@@ -240,7 +240,8 @@ const DESKTOP = { width: 1440, height: 900, coarse: false };
 const PHONE = { width: 390, height: 844, coarse: true };
 const SMALL_PHONE = { width: 320, height: 640, coarse: true };
 const dom = parseHtml(indexHtml);
-const rules = await loadStyles(GAME_URL, STYLE_FILES);
+// Regras de estado de login (.shell:not(.is-authenticated)) não são de viewport: o modelo de cascata só mede viewport.
+const rules = (await loadStyles(GAME_URL, STYLE_FILES)).filter(r => !String(r.sel ?? '').includes('is-authenticated'));
 const byId = id => findAll(dom, el => el.attrs.id === id)[0];
 const byClass = cls => findAll(dom, el => classList(el).includes(cls));
 const val = (el, prop, vp) => computed(rules, el, prop, vp)?.value ?? null;
@@ -368,6 +369,10 @@ test('faixa de toque: Conversa, Ações, Usar e Correr nessa ordem, com ícones 
   for (const id of ['px-acoes', 'px-usar', 'px-correr', 'px-balao']) assert.match(indexHtml, new RegExp(`<symbol id="${id}"`, 'u'));
 });
 
+test('antes do login a faixa de toque fica escondida: ela cobria o rodapé da entrada', () => {
+  assert.match(hudCss, /\.shell:not\(\.is-authenticated\) > \.mobile-input \{ display: none; \}/u);
+});
+
 test('faixa de toque: quatro colunas iguais, no fundo, com 44 px ou mais e 15 px de texto', () => {
   const strip = byClass('mobile-input')[0];
   assert.equal(val(strip, 'display', TOUCH_MOBILE), 'grid');
@@ -383,15 +388,15 @@ test('faixa de toque: quatro colunas iguais, no fundo, com 44 px ou mais e 15 px
   assert.ok(!/\.touch-walk-hint[^}]*bottom: calc/u.test(hudCss), 'a dica não tem mais posição fixa');
 });
 
-test('pilha no celular, de cima para baixo: Próximo passo, Conversa, barra de itens e faixa de toque', () => {
+test('pilha no celular, de cima para baixo: Próximo passo, barra de itens e faixa de toque (conversa recolhida some)', () => {
   const chip = bottomOffset(byId('craft-hint'), TOUCH_MOBILE);
-  const chat = bottomOffset(byId('hud-conversa'), TOUCH_MOBILE);
   const bar = bottomOffset(byId('quickbar'), TOUCH_MOBILE);
-  assert.ok(chip.base && chat.base && bar.base, 'todas medidas a partir da faixa');
-  // Quanto maior a distância da base, mais alto na tela: chip > conversa > barra > faixa (0).
-  assert.ok(chip.px > chat.px + 44, 'o chip fica acima da conversa');
-  assert.ok(chat.px > bar.px + 40, 'a conversa fica acima da barra de itens');
+  assert.ok(chip.base && bar.base, 'todas medidas a partir da faixa');
+  // Quanto maior a distância da base, mais alto na tela: chip > barra > faixa (0).
+  assert.ok(chip.px > bar.px + 40, 'o chip fica acima da barra de itens');
   assert.ok(bar.px >= 8, 'a barra fica acima da faixa, com respiro');
+  // A conversa recolhida repetia o Conversa da faixa: some em pé, e a faixa abre o chat.
+  assert.match(hudCss, /\.canvas-wrap \.hud-conversa:not\(\[data-aberta="true"\]\) \{ display: none; \}/u);
   assert.match(hudCss, /--hud-base: calc\(env\(safe-area-inset-bottom, 0px\) \+ 64px\);/u, 'a faixa mede 64 px sem medida real');
   assert.match(indexHtml, /data-touch-chat/u);
 });
